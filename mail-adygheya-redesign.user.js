@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.70
+// @version      3.1.71
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.70] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.71] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -78,12 +78,15 @@
   let availableRecipients = GM_getValue(KEYS.availableRecipients, []);
   if (!Array.isArray(availableRecipients)) availableRecipients = [];
 
-  // Migrate only the built-in library addresses that changed in v3.1.50.
-  // User-added contacts and automatically learned addresses are left untouched.
+  // Update previously pinned built-in library addresses, including replacements
+  // introduced in v3.1.56. Only entries with an exact historical address match
+  // are migrated; custom contacts, names and pin order remain unchanged.
   const BUILTIN_RECIPIENT_MIGRATIONS = new Map([
     ['ardb01@mail.ru', 'ardb01@adygheya.gov.ru'],
     ['gmcbs@mail.ru', 'gmcbs@adygheya.gov.ru'],
     ['biblioteka_ta@mail.ru', 'biblioteka-tahtamukai@adygheya.gov.ru'],
+    ['suriet@bk.ru', 'cbs.adg@adygheya.gov.ru'],
+    ['biblioteka.k@mail.ru', 'mbs.mr@adygheya.gov.ru'],
   ]);
   let pinnedRecipientsMigrated = false;
   pinnedRecipients = pinnedRecipients.map((entry) => {
