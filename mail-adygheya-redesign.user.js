@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.56
+// @version      3.1.57
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.56] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.57] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -157,6 +157,8 @@
       trash: '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
       more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
       panel: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+      panelLeftClose: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+      panelLeftOpen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
       folderAdd: '<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
       settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/>',
       user: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>'
@@ -2095,6 +2097,43 @@
     }
   }
 
+  // Keep the footer actions semantic: RainLoop uses data-bind="click: createFolder"
+  // and "click: configureFolders", not positional button indexes.
+  function updateFolderFooterIcons() {
+    if (!isRedesignRuntimeActive()) return;
+
+    document.querySelectorAll('#rl-left .b-footer .btn').forEach((button) => {
+      const binding = button.getAttribute('data-bind') || '';
+      let iconName = '';
+      let actionTitle = '';
+
+      if (button.classList.contains('buttonResize') || /leftPanelDisabled/.test(binding)) {
+        iconName = state.collapsed ? 'panelLeftOpen' : 'panelLeftClose';
+        actionTitle = state.collapsed ? 'Развернуть боковую панель' : 'Свернуть боковую панель';
+      } else if (/\bcreateFolder\b/.test(binding)) {
+        iconName = 'folderAdd';
+        actionTitle = 'Создать папку';
+      } else if (/\bconfigureFolders\b/.test(binding)) {
+        iconName = 'settings';
+        actionTitle = 'Настроить папки';
+      } else {
+        return;
+      }
+
+      const icon = button.querySelector('i');
+      if (!icon) return;
+      if (icon.dataset.adyActionIcon !== iconName || !icon.querySelector('svg.ady-inline-icon')) {
+        icon.innerHTML = getActionIcon(iconName);
+        icon.dataset.adyActionIcon = iconName;
+      }
+      icon.classList.add('ady-icon-replaced');
+      icon.style.setProperty('background-image', 'none', 'important');
+      icon.style.setProperty('background', 'transparent', 'important');
+      button.title = actionTitle;
+      button.setAttribute('aria-label', actionTitle);
+    });
+  }
+
   function applyState() {
     const active = isRedesignRuntimeActive();
     document.documentElement.classList.toggle('ady-redesign', active);
@@ -2112,6 +2151,7 @@
     if (folderHandle) folderHandle.hidden = !active;
     if (listHandle) listHandle.hidden = !active;
     if (!state.enabled) restoreOriginals();
+    if (active) updateFolderFooterIcons();
 
     window.dispatchEvent(new Event('resize'));
     if (active) requestAnimationFrame(() => applyLayout());
@@ -4049,40 +4089,12 @@
       icon.classList.add('ady-icon-replaced');
     }
 
-    // buttonResize must never depend on footer button order. RainLoop may reorder
-    // or hide neighbouring footer actions, which previously made this button
-    // inherit the "folder add" icon.
-    const resizeIcon = document.querySelector('#rl-left .b-footer .buttonResize i');
-    if (resizeIcon) {
-      resizeIcon.innerHTML = getActionIcon('panel');
-      resizeIcon.classList.add('ady-icon-replaced');
-      resizeIcon.dataset.adyActionIcon = 'panel';
-      resizeIcon.style.setProperty('background-image', 'none', 'important');
-      resizeIcon.style.setProperty('background', 'transparent', 'important');
-    }
+    updateFolderFooterIcons();
     document.querySelectorAll('#rl-sub-left > div > div.toolbar .btn').forEach((button) => {
       const icons = button.querySelectorAll('svg.ady-inline-icon');
       icons.forEach((svg, index) => { if (index > 0) svg.remove(); });
     });
-    document.querySelectorAll('#rl-left .b-footer .btn').forEach((button) => {
-      if (button.classList.contains('buttonResize')) return;
 
-      const icon = button.querySelector('i');
-      if (!icon) return;
-
-      const classes = `${button.className} ${icon.className}`;
-      const iconName = classes.includes('buttonCreateFolder') || classes.includes('icon-plus')
-        ? 'folderAdd'
-        : classes.includes('buttonSystemFolders') || classes.includes('icon-cog') || classes.includes('icon-wrench')
-          ? 'settings'
-          : 'more';
-
-      icon.innerHTML = getActionIcon(iconName);
-      icon.classList.add('ady-icon-replaced');
-      icon.dataset.adyActionIcon = iconName;
-      icon.style.setProperty('background-image', 'none', 'important');
-      icon.style.setProperty('background', 'transparent', 'important');
-    });
     document.querySelectorAll('#rl-right .g-ui-menu i').forEach((icon) => {
       const classes = icon.className;
       const iconName = classes.includes('icon-ok') ? 'check'
