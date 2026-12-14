@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.59
+// @version      3.1.60
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.59] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.60] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -423,6 +423,21 @@
         border-radius: 999px !important;
         background: #94A3B8 !important;
         transition: width 180ms ease !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="unavailable"] .ady-quota-track,
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="unavailable"] .ady-quota-detail {
+        display: none !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="unavailable"] .ady-quota-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 5px !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="unavailable"] .ady-quota-value {
+        color: #AEBBCD !important;
+        font-size: 10px !important;
+        font-weight: 400 !important;
       }
       html.ady-redesign #rl-left .ady-quota-panel[data-level="warning"] .ady-quota-fill { background: #F59E0B !important; }
       html.ady-redesign #rl-left .ady-quota-panel[data-level="critical"] .ady-quota-fill { background: #F87171 !important; }
@@ -2329,12 +2344,9 @@
       (!quotaWaitForAccount && Number.isFinite(nativePercent) && nativePercent > 0 && nativePercent <= 100
         ? nativePercent : NaN);
 
-    if (!Number.isFinite(percent) || percent < 0) {
-      root.classList.remove('ady-has-quota');
-      document.querySelectorAll('#rl-left > .ady-quota-panel').forEach((panel) => panel.remove());
-      return;
-    }
-
+    // Keep an honest, visible status when this RainLoop installation does not
+    // expose IMAP QUOTA. It also makes missing quota diagnostically obvious.
+    const quotaAvailable = Number.isFinite(percent) && percent >= 0;
     root.classList.add('ady-has-quota');
     let panel = left.querySelector(':scope > .ady-quota-panel');
     if (!panel) {
@@ -2361,14 +2373,16 @@
       left.appendChild(panel);
     }
 
-    const value = Math.max(0, Math.min(100, Math.ceil(percent)));
-    const level = percent >= 95 ? 'critical' : percent >= 80 ? 'warning' : 'normal';
+    const value = quotaAvailable ? Math.max(0, Math.min(100, Math.ceil(percent))) : 0;
+    const level = !quotaAvailable ? 'unavailable' : percent >= 95 ? 'critical' : percent >= 80 ? 'warning' : 'normal';
     const usedLabel = hasExactQuota ? 'Занято ' + formatQuotaBytes(quotaData.used) : '';
     const freeLabel = hasExactQuota ? 'Свободно ' + formatQuotaBytes(Math.max(0, quotaData.limit - quotaData.used)) : '';
-    const tooltip = hasExactQuota
-      ? 'Хранилище: ' + formatQuotaBytes(quotaData.used) + ' из ' + formatQuotaBytes(quotaData.limit) +
-        ' (' + value + '%). ' + freeLabel
-      : 'Хранилище: занято ' + value + '% (объём не предоставлен).';
+    const tooltip = !quotaAvailable
+      ? 'Хранилище: сервер не предоставил сведения об объёме почтового ящика.'
+      : hasExactQuota
+        ? 'Хранилище: ' + formatQuotaBytes(quotaData.used) + ' из ' + formatQuotaBytes(quotaData.limit) +
+          ' (' + value + '%). ' + freeLabel
+        : 'Хранилище: занято ' + value + '% (объём не предоставлен).';
 
     const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
     const numberNode = panel.querySelector('.ady-quota-value');
@@ -2376,17 +2390,22 @@
     const freeNode = panel.querySelector('.ady-quota-free');
     const progressNode = panel.querySelector('.ady-quota-track');
     const fillNode = panel.querySelector('.ady-quota-fill');
-    write(numberNode, value + '%');
-    write(usedNode, hasExactQuota ? usedLabel + ' / ' + formatQuotaBytes(quotaData.limit) : 'Занято ' + value + '%');
-    write(freeNode, freeLabel);
+    write(numberNode, quotaAvailable ? value + '%' : 'Квота недоступна');
+    write(usedNode, quotaAvailable
+      ? (hasExactQuota ? usedLabel + ' / ' + formatQuotaBytes(quotaData.limit) : 'Занято ' + value + '%') : '');
+    write(freeNode, quotaAvailable ? freeLabel : '');
 
     if (panel.dataset.level !== level) panel.dataset.level = level;
     if (panel.title !== tooltip) panel.title = tooltip;
     if (panel.getAttribute('aria-label') !== tooltip) panel.setAttribute('aria-label', tooltip);
-    if (progressNode.getAttribute('aria-valuenow') !== String(value)) {
-      progressNode.setAttribute('aria-valuenow', String(value));
+    if (quotaAvailable) {
+      if (progressNode.getAttribute('aria-valuenow') !== String(value)) {
+        progressNode.setAttribute('aria-valuenow', String(value));
+      }
+    } else {
+      progressNode.removeAttribute('aria-valuenow');
     }
-    const width = Math.min(100, Math.max(0, percent)).toFixed(2) + '%';
+    const width = (quotaAvailable ? Math.min(100, Math.max(0, percent)) : 0).toFixed(2) + '%';
     if (fillNode.style.width !== width) fillNode.style.width = width;
   }
 
