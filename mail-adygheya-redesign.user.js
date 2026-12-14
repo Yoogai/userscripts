@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.64
+// @version      3.1.65
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.64] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.65] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2282,6 +2282,11 @@
   `;
 
   style.textContent += `
+    html:not(.ady-redesign) #rl-left .ady-sidebar-services,
+    html:not(.ady-redesign) #rl-left .ady-sidebar-create-folder,
+    html:not(.ady-redesign) #rl-left .ady-compose-created-label {
+      display: none !important;
+    }
     @media (min-width: 800px) {
       html.ady-redesign #rl-left .b-folders {
         position: relative !important;
@@ -2731,6 +2736,7 @@
 
   function applyState() {
     const active = isRedesignRuntimeActive();
+    if (!active) cleanupSidebarNavigation();
     document.documentElement.classList.toggle('ady-redesign', active);
     document.documentElement.classList.toggle('ady-focus', active && state.focus);
     document.documentElement.classList.toggle('ady-collapsed', active && state.collapsed);
