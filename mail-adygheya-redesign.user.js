@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.67
+// @version      3.1.68
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.67] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.68] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2282,60 +2282,182 @@
   `;
 
   style.textContent += `
+
+    /* Sidebar design tokens. Only the Mail UI receives these styles. */
     html:not(.ady-redesign) #rl-left .ady-sidebar-services,
     html:not(.ady-redesign) #rl-left .ady-sidebar-create-folder {
       display: none !important;
     }
+
     @media (min-width: 800px) {
+      html.ady-redesign #rl-left {
+        --ady-side-text: #CBD5E1;
+        --ady-side-muted: #AEBBD0;
+        --ady-side-icon: 18px;
+        --ady-side-row: 40px;
+        --ady-side-type: 13px;
+        --ady-side-leading: 18px;
+        --ady-side-radius: 8px;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      }
+
+      /* Main action: equal inset and a predictable icon–label group. */
       html.ady-redesign #rl-left .b-toolbar {
         height: 72px !important;
         padding: 12px !important;
       }
       html.ady-redesign #rl-left .b-toolbar .buttonCompose {
         display: flex !important;
-        width: 100% !important;
         float: none !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 100% !important;
+        max-width: 100% !important;
         min-width: 0 !important;
         height: 46px !important;
+        min-height: 46px !important;
         margin: 0 !important;
-        padding: 0 12px !important;
-        gap: 10px !important;
+        padding: 0 8px !important;
+        gap: 8px !important;
         box-sizing: border-box !important;
-        border-radius: 9px !important;
-        background: #DC4545 !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+        border-radius: var(--ady-side-radius) !important;
+        background: #D13F3F !important;
         box-shadow: none !important;
-        color: #fff !important;
-        font: 600 15px/20px 'Inter', sans-serif !important;
+        color: #FFFFFF !important;
+        text-shadow: none !important;
+        font: 600 14px/20px 'Inter', sans-serif !important;
+        letter-spacing: 0 !important;
       }
       html.ady-redesign #rl-left .b-toolbar .buttonCompose:hover {
-        background: #C93636 !important;
+        background: #BF3636 !important;
         transform: none !important;
-        box-shadow: 0 4px 14px rgba(220,69,69,.20) !important;
+        box-shadow: 0 3px 12px rgba(209,63,63,.20) !important;
       }
       html.ady-redesign #rl-left .b-toolbar .buttonComposeText,
       html.ady-redesign #rl-left .b-toolbar .buttonComposeText .i18n {
+        display: inline-block !important;
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
         height: auto !important;
-        line-height: 20px !important;
-        font-size: 15px !important;
-        font-weight: 600 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        vertical-align: middle !important;
         white-space: nowrap !important;
+        font: 600 14px/20px 'Inter', sans-serif !important;
+        letter-spacing: 0 !important;
+        text-indent: 0 !important;
       }
       html.ady-redesign #rl-left .b-toolbar .buttonCompose .ady-toolbar-icon,
       html.ady-redesign #rl-left .b-toolbar .buttonCompose .ady-toolbar-icon svg {
-        width: 20px !important;
-        height: 20px !important;
-        flex: 0 0 20px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 18px !important;
+        width: 18px !important;
+        height: 18px !important;
+        margin: 0 !important;
       }
-      html.ady-redesign #rl-left .b-toolbar .buttonContacts {
+      html.ady-redesign #rl-left .b-toolbar .buttonContacts,
+      html.ady-redesign.ady-collapsed #rl-left .b-toolbar .buttonContacts {
         display: none !important;
       }
+      html.ady-redesign #rl-left .buttonCompose:focus-visible,
+      html.ady-redesign #rl-left .ady-sidebar-service:focus-visible,
+      html.ady-redesign #rl-left .ady-sidebar-create-folder:focus-visible {
+        outline: 2px solid #93C5FD !important;
+        outline-offset: -2px !important;
+      }
+
+      /* One baseline and one typography scale for native folders and proxies. */
+      html.ady-redesign #rl-left .b-folders .e-link {
+        height: var(--ady-side-row) !important;
+        min-height: var(--ady-side-row) !important;
+        padding: 0 10px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        border-radius: var(--ady-side-radius) !important;
+        font: 500 var(--ady-side-type)/40px 'Inter', sans-serif !important;
+        letter-spacing: 0 !important;
+      }
+      html.ady-redesign #rl-left .b-folders .e-link .name {
+        font: inherit !important;
+        letter-spacing: 0 !important;
+        vertical-align: middle !important;
+      }
+      html.ady-redesign #rl-left .b-folders .e-link.selected,
+      html.ady-redesign #rl-left .b-folders .e-link.selected .name {
+        font-weight: 600 !important;
+      }
+      html.ady-redesign #rl-left .b-folders .e-item {
+        margin-top: 2px !important;
+        margin-bottom: 2px !important;
+      }
+      html.ady-redesign #rl-left .b-folders .badge.count {
+        float: right !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 20px !important;
+        height: 20px !important;
+        margin-top: 10px !important;
+        padding: 0 5px !important;
+        box-sizing: border-box !important;
+        border-radius: 999px !important;
+        font: 600 11px/20px 'Inter', sans-serif !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      html.ady-redesign #rl-left .ady-folder-icon {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: var(--ady-side-icon) !important;
+        height: var(--ady-side-icon) !important;
+        margin-right: 10px !important;
+        vertical-align: middle !important;
+      }
+      html.ady-redesign #rl-left .ady-folder-icon svg,
+      html.ady-redesign #rl-left .ady-toolbar-icon svg,
+      html.ady-redesign #rl-left .ady-sidebar-service-icon svg,
+      html.ady-redesign #rl-left .ady-sidebar-create-folder svg {
+        display: block !important;
+        width: var(--ady-side-icon) !important;
+        height: var(--ady-side-icon) !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-left .b-list-delimiter {
+        margin: 14px 10px 10px !important;
+        border-color: rgba(255,255,255,.13) !important;
+      }
+
+      /* Keep RainLoop's own folder tree and scroll host intact. */
       html.ady-redesign #rl-left .b-content.opacity-on-panel-disabled {
         top: 72px !important;
-        bottom: 142px !important;
+        bottom: 150px !important;
       }
       html.ady-redesign.ady-has-quota #rl-left .b-content.opacity-on-panel-disabled {
-        bottom: 238px !important;
+        bottom: 250px !important;
       }
+      html.ady-redesign #rl-left .content-wrapper {
+        padding: 4px 10px 18px !important;
+      }
+      html.ady-redesign #rl-left .ady-sidebar-create-folder {
+        margin-top: 8px !important;
+        color: var(--ady-side-muted) !important;
+      }
+
+      /* Service actions use the same dimensions, font and icon alignment. */
       html.ady-redesign #rl-left > .ady-sidebar-services {
         position: absolute !important;
         z-index: 25 !important;
@@ -2345,9 +2467,9 @@
         display: flex !important;
         flex-direction: column !important;
         justify-content: center !important;
-        gap: 2px !important;
-        height: 88px !important;
-        padding: 4px 10px !important;
+        gap: 0 !important;
+        height: 96px !important;
+        padding: 8px 10px !important;
         box-sizing: border-box !important;
         border-top: 1px solid rgba(255,255,255,.13) !important;
         background: #0F172A !important;
@@ -2356,24 +2478,22 @@
       html.ady-redesign #rl-left .ady-sidebar-create-folder {
         display: flex !important;
         align-items: center !important;
-        gap: 10px !important;
-        min-width: 0 !important;
+        justify-content: flex-start !important;
         width: 100% !important;
-        height: 36px !important;
+        min-width: 0 !important;
+        height: var(--ady-side-row) !important;
+        min-height: var(--ady-side-row) !important;
+        gap: 10px !important;
         padding: 0 10px !important;
-        border: 0 !important;
-        border-radius: 8px !important;
         box-sizing: border-box !important;
+        border: 0 !important;
+        border-radius: var(--ady-side-radius) !important;
         background: transparent !important;
-        color: #CBD5E1 !important;
-        font: 500 12px/18px 'Inter', sans-serif !important;
+        color: var(--ady-side-text) !important;
+        font: 500 var(--ady-side-type)/var(--ady-side-leading) 'Inter', sans-serif !important;
+        letter-spacing: 0 !important;
         text-align: left !important;
         cursor: pointer !important;
-      }
-      html.ady-redesign #rl-left .ady-sidebar-create-folder {
-        margin-top: 9px !important;
-        height: 38px !important;
-        color: #AEBBD0 !important;
       }
       html.ady-redesign #rl-left .ady-sidebar-service:hover,
       html.ady-redesign #rl-left .ady-sidebar-create-folder:hover {
@@ -2381,20 +2501,20 @@
         color: #FFF !important;
       }
       html.ady-redesign #rl-left .ady-sidebar-service-icon {
-        flex: 0 0 18px !important;
-        width: 18px !important;
-        height: 18px !important;
+        display: inline-flex !important;
+        flex: 0 0 var(--ady-side-icon) !important;
+        width: var(--ady-side-icon) !important;
+        height: var(--ady-side-icon) !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
-      html.ady-redesign #rl-left .ady-sidebar-service-icon svg,
-      html.ady-redesign #rl-left .ady-sidebar-create-folder svg {
-        display: block !important;
-        width: 18px !important;
-        height: 18px !important;
-        fill: none !important;
-        stroke: currentColor !important;
-        stroke-width: 1.8 !important;
-        stroke-linecap: round !important;
-        stroke-linejoin: round !important;
+      html.ady-redesign #rl-left .ady-sidebar-service-text,
+      html.ady-redesign #rl-left .ady-sidebar-create-folder > span {
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        font: inherit !important;
       }
       html.ady-redesign #rl-left .b-footer .btn[data-bind*="createFolder"],
       html.ady-redesign #rl-left .b-footer .btn[data-bind*="configureFolders"] {
@@ -2404,31 +2524,68 @@
         display: flex !important;
         align-items: center !important;
         justify-content: flex-end !important;
+        height: 54px !important;
+        padding: 8px 12px !important;
       }
+      html.ady-redesign #rl-left .b-footer .buttonResize {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 36px !important;
+        min-width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        border-radius: var(--ady-side-radius) !important;
+      }
+      html.ady-redesign #rl-left .b-footer .buttonResize svg {
+        width: var(--ady-side-icon) !important;
+        height: var(--ady-side-icon) !important;
+      }
+
+      /* Storage metrics: the small text remains legible and never clips. */
       html.ady-redesign #rl-left > .ady-quota-panel {
-        bottom: 142px !important;
-        height: 96px !important;
-        padding: 10px 12px !important;
+        bottom: 150px !important;
+        height: 100px !important;
+        padding: 12px !important;
         overflow: hidden !important;
+        background: #0F172A !important;
+        font-family: 'Inter', sans-serif !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-header {
+        margin-bottom: 7px !important;
+        font: 600 12px/16px 'Inter', sans-serif !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-value {
+        font: 600 12px/16px 'Inter', sans-serif !important;
+        font-variant-numeric: tabular-nums !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-track {
+        height: 6px !important;
+        margin-bottom: 7px !important;
       }
       html.ady-redesign #rl-left .ady-quota-detail {
         display: flex !important;
         flex-direction: column !important;
         align-items: flex-start !important;
         justify-content: flex-start !important;
-        gap: 0 !important;
+        gap: 1px !important;
         white-space: normal !important;
+        color: var(--ady-side-muted) !important;
+        font: 400 11px/15px 'Inter', sans-serif !important;
       }
       html.ady-redesign #rl-left .ady-quota-used,
       html.ady-redesign #rl-left .ady-quota-free {
         display: block !important;
+        width: 100% !important;
         max-width: 100% !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
-        font-size: 10px !important;
-        line-height: 15px !important;
+        font: inherit !important;
+        font-variant-numeric: tabular-nums !important;
       }
+
+      /* Compact rail retains one action/icon per row and the native folder hierarchy. */
       html.ady-redesign.ady-collapsed #rl-left .b-toolbar {
         height: 64px !important;
         padding: 10px 8px !important;
@@ -2437,40 +2594,47 @@
         width: 40px !important;
         min-width: 40px !important;
         height: 44px !important;
+        min-height: 44px !important;
         padding: 0 !important;
+        gap: 0 !important;
       }
-      html.ady-redesign.ady-collapsed #rl-left .buttonComposeText { display: none !important; }
+      html.ady-redesign.ady-collapsed #rl-left .buttonComposeText {
+        display: none !important;
+      }
       html.ady-redesign.ady-collapsed #rl-left .b-content.opacity-on-panel-disabled {
         top: 64px !important;
-        bottom: 142px !important;
+        bottom: 150px !important;
       }
       html.ady-redesign.ady-collapsed.ady-has-quota #rl-left .b-content.opacity-on-panel-disabled {
-        bottom: 194px !important;
+        bottom: 202px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left > .ady-quota-panel {
-        bottom: 142px !important;
+        bottom: 150px !important;
         height: 52px !important;
         padding: 5px 8px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left > .ady-sidebar-services {
-        padding: 4px 8px !important;
+        padding: 8px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-service {
         justify-content: center !important;
         width: 40px !important;
         min-width: 40px !important;
-        height: 36px !important;
+        height: 40px !important;
         padding: 0 !important;
+        gap: 0 !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-service-text,
-      html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-create-folder span {
+      html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-create-folder > span {
         display: none !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-create-folder {
         justify-content: center !important;
         width: 40px !important;
         min-width: 40px !important;
+        height: 40px !important;
         padding: 0 !important;
+        gap: 0 !important;
       }
     }
   `;
