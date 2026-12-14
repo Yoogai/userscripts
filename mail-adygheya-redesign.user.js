@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.60
+// @version      3.1.61
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.60] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.61] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -43,7 +43,7 @@
   const DENSITIES = ['compact', 'normal', 'spacious'];
   const DENSITY_LABELS = { compact: 'плотно', normal: 'обычно', spacious: 'свободно' };
   const MIN_FOLDER = 196;
-  const MIN_LIST = 320;
+  const MIN_LIST = 288;
   const MIN_READER = 440;
   const FREQUENT_RECIPIENTS = [
     ['АРЮБ', 'arub@adygheya.gov.ru'],
@@ -690,6 +690,120 @@
         -webkit-tap-highlight-color: transparent !important;
         text-shadow: none !important;
         transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease !important;
+      }
+
+      /* Width-aware message toolbar: never let actions overlap the reader. */
+      html.ady-redesign #rl-sub-left > .messageList > .toolbar,
+      html.ady-redesign #rl-sub-left > div > div.toolbar {
+        min-width: 0 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar > .btn-toolbar {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        flex-wrap: nowrap !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar > .btn-toolbar > .btn-group {
+        flex: 0 0 auto !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar > .btn-toolbar > .btn-group:not(:has(> .btn)) {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar .btn.ady-toolbar-overflowed,
+      html.ady-redesign #rl-sub-left .messageList > .toolbar .btn[style*="display: none"] {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar .btn-group.ady-toolbar-empty-group {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar .btn-group:has(.buttonMore) {
+        margin-left: auto !important;
+      }
+      html.ady-redesign #rl-sub-left .ady-overflow-item .ady-inline-icon {
+        width: 18px !important;
+        height: 18px !important;
+        margin-right: 7px !important;
+      }
+      html.ady-redesign #rl-sub-left .ady-overflow-item .e-link {
+        display: flex !important;
+        align-items: center !important;
+        gap: 7px !important;
+      }
+      html.ady-redesign #rl-sub-left .ady-overflow-item.disabled {
+        opacity: .48 !important;
+        pointer-events: none !important;
+      }
+      /* Search turns into a small trigger at the narrowest list widths. */
+      html.ady-redesign #rl-sub-left .ady-search-toggle {
+        display: none !important;
+        width: 34px !important;
+        height: 32px !important;
+        min-width: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 7px !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink-soft) !important;
+        cursor: pointer !important;
+      }
+      html.ady-redesign #rl-sub-left .ady-search-toggle svg {
+        display: block !important;
+        width: 17px !important;
+        height: 17px !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact .ady-search-toggle {
+        display: inline-flex !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact:not(.ady-search-expanded) .input-append {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact.ady-search-expanded .checkboxCkeckAll {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact.ady-search-expanded .form-inline > .input-append {
+        width: calc(100% - 44px) !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact .form-inline {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem > .wrapper,
+      html.ady-redesign #rl-sub-left .messageListItem .senderParent,
+      html.ady-redesign #rl-sub-left .messageListItem .subjectParent {
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      html.ady-redesign #rl-sub-left.ady-narrow-message-list .messageListItem .dateParent {
+        max-width: 68px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign #rl-sub-left.ady-narrow-message-list .messageListItem .subjectParent,
+      html.ady-redesign #rl-sub-left.ady-narrow-message-list .messageListItem .senderParent {
+        text-overflow: ellipsis !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign #ady-list-resizer:hover::after {
+        width: 2px !important;
+        background: var(--ady-line-strong) !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign #ady-list-resizer.ady-dragging::after {
+        width: 3px !important;
+        background: var(--ady-navy) !important;
+        box-shadow: none !important;
       }
       html.ady-redesign #rl-sub-left > div > div.toolbar::before,
       html.ady-redesign #rl-sub-left > div > div.toolbar::after,
@@ -2529,6 +2643,13 @@
     };
     handle.addEventListener('pointerup', finish);
     handle.addEventListener('pointercancel', finish);
+    handle.addEventListener('dblclick', (event) => {
+      if (!isRedesignRuntimeActive()) return;
+      if (kind === 'list') state.listWidth = 410;
+      else state.folderWidth = 236;
+      applyLayout(true);
+      event.preventDefault();
+    });
     handle.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       const delta = (event.shiftKey ? 24 : 8) * (event.key === 'ArrowRight' ? 1 : -1);
@@ -4307,6 +4428,154 @@
     }
   }
 
+  let messageToolbarObserver = null;
+  let observedMessageToolbar = null;
+  let adaptiveToolbarScheduled = false;
+  const adaptiveActionDefs = [
+    { selector: '.button-spam', name: 'Спам', icon: 'spam' },
+    { selector: '.button-not-spam', name: 'Не спам', icon: 'check' },
+    { selector: '.button-archive', name: 'Архивировать', icon: 'archive' },
+    { selector: '.button-delete', name: 'Удалить', icon: 'trash' },
+  ];
+
+  function updateAdaptiveMessageToolbar() {
+    if (!isRedesignRuntimeActive() || !subLeft?.isConnected) return;
+    const bar = subLeft.querySelector('.messageList > .toolbar > .btn-toolbar');
+    const menu = bar?.querySelector('ul[aria-labelledby="more-list-dropdown-id"]');
+    const more = bar?.querySelector('.buttonMore');
+    if (!bar || !menu || !more) return;
+
+    const actions = adaptiveActionDefs.map((def) => ({ ...def, button: bar.querySelector(def.selector) }));
+    const group = actions.find((entry) => entry.button)?.button.closest('.btn-group');
+    actions.forEach(({ button }) => button?.classList.remove('ady-toolbar-overflowed'));
+    group?.classList.remove('ady-toolbar-empty-group');
+
+    // Keep a minimum set of direct actions. Hide low-priority actions only
+    // when the real toolbar no longer fits, not at arbitrary window widths.
+    const maxWidth = Math.max(0, bar.clientWidth - 2);
+    const candidates = [...actions];
+    const hidden = new Set();
+
+    for (const action of candidates) {
+      const tooWide = bar.scrollWidth > maxWidth;
+      if (!tooWide) break;
+      if (!action.button || action.button.style.display === 'none') continue;
+      action.button.classList.add('ady-toolbar-overflowed');
+      hidden.add(action.selector);
+    }
+
+    // One last fallback at very small widths: shorten gap, but keep Reload,
+    // Move and More as native RainLoop buttons.
+    bar.classList.toggle('ady-toolbar-tight', bar.scrollWidth > maxWidth);
+    const remaining = group ? [...group.querySelectorAll(':scope > .btn')].filter((button) =>
+      button.style.display !== 'none' && !button.classList.contains('ady-toolbar-overflowed')) : [];
+    group?.classList.toggle('ady-toolbar-empty-group', remaining.length === 0);
+
+    const hadEntries = Boolean(menu.querySelector(':scope > .ady-overflow-item'));
+    if (!hadEntries) {
+      // Do not move bound RainLoop controls: proxy clicks keep Knockout intact.
+      const divider = document.createElement('li');
+      divider.className = 'divider ady-overflow-divider';
+      divider.setAttribute('role', 'presentation');
+      menu.appendChild(divider);
+      actions.forEach(({ selector, name, icon }) => {
+        const li = document.createElement('li');
+        li.className = 'e-item ady-overflow-item';
+        li.dataset.actionSelector = selector;
+        li.setAttribute('role', 'presentation');
+        const link = document.createElement('a');
+        link.className = 'e-link menuitem';
+        link.href = '#';
+        link.tabIndex = -1;
+        const glyph = document.createElement('i');
+        glyph.className = 'ady-menu-icon';
+        glyph.innerHTML = getActionIcon(icon);
+        const title = document.createElement('span');
+        title.textContent = name;
+        link.append(glyph, title);
+        li.appendChild(link);
+        menu.appendChild(li);
+      });
+      menu.addEventListener('click', (event) => {
+        const target = event.target.closest?.('.ady-overflow-item');
+        if (!target || !menu.contains(target)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const original = bar.querySelector(target.dataset.actionSelector);
+        if (!original || target.classList.contains('disabled') ||
+            original.classList.contains('disabled') || original.classList.contains('disable')) return;
+        original.click();
+        more.click();
+      });
+    }
+
+    let count = 0;
+    menu.querySelectorAll('.ady-overflow-item').forEach((li) => {
+      const selector = li.dataset.actionSelector;
+      const original = bar.querySelector(selector);
+      const isHidden = Boolean(original && hidden.has(selector) && original.style.display !== 'none');
+      li.hidden = !isHidden;
+      li.style.display = isHidden ? '' : 'none';
+      li.classList.toggle('disabled', Boolean(original?.classList.contains('disabled') ||
+        original?.classList.contains('disable')));
+      if (isHidden) count += 1;
+    });
+    const divider = menu.querySelector(':scope > .ady-overflow-divider');
+    if (divider) divider.style.display = count ? '' : 'none';
+
+    const size = subLeft.getBoundingClientRect().width;
+    subLeft.classList.toggle('ady-narrow-message-list', size < 345);
+    const second = subLeft.querySelector('.second-toolbar');
+    const search = second?.querySelector('input.inputSearch');
+    second?.classList.toggle('ady-search-compact', size < 345);
+    // Keep a nonempty search visible so the active filter is never hidden.
+    if (second && search?.value.trim()) second.classList.add('ady-search-expanded');
+    if (second && size >= 345) second.classList.remove('ady-search-expanded');
+  }
+
+  function scheduleAdaptiveToolbar() {
+    if (adaptiveToolbarScheduled) return;
+    adaptiveToolbarScheduled = true;
+    requestAnimationFrame(() => {
+      adaptiveToolbarScheduled = false;
+      updateAdaptiveMessageToolbar();
+    });
+  }
+
+  function installAdaptiveMessageToolbar() {
+    if (!isRedesignRuntimeActive() || !subLeft?.isConnected) return;
+    const bar = subLeft.querySelector('.messageList > .toolbar > .btn-toolbar');
+    if (!bar) return;
+
+    if (observedMessageToolbar !== bar) {
+      messageToolbarObserver?.disconnect();
+      observedMessageToolbar = bar;
+      if (typeof ResizeObserver === 'function') {
+        messageToolbarObserver = new ResizeObserver(scheduleAdaptiveToolbar);
+        messageToolbarObserver.observe(bar);
+      }
+    }
+
+    const second = subLeft.querySelector('.second-toolbar');
+    if (second && !second.querySelector('.ady-search-toggle')) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'ady-search-toggle';
+      toggle.title = 'Поиск писем';
+      toggle.setAttribute('aria-label', 'Открыть поиск писем');
+      toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+      toggle.addEventListener('click', () => {
+        const expanded = second.classList.toggle('ady-search-expanded');
+        const input = second.querySelector('input.inputSearch');
+        toggle.setAttribute('aria-label', expanded ? 'Свернуть поиск' : 'Открыть поиск писем');
+        if (expanded) input?.focus();
+      });
+      second.querySelector('.form-inline')?.prepend(toggle);
+    }
+
+    scheduleAdaptiveToolbar();
+  }
+
   function decorateActionIcons() {
     const reloadButton = document.querySelector('#rl-sub-left .buttonReload');
     if (reloadButton) {
@@ -4618,6 +4887,7 @@
     normalizeComposeButton();
     decorateToolbarButtons();
     decorateActionIcons();
+    installAdaptiveMessageToolbar();
     decorateFolders();
     normalizeMessageListLayout();
     decorateAttachments();
