@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.68
+// @version      3.1.69
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.68] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.69] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2396,9 +2396,17 @@
       html.ady-redesign #rl-left .b-folders .e-link.selected .name {
         font-weight: 600 !important;
       }
+      html.ady-redesign #rl-left .b-folders .e-link.print-count,
+      html.ady-redesign #rl-left .b-folders .e-link.print-count .name {
+        font-weight: 600 !important;
+      }
       html.ady-redesign #rl-left .b-folders .e-item {
         margin-top: 2px !important;
         margin-bottom: 2px !important;
+      }
+      /* Do not render phantom counters for folders with no unread messages. */
+      html.ady-redesign #rl-left .b-folders .badge.count:empty {
+        display: none !important;
       }
       html.ady-redesign #rl-left .b-folders .badge.count {
         float: right !important;
