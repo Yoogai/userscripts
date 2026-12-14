@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.57
+// @version      3.1.58
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.57] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.58] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -367,6 +367,108 @@
         padding: 10px 12px !important;
         border-top: 1px solid rgba(255,255,255,.12) !important;
         background: rgba(0,0,0,.1) !important;
+      }
+
+      /* Mailbox storage quota: only inserted when RainLoop supplies usage data. */
+      html:not(.ady-redesign) .ady-quota-panel { display: none !important; }
+      html.ady-redesign.ady-has-quota #rl-left .b-content {
+        bottom: 124px !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-panel {
+        position: absolute !important;
+        z-index: 20 !important;
+        right: 0 !important;
+        bottom: 54px !important;
+        left: 0 !important;
+        display: block !important;
+        height: 70px !important;
+        padding: 9px 13px 8px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        border-top: 1px solid rgba(226, 232, 240, .16) !important;
+        background: rgba(15, 23, 42, .96) !important;
+        color: #E2E8F0 !important;
+        font: 400 11px/16px 'Inter', sans-serif !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-header,
+      html.ady-redesign #rl-left .ady-quota-detail {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-header {
+        margin-bottom: 5px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-value {
+        font-variant-numeric: tabular-nums !important;
+        color: #CBD5E1 !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-track {
+        display: block !important;
+        width: 100% !important;
+        height: 6px !important;
+        overflow: hidden !important;
+        margin-bottom: 6px !important;
+        border-radius: 999px !important;
+        background: rgba(226, 232, 240, .18) !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-fill {
+        display: block !important;
+        height: 100% !important;
+        width: 0;
+        border-radius: 999px !important;
+        background: #94A3B8 !important;
+        transition: width 180ms ease !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="warning"] .ady-quota-fill { background: #F59E0B !important; }
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="critical"] .ady-quota-fill { background: #F87171 !important; }
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="warning"] .ady-quota-value { color: #FCD34D !important; }
+      html.ady-redesign #rl-left .ady-quota-panel[data-level="critical"] .ady-quota-value { color: #FCA5A5 !important; }
+      html.ady-redesign #rl-left .ady-quota-detail {
+        font-size: 10px !important;
+        color: #AEBBCD !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-compact {
+        display: none !important;
+      }
+      html.ady-redesign.ady-collapsed.ady-has-quota #rl-left .b-content {
+        bottom: 100px !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-quota-panel {
+        height: 46px !important;
+        padding: 5px 8px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-quota-header,
+      html.ady-redesign.ady-collapsed #rl-left .ady-quota-track,
+      html.ady-redesign.ady-collapsed #rl-left .ady-quota-detail {
+        display: none !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-quota-compact {
+        display: flex !important;
+        width: 34px !important;
+        height: 34px !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: 1px solid rgba(226, 232, 240, .26) !important;
+        border-radius: 9px !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-quota-compact svg {
+        display: block !important;
+        width: 17px !important;
+        height: 17px !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
       }
 
       html.ady-redesign #rl-left .ady-folder-icon {
@@ -2134,6 +2236,143 @@
     });
   }
 
+  // RainLoop publishes IMAP QUOTA as [usedKiB, limitKiB]. Do not estimate
+  // mailbox capacity or retain values across account switches.
+  let quotaData = null;
+  let quotaAccount = '';
+  let quotaWaitForAccount = false;
+  let quotaHookInstalled = false;
+
+  function activeQuotaAccount() {
+    const current = document.querySelector('#rl-right .g-ui-menu .account-item.current .email-title');
+    const displayed = current?.textContent || document.querySelector('.accountPlace')?.textContent || '';
+    return displayed.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/)?.[0]?.toLowerCase() || '';
+  }
+
+  function synchronizeQuotaAccount() {
+    const account = activeQuotaAccount();
+    if (!account) return;
+    if (quotaAccount && quotaAccount !== account) {
+      quotaData = null;
+      quotaWaitForAccount = true;
+    }
+    quotaAccount = account;
+  }
+
+  function formatQuotaBytes(value) {
+    if (!Number.isFinite(value) || value < 0) return '';
+    const units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ'];
+    let size = value;
+    let unit = 0;
+    while (size >= 1024 && unit < units.length - 1) {
+      size /= 1024;
+      unit += 1;
+    }
+    return new Intl.NumberFormat('ru-RU', {
+      maximumFractionDigits: unit === 0 ? 0 : (size < 10 ? 2 : 1)
+    }).format(size) + ' ' + units[unit];
+  }
+
+  function installQuotaHook() {
+    if (quotaHookInstalled) return;
+    const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+    if (typeof page?.rl?.addHook !== 'function') return;
+    page.rl.addHook('ajax-default-response', (action, data) => {
+      if (action !== 'Quota') return;
+      synchronizeQuotaAccount();
+      const result = data?.Result;
+      const usedKiB = Number(result?.[0]);
+      const limitKiB = Number(result?.[1]);
+      if (Array.isArray(result) && Number.isFinite(usedKiB) && usedKiB >= 0 &&
+          Number.isFinite(limitKiB) && limitKiB > 0) {
+        quotaData = { used: usedKiB * 1024, limit: limitKiB * 1024 };
+      } else {
+        quotaData = null;
+      }
+      quotaWaitForAccount = false;
+      requestAnimationFrame(updateQuotaPanel);
+    });
+    quotaHookInstalled = true;
+  }
+
+  function updateQuotaPanel() {
+    const root = document.documentElement;
+    if (!isRedesignRuntimeActive() || !left?.isConnected) {
+      root.classList.remove('ady-has-quota');
+      document.querySelectorAll('#rl-left > .ady-quota-panel').forEach((panel) => panel.remove());
+      return;
+    }
+
+    synchronizeQuotaAccount();
+    const nativeText = document.querySelector('#rl-sub-left .e-quota [data-bind="text: userUsageProc"]')?.textContent || '';
+    const nativePercent = Number.parseFloat(nativeText.replace(',', '.'));
+    const hasExactQuota = quotaData && quotaData.limit > 0;
+    const exactPercent = hasExactQuota ? (quotaData.used / quotaData.limit) * 100 : NaN;
+    const percent = hasExactQuota ? exactPercent :
+      (!quotaWaitForAccount && Number.isFinite(nativePercent) && nativePercent > 0 && nativePercent <= 100
+        ? nativePercent : NaN);
+
+    if (!Number.isFinite(percent) || percent < 0) {
+      root.classList.remove('ady-has-quota');
+      document.querySelectorAll('#rl-left > .ady-quota-panel').forEach((panel) => panel.remove());
+      return;
+    }
+
+    root.classList.add('ady-has-quota');
+    let panel = left.querySelector(':scope > .ady-quota-panel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'ady-quota-panel';
+      panel.setAttribute('role', 'group');
+      panel.tabIndex = 0;
+      panel.innerHTML = `
+        <div class="ady-quota-header">
+          <span>Хранилище</span>
+          <span class="ady-quota-value"></span>
+        </div>
+        <div class="ady-quota-track" role="progressbar" aria-label="Заполнение почтового ящика" aria-valuemin="0" aria-valuemax="100">
+          <span class="ady-quota-fill"></span>
+        </div>
+        <div class="ady-quota-detail">
+          <span class="ady-quota-used"></span>
+          <span class="ady-quota-free"></span>
+        </div>
+        <span class="ady-quota-compact" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 14h18"/><path d="M17 17h.01"/></svg>
+        </span>
+      `;
+      left.appendChild(panel);
+    }
+
+    const value = Math.max(0, Math.min(100, Math.ceil(percent)));
+    const level = percent >= 95 ? 'critical' : percent >= 80 ? 'warning' : 'normal';
+    const usedLabel = hasExactQuota ? 'Занято ' + formatQuotaBytes(quotaData.used) : '';
+    const freeLabel = hasExactQuota ? 'Свободно ' + formatQuotaBytes(Math.max(0, quotaData.limit - quotaData.used)) : '';
+    const tooltip = hasExactQuota
+      ? 'Хранилище: ' + formatQuotaBytes(quotaData.used) + ' из ' + formatQuotaBytes(quotaData.limit) +
+        ' (' + value + '%). ' + freeLabel
+      : 'Хранилище: занято ' + value + '% (объём не предоставлен).';
+
+    const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+    const numberNode = panel.querySelector('.ady-quota-value');
+    const usedNode = panel.querySelector('.ady-quota-used');
+    const freeNode = panel.querySelector('.ady-quota-free');
+    const progressNode = panel.querySelector('.ady-quota-track');
+    const fillNode = panel.querySelector('.ady-quota-fill');
+    write(numberNode, value + '%');
+    write(usedNode, hasExactQuota ? usedLabel + ' / ' + formatQuotaBytes(quotaData.limit) : 'Занято ' + value + '%');
+    write(freeNode, freeLabel);
+
+    if (panel.dataset.level !== level) panel.dataset.level = level;
+    if (panel.title !== tooltip) panel.title = tooltip;
+    if (panel.getAttribute('aria-label') !== tooltip) panel.setAttribute('aria-label', tooltip);
+    if (progressNode.getAttribute('aria-valuenow') !== String(value)) {
+      progressNode.setAttribute('aria-valuenow', String(value));
+    }
+    const width = Math.min(100, Math.max(0, percent)).toFixed(2) + '%';
+    if (fillNode.style.width !== width) fillNode.style.width = width;
+  }
+
   function applyState() {
     const active = isRedesignRuntimeActive();
     document.documentElement.classList.toggle('ady-redesign', active);
@@ -2203,6 +2442,8 @@
     );
     document.documentElement.removeAttribute('data-ady-theme');
     document.documentElement.removeAttribute('data-ady-density');
+    document.documentElement.classList.remove('ady-has-quota');
+    document.querySelectorAll('#rl-left > .ady-quota-panel').forEach((panel) => panel.remove());
 
     document.querySelectorAll('.ady-recipient-menu, .ady-recipient-editor-backdrop')
       .forEach((node) => node.classList.remove('is-open'));
@@ -4335,6 +4576,8 @@
       right.appendChild(listHandle);
     }
     applyState();
+    installQuotaHook();
+    updateQuotaPanel();
     normalizeSystemToolbar();
     normalizeComposeButton();
     decorateToolbarButtons();
