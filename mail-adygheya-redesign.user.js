@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.58
+// @version      3.1.59
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.58] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.59] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2304,7 +2304,24 @@
     }
 
     synchronizeQuotaAccount();
-    const nativeText = document.querySelector('#rl-sub-left .e-quota [data-bind="text: userUsageProc"]')?.textContent || '';
+    const quotaNode = document.querySelector('#rl-sub-left .e-quota');
+    // Some RainLoop builds expose Knockout globally. When available, read its
+    // existing bound observables to show exact sizes without a second request.
+    if (!quotaData && !quotaWaitForAccount && quotaNode) {
+      try {
+        const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+        const view = page.ko?.dataFor?.(quotaNode);
+        const limit = Number(view?.userQuota?.());
+        const used = Number(view?.userUsageSize?.());
+        if (Number.isFinite(limit) && limit > 0 && Number.isFinite(used) && used >= 0) {
+          quotaData = { used, limit };
+        }
+      } catch (_) {
+        // Fall back to the native percentage if Knockout is not exposed.
+      }
+    }
+
+    const nativeText = quotaNode?.querySelector('[data-bind="text: userUsageProc"]')?.textContent || '';
     const nativePercent = Number.parseFloat(nativeText.replace(',', '.'));
     const hasExactQuota = quotaData && quotaData.limit > 0;
     const exactPercent = hasExactQuota ? (quotaData.used / quotaData.limit) * 100 : NaN;
