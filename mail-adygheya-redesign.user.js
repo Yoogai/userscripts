@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.61
+// @version      3.1.62
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.61] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.62] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -718,6 +718,20 @@
       }
       html.ady-redesign #rl-sub-left .messageList > .toolbar .btn-group:has(.buttonMore) {
         margin-left: auto !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar > .btn-toolbar.ady-toolbar-tight {
+        gap: 2px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar > .btn-toolbar.ady-toolbar-tight > .btn-group {
+        gap: 2px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageList > .toolbar > .btn-toolbar.ady-toolbar-tight .btn {
+        width: 32px !important;
+        height: 34px !important;
+      }
+      html.ady-redesign #rl-sub-left .ady-overflow-item[hidden],
+      html.ady-redesign #rl-sub-left .ady-overflow-divider[hidden] {
+        display: none !important;
       }
       html.ady-redesign #rl-sub-left .ady-overflow-item .ady-inline-icon {
         width: 18px !important;
@@ -4394,6 +4408,8 @@
   function normalizeMessageListLayout() {
     if (!state.enabled) return;
     document.querySelectorAll('#rl-sub-left .messageListItem').forEach((item) => {
+      const date = item.querySelector('.dateParent');
+      if (date && !date.title) date.title = date.textContent.trim();
       const wrapper = item.querySelector(':scope > .wrapper');
       const senderParent = wrapper?.querySelector(':scope > .senderParent');
       const attachmentParent = wrapper?.querySelector(':scope > .attachmentParent');
@@ -4453,6 +4469,7 @@
     // Keep a minimum set of direct actions. Hide low-priority actions only
     // when the real toolbar no longer fits, not at arbitrary window widths.
     const maxWidth = Math.max(0, bar.clientWidth - 2);
+    if (maxWidth < 100) return; // Hidden or transitioning RainLoop pane.
     const candidates = [...actions];
     const hidden = new Set();
 
@@ -4505,7 +4522,10 @@
         if (!original || target.classList.contains('disabled') ||
             original.classList.contains('disabled') || original.classList.contains('disable')) return;
         original.click();
-        more.click();
+        // Keep RainLoop's dropdown handler responsible for closing the menu.
+        if (more.getAttribute('aria-expanded') === 'true' || more.parentElement?.classList.contains('open')) {
+          more.click();
+        }
       });
     }
 
@@ -4527,9 +4547,13 @@
     subLeft.classList.toggle('ady-narrow-message-list', size < 345);
     const second = subLeft.querySelector('.second-toolbar');
     const search = second?.querySelector('input.inputSearch');
+    const wasCompact = second?.classList.contains('ady-search-compact');
     second?.classList.toggle('ady-search-compact', size < 345);
-    // Keep a nonempty search visible so the active filter is never hidden.
-    if (second && search?.value.trim()) second.classList.add('ady-search-expanded');
+    // Expand once when entering compact mode with an active query, but permit
+    // the user to close the field explicitly with the search toggle.
+    if (second && !wasCompact && size < 345 && search?.value.trim()) {
+      second.classList.add('ady-search-expanded');
+    }
     if (second && size >= 345) second.classList.remove('ady-search-expanded');
   }
 
