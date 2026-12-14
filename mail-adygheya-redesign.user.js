@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.66
+// @version      3.1.67
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.66] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.67] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2280,6 +2280,200 @@
       }
     }
   `;
+
+  style.textContent += `
+    html:not(.ady-redesign) #rl-left .ady-sidebar-services,
+    html:not(.ady-redesign) #rl-left .ady-sidebar-create-folder {
+      display: none !important;
+    }
+    @media (min-width: 800px) {
+      html.ady-redesign #rl-left .b-toolbar {
+        height: 72px !important;
+        padding: 12px !important;
+      }
+      html.ady-redesign #rl-left .b-toolbar .buttonCompose {
+        display: flex !important;
+        width: 100% !important;
+        float: none !important;
+        min-width: 0 !important;
+        height: 46px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        gap: 10px !important;
+        box-sizing: border-box !important;
+        border-radius: 9px !important;
+        background: #DC4545 !important;
+        box-shadow: none !important;
+        color: #fff !important;
+        font: 600 15px/20px 'Inter', sans-serif !important;
+      }
+      html.ady-redesign #rl-left .b-toolbar .buttonCompose:hover {
+        background: #C93636 !important;
+        transform: none !important;
+        box-shadow: 0 4px 14px rgba(220,69,69,.20) !important;
+      }
+      html.ady-redesign #rl-left .b-toolbar .buttonComposeText,
+      html.ady-redesign #rl-left .b-toolbar .buttonComposeText .i18n {
+        height: auto !important;
+        line-height: 20px !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign #rl-left .b-toolbar .buttonCompose .ady-toolbar-icon,
+      html.ady-redesign #rl-left .b-toolbar .buttonCompose .ady-toolbar-icon svg {
+        width: 20px !important;
+        height: 20px !important;
+        flex: 0 0 20px !important;
+      }
+      html.ady-redesign #rl-left .b-toolbar .buttonContacts {
+        display: none !important;
+      }
+      html.ady-redesign #rl-left .b-content.opacity-on-panel-disabled {
+        top: 72px !important;
+        bottom: 142px !important;
+      }
+      html.ady-redesign.ady-has-quota #rl-left .b-content.opacity-on-panel-disabled {
+        bottom: 238px !important;
+      }
+      html.ady-redesign #rl-left > .ady-sidebar-services {
+        position: absolute !important;
+        z-index: 25 !important;
+        right: 0 !important;
+        bottom: 54px !important;
+        left: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        gap: 2px !important;
+        height: 88px !important;
+        padding: 4px 10px !important;
+        box-sizing: border-box !important;
+        border-top: 1px solid rgba(255,255,255,.13) !important;
+        background: #0F172A !important;
+      }
+      html.ady-redesign #rl-left .ady-sidebar-service,
+      html.ady-redesign #rl-left .ady-sidebar-create-folder {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        height: 36px !important;
+        padding: 0 10px !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        box-sizing: border-box !important;
+        background: transparent !important;
+        color: #CBD5E1 !important;
+        font: 500 12px/18px 'Inter', sans-serif !important;
+        text-align: left !important;
+        cursor: pointer !important;
+      }
+      html.ady-redesign #rl-left .ady-sidebar-create-folder {
+        margin-top: 9px !important;
+        height: 38px !important;
+        color: #AEBBD0 !important;
+      }
+      html.ady-redesign #rl-left .ady-sidebar-service:hover,
+      html.ady-redesign #rl-left .ady-sidebar-create-folder:hover {
+        background: rgba(255,255,255,.08) !important;
+        color: #FFF !important;
+      }
+      html.ady-redesign #rl-left .ady-sidebar-service-icon {
+        flex: 0 0 18px !important;
+        width: 18px !important;
+        height: 18px !important;
+      }
+      html.ady-redesign #rl-left .ady-sidebar-service-icon svg,
+      html.ady-redesign #rl-left .ady-sidebar-create-folder svg {
+        display: block !important;
+        width: 18px !important;
+        height: 18px !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.8 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-left .b-footer .btn[data-bind*="createFolder"],
+      html.ady-redesign #rl-left .b-footer .btn[data-bind*="configureFolders"] {
+        display: none !important;
+      }
+      html.ady-redesign #rl-left .b-footer {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+      }
+      html.ady-redesign #rl-left > .ady-quota-panel {
+        bottom: 142px !important;
+        height: 96px !important;
+        padding: 10px 12px !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-detail {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        gap: 0 !important;
+        white-space: normal !important;
+      }
+      html.ady-redesign #rl-left .ady-quota-used,
+      html.ady-redesign #rl-left .ady-quota-free {
+        display: block !important;
+        max-width: 100% !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        font-size: 10px !important;
+        line-height: 15px !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .b-toolbar {
+        height: 64px !important;
+        padding: 10px 8px !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .b-toolbar .buttonCompose {
+        width: 40px !important;
+        min-width: 40px !important;
+        height: 44px !important;
+        padding: 0 !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .buttonComposeText { display: none !important; }
+      html.ady-redesign.ady-collapsed #rl-left .b-content.opacity-on-panel-disabled {
+        top: 64px !important;
+        bottom: 142px !important;
+      }
+      html.ady-redesign.ady-collapsed.ady-has-quota #rl-left .b-content.opacity-on-panel-disabled {
+        bottom: 194px !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left > .ady-quota-panel {
+        bottom: 142px !important;
+        height: 52px !important;
+        padding: 5px 8px !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left > .ady-sidebar-services {
+        padding: 4px 8px !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-service {
+        justify-content: center !important;
+        width: 40px !important;
+        min-width: 40px !important;
+        height: 36px !important;
+        padding: 0 !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-service-text,
+      html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-create-folder span {
+        display: none !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-create-folder {
+        justify-content: center !important;
+        width: 40px !important;
+        min-width: 40px !important;
+        padding: 0 !important;
+      }
+    }
+  `;
   document.documentElement.appendChild(style);
 
   function rememberOriginal(element) {
@@ -2539,6 +2733,7 @@
 
   function applyState() {
     const active = isRedesignRuntimeActive();
+    if (!active) cleanupSidebarActions();
     document.documentElement.classList.toggle('ady-redesign', active);
     document.documentElement.classList.toggle('ady-focus', active && state.focus);
     document.documentElement.classList.toggle('ady-collapsed', active && state.collapsed);
@@ -2595,6 +2790,7 @@
 
   function suspendRedesignForNativeUi() {
     if (!isSettingsOpen() && !isNativeMobileView()) return false;
+    cleanupSidebarActions();
 
     document.documentElement.classList.remove(
       'ady-redesign',
@@ -4363,8 +4559,95 @@
   }
 
   function normalizeComposeButton() {
-    const label = document.querySelector('#rl-left .buttonComposeText .i18n, #rl-left .buttonComposeText');
-    if (label && label.textContent !== 'Новое') label.textContent = 'Новое';
+    if (!isRedesignRuntimeActive()) return;
+    const button = left?.querySelector('.b-toolbar .buttonCompose');
+    if (!button) return;
+    let label = button.querySelector('.buttonComposeText .i18n, .buttonComposeText');
+    if (!label) {
+      label = document.createElement('span');
+      label.className = 'buttonComposeText ady-generated-compose-label';
+      button.appendChild(label);
+    } else if (!label.hasAttribute('data-ady-original-label')) {
+      label.dataset.adyOriginalLabel = label.textContent;
+    }
+    if (label.textContent !== 'Написать письмо') label.textContent = 'Написать письмо';
+    button.title = 'Написать письмо';
+    button.setAttribute('aria-label', 'Написать письмо');
+  }
+
+  // Keep the native RainLoop sidebar tree and its Knockout bindings intact.
+  // Only add isolated, layout-positioned proxy controls to the outer #rl-left.
+  function normalizeSidebarActions() {
+    if (!isRedesignRuntimeActive() || !left?.isConnected) return;
+
+    if (!left.querySelector(':scope > .ady-sidebar-services')) {
+      const services = document.createElement('div');
+      services.className = 'ady-sidebar-services';
+      services.setAttribute('role', 'group');
+      services.setAttribute('aria-label', 'Служебные разделы');
+
+      for (const [action, label, icon] of [
+        ['contacts', 'Адресная книга', 'user'],
+        ['settings', 'Настройки', 'settings']
+      ]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ady-sidebar-service';
+        button.dataset.action = action;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        const glyph = document.createElement('span');
+        glyph.className = 'ady-sidebar-service-icon';
+        glyph.innerHTML = getActionIcon(icon);
+        const text = document.createElement('span');
+        text.className = 'ady-sidebar-service-text';
+        text.textContent = label;
+        button.append(glyph, text);
+        services.append(button);
+      }
+
+      services.addEventListener('click', (event) => {
+        if (!isRedesignRuntimeActive()) return;
+        const button = event.target.closest?.('button[data-action]');
+        if (!button || !services.contains(button)) return;
+        if (button.dataset.action === 'contacts') {
+          const native = left.querySelector('.b-toolbar .buttonContacts');
+          if (native) native.click();
+        } else if (button.dataset.action === 'settings') {
+          const native = document.querySelector('#rl-right .g-ui-menu a[data-bind*="settingsClick"]');
+          if (native) native.click();
+          else location.hash = '#/settings';
+        }
+      });
+      left.appendChild(services);
+    }
+
+    const wrapper = left.querySelector('.b-folders .b-content.opacity-on-panel-disabled .content-wrapper');
+    if (wrapper && !wrapper.querySelector(':scope > .ady-sidebar-create-folder')) {
+      const create = document.createElement('button');
+      create.type = 'button';
+      create.className = 'ady-sidebar-create-folder';
+      create.title = 'Создать папку';
+      create.setAttribute('aria-label', 'Создать папку');
+      create.innerHTML = getActionIcon('folderAdd') + '<span>Новая папка</span>';
+      create.addEventListener('click', () => {
+        if (!isRedesignRuntimeActive()) return;
+        const native = left.querySelector('.b-footer [data-bind*="createFolder"]');
+        if (native && !native.classList.contains('disabled')) native.click();
+      });
+      wrapper.appendChild(create);
+    }
+  }
+
+  function cleanupSidebarActions() {
+    document.querySelectorAll('#rl-left > .ady-sidebar-services, #rl-left .ady-sidebar-create-folder')
+      .forEach((node) => node.remove());
+    document.querySelector('#rl-left .ady-generated-compose-label')?.remove();
+    document.querySelectorAll('#rl-left .buttonComposeText [data-ady-original-label], #rl-left .buttonComposeText[data-ady-original-label]')
+      .forEach((node) => {
+        node.textContent = node.dataset.adyOriginalLabel;
+        node.removeAttribute('data-ady-original-label');
+      });
   }
 
   function folderTooltip(name) {
@@ -4912,6 +5195,7 @@
     updateQuotaPanel();
     normalizeSystemToolbar();
     normalizeComposeButton();
+    normalizeSidebarActions();
     decorateToolbarButtons();
     decorateActionIcons();
     installAdaptiveMessageToolbar();
