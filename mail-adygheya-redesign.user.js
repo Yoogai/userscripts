@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.69
+// @version      3.1.70
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.69] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.70] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2470,7 +2470,7 @@
         position: absolute !important;
         z-index: 25 !important;
         right: 0 !important;
-        bottom: 54px !important;
+        bottom: 154px !important;
         left: 0 !important;
         display: flex !important;
         flex-direction: column !important;
@@ -2551,8 +2551,12 @@
       }
 
       /* Storage metrics: the small text remains legible and never clips. */
+      /* When IMAP QUOTA is unavailable, do not reserve an empty row. */
+      html.ady-redesign:not(.ady-has-quota) #rl-left > .ady-sidebar-services {
+        bottom: 54px !important;
+      }
       html.ady-redesign #rl-left > .ady-quota-panel {
-        bottom: 150px !important;
+        bottom: 54px !important;
         height: 100px !important;
         padding: 12px !important;
         overflow: hidden !important;
@@ -2617,11 +2621,12 @@
         bottom: 202px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left > .ady-quota-panel {
-        bottom: 150px !important;
+        bottom: 54px !important;
         height: 52px !important;
         padding: 5px 8px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left > .ady-sidebar-services {
+        bottom: 106px !important;
         padding: 8px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .ady-sidebar-service {
