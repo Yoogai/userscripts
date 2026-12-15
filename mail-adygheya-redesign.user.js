@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.71
+// @version      3.1.72
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.71] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.72] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -48,7 +48,7 @@
   const FREQUENT_RECIPIENTS = [
     ['АРЮБ', 'arub@adygheya.gov.ru'],
     ['АРДБ', 'ardb01@adygheya.gov.ru'],
-    ['АРСБС', 'arsbs_mbo@mail.ru'],
+    ['АРСБС', 'arsbs@adygheya.gov.ru'],
     ['ЦБС г. Адыгейска', 'cbs.adg@adygheya.gov.ru'],
     ['ЦБС г. Майкопа', 'csistema@mail.ru'],
     ['Гиагинская МЦБС', 'gmcbs@adygheya.gov.ru'],
@@ -78,25 +78,43 @@
   let availableRecipients = GM_getValue(KEYS.availableRecipients, []);
   if (!Array.isArray(availableRecipients)) availableRecipients = [];
 
-  // Update previously pinned built-in library addresses, including replacements
-  // introduced in v3.1.56. Only entries with an exact historical address match
-  // are migrated; custom contacts, names and pin order remain unchanged.
-  const BUILTIN_RECIPIENT_MIGRATIONS = new Map([
-    ['ardb01@mail.ru', 'ardb01@adygheya.gov.ru'],
-    ['gmcbs@mail.ru', 'gmcbs@adygheya.gov.ru'],
-    ['biblioteka_ta@mail.ru', 'biblioteka-tahtamukai@adygheya.gov.ru'],
-    ['suriet@bk.ru', 'cbs.adg@adygheya.gov.ru'],
-    ['biblioteka.k@mail.ru', 'mbs.mr@adygheya.gov.ru'],
+  // Keep old addresses as aliases of the current built-in contact. Resolve
+  // the destination from FREQUENT_RECIPIENTS so future address changes have
+  // a single authoritative destination. Never overwrite an unknown address.
+  const BUILTIN_RECIPIENT_ALIASES = new Map([
+    ['ardb01@mail.ru', 'АРДБ'],
+    ['gmcbs@mail.ru', 'Гиагинская МЦБС'],
+    ['biblioteka_ta@mail.ru', 'Тахтамукайская МЦБС'],
+    ['suriet@bk.ru', 'ЦБС г. Адыгейска'],
+    ['biblioteka.k@mail.ru', 'Майкопский район'],
+    ['arsbs_mbo@mail.ru', 'АРСБС'],
   ]);
-  let pinnedRecipientsMigrated = false;
-  pinnedRecipients = pinnedRecipients.map((entry) => {
-    const address = String(entry?.address || '').trim();
-    const replacement = BUILTIN_RECIPIENT_MIGRATIONS.get(address.toLowerCase());
-    if (!replacement) return entry;
-    pinnedRecipientsMigrated = true;
-    return { ...entry, address: replacement };
-  });
-  if (pinnedRecipientsMigrated) GM_setValue(KEYS.pinnedRecipients, pinnedRecipients);
+  const builtinAddressesByName = new Map(FREQUENT_RECIPIENTS);
+
+  function migratePinnedLibraryRecipient(entry) {
+    const rawAddress = Array.isArray(entry) ? entry[1] :
+      typeof entry === 'string' ? entry : entry?.address;
+    const address = String(rawAddress || '').trim();
+    const library = BUILTIN_RECIPIENT_ALIASES.get(address.toLowerCase());
+    const replacement = builtinAddressesByName.get(library);
+    if (!replacement || replacement.toLowerCase() === address.toLowerCase()) return entry;
+
+    const rawName = Array.isArray(entry) ? entry[0] :
+      typeof entry === 'string' ? '' : entry?.name;
+    const name = String(rawName || '').trim();
+    const displayName = !name || name.toLowerCase() === address.toLowerCase() ? library : rawName;
+    return {
+      ...(entry && typeof entry === 'object' && !Array.isArray(entry) ? entry : {}),
+      name: displayName,
+      address: replacement
+    };
+  }
+
+  const migratedPinnedRecipients = pinnedRecipients.map(migratePinnedLibraryRecipient);
+  if (migratedPinnedRecipients.some((entry, index) => entry !== pinnedRecipients[index])) {
+    pinnedRecipients = migratedPinnedRecipients;
+    GM_setValue(KEYS.pinnedRecipients, pinnedRecipients);
+  }
 
   let center;
   let left;
@@ -3671,6 +3689,7 @@
     const normalizePinnedRecipients = () => {
       const seen = new Set();
       pinnedRecipients = (Array.isArray(pinnedRecipients) ? pinnedRecipients : [])
+        .map(migratePinnedLibraryRecipient)
         .map((entry) => {
           const name = Array.isArray(entry) ? entry[0] : entry?.name;
           const address = Array.isArray(entry) ? entry[1] : (typeof entry === 'string' ? entry : entry?.address);
