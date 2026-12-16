@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.72
+// @version      3.1.73
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.72] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.73] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -52,7 +52,7 @@
     ['ЦБС г. Адыгейска', 'cbs.adg@adygheya.gov.ru'],
     ['ЦБС г. Майкопа', 'csistema@mail.ru'],
     ['Гиагинская МЦБС', 'gmcbs@adygheya.gov.ru'],
-    ['Кошехабльская МЦБС', 'koshbiblioteka@mail.ru'],
+    ['Кошехабльская МЦБС', 'mcbs.koshehabl@adygheya.gov.ru'],
     ['Красногвардейская МЦБС', 'bib.kr01@yandex.ru'],
     ['Майкопский район', 'mbs.mr@adygheya.gov.ru'],
     ['Тахтамукайская МЦБС', 'biblioteka-tahtamukai@adygheya.gov.ru'],
@@ -88,6 +88,7 @@
     ['suriet@bk.ru', 'ЦБС г. Адыгейска'],
     ['biblioteka.k@mail.ru', 'Майкопский район'],
     ['arsbs_mbo@mail.ru', 'АРСБС'],
+    ['koshbiblioteka@mail.ru', 'Кошехабльская МЦБС'],
   ]);
   const builtinAddressesByName = new Map(FREQUENT_RECIPIENTS);
 
