@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.73
+// @version      3.1.74
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.73] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.74] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -38,6 +38,7 @@
     collapsed: 'ady-sidebar-collapsed',
     recentRecipients: 'ady-recent-recipients',
     pinnedRecipients: 'ady-pinned-recipients',
+    libraryPinOrderMigrated: 'ady-library-pin-order-migrated-v1',
     availableRecipients: 'ady-available-recipients'
   };
   const DENSITIES = ['compact', 'normal', 'spacious'];
@@ -115,6 +116,23 @@
   if (migratedPinnedRecipients.some((entry, index) => entry !== pinnedRecipients[index])) {
     pinnedRecipients = migratedPinnedRecipients;
     GM_setValue(KEYS.pinnedRecipients, pinnedRecipients);
+  }
+
+  // Restore the default library order once for existing installations, without
+  // re-pinning removed contacts or overriding subsequent manual ordering.
+  if (!GM_getValue(KEYS.libraryPinOrderMigrated, false)) {
+    const libraryRank = new Map(FREQUENT_RECIPIENTS.map(([, address], index) => [address.toLowerCase(), index]));
+    const rank = (entry) => {
+      const address = Array.isArray(entry) ? entry[1] :
+        typeof entry === 'string' ? entry : entry?.address;
+      return libraryRank.get(String(address || '').trim().toLowerCase()) ?? libraryRank.size;
+    };
+    const ordered = [...pinnedRecipients].sort((a, b) => rank(a) - rank(b));
+    if (ordered.some((entry, index) => entry !== pinnedRecipients[index])) {
+      pinnedRecipients = ordered;
+      GM_setValue(KEYS.pinnedRecipients, pinnedRecipients);
+    }
+    GM_setValue(KEYS.libraryPinOrderMigrated, true);
   }
 
   let center;
