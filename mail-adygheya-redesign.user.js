@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.82
+// @version      3.1.83
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.82] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.83] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2819,6 +2819,7 @@
       }
       html.ady-redesign .ady-storage-table {
         width: 100%;
+        table-layout: fixed;
         border-collapse: collapse;
         font-size: 12.5px;
       }
@@ -2832,11 +2833,41 @@
         background: var(--ady-paper-strong);
         border-bottom: 1px solid var(--ady-line-strong);
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        user-select: none;
+      }
+      html.ady-redesign .ady-storage-col-resizer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 7px;
+        height: 100%;
+        cursor: col-resize;
+        touch-action: none;
+        z-index: 3;
+      }
+      html.ady-redesign .ady-storage-col-resizer::after {
+        content: "";
+        position: absolute;
+        top: 20%;
+        bottom: 20%;
+        right: 2px;
+        width: 2px;
+        border-radius: 1px;
+        background: transparent;
+        transition: background .12s ease;
+      }
+      html.ady-redesign .ady-storage-table thead th:hover .ady-storage-col-resizer::after,
+      html.ady-redesign .ady-storage-col-resizer.is-dragging::after {
+        background: var(--ady-navy);
       }
       html.ady-redesign .ady-storage-table tbody td {
         padding: 8px 10px;
         border-bottom: 1px solid var(--ady-line);
         vertical-align: top;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       html.ady-redesign .ady-storage-table tbody tr:hover {
         background: var(--ady-blue-soft);
@@ -3329,6 +3360,54 @@
     return out;
   }
 
+  function parseStorageTimestamp(msg) {
+    const raw = msg?.DateTimeStampInUTC ??
+      msg?.TimeStampInUTC ??
+      msg?.TimeStampInUtc ??
+      msg?.MessageDateTimeInUTC ??
+      msg?.TimeStamp ??
+      msg?.DateTime ??
+      msg?.Date ??
+      0;
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+      return raw > 1e12 ? Math.floor(raw / 1000) : raw;
+    }
+    if (typeof raw === 'string' && raw.trim()) {
+      const asNum = Number(raw);
+      if (Number.isFinite(asNum) && asNum > 0) {
+        return asNum > 1e12 ? Math.floor(asNum / 1000) : asNum;
+      }
+      const parsed = Date.parse(raw);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return Math.floor(parsed / 1000);
+      }
+    }
+    return 0;
+  }
+
+  function translateStorageFolder(rawName) {
+    const value = String(rawName || '').trim();
+    if (!value) return '';
+    const map = {
+      inbox: 'Входящие',
+      sent: 'Отправленные',
+      'sent items': 'Отправленные',
+      'sent messages': 'Отправленные',
+      drafts: 'Черновики',
+      draft: 'Черновики',
+      trash: 'Корзина',
+      deleted: 'Корзина',
+      'deleted items': 'Корзина',
+      spam: 'Спам',
+      junk: 'Спам',
+      bulk: 'Спам',
+      archive: 'Архив',
+      archives: 'Архив'
+    };
+    const key = value.toLowerCase();
+    return map[key] || value;
+  }
+
   function extractFolderMessages(listResult, folderName) {
     const rows = Array.isArray(listResult?.['@Collection']) ? listResult['@Collection'] : [];
     return rows.map((msg) => ({
@@ -3337,9 +3416,10 @@
       size: Number(msg.Size || 0),
       subject: String(msg.Subject || '(без темы)'),
       from: Array.isArray(msg.From) ? msg.From.map((a) => a?.DisplayName || a?.Email || '').filter(Boolean).join(', ') : '',
-      timestamp: Number(msg.TimeStampInUTC || 0),
+      timestamp: parseStorageTimestamp(msg),
       hasAttachments: Boolean(msg.HasAttachments),
-      attachments: null
+      attachments: null,
+      attExpanded: false
     })).filter((m) => m.uid);
   }
 
@@ -3417,15 +3497,25 @@
   }
 
   function extractMessageAttachments(msgResult) {
-    const raw = msgResult?.Attachments?.['@Collection'];
-    if (!Array.isArray(raw)) return [];
+    const raw = Array.isArray(msgResult?.Attachments?.['@Collection'])
+      ? msgResult.Attachments['@Collection']
+      : (Array.isArray(msgResult?.Attachments) ? msgResult.Attachments : []);
+    if (!raw.length) return [];
     return raw.map((item) => {
-      const name = String(item?.FileName || item?.Name || 'attachment').trim() || 'attachment';
+      const name = String(item?.FileName || item?.Name || 'вложение').trim() || 'вложение';
       const size = Number(item?.EstimatedSize || item?.Size || 0);
-      const rawUrl = String(item?.Download || item?.LinkDownload || item?.Link || '').trim();
+      const rawUrl = String(
+        item?.Download ||
+        item?.LinkDownload ||
+        item?.Link ||
+        item?.Actions?.download?.url ||
+        item?.Url ||
+        item?.url ||
+        ''
+      ).trim();
       const url = rawUrl ? new URL(rawUrl, location.origin).href : '';
       return { name, size, url };
-    }).filter((a) => Boolean(a.url));
+    });
   }
 
   async function ensureStorageAttachments(msg, signal) {
@@ -3466,7 +3556,7 @@
           progressEl.textContent = `Загрузка списка вложений (${i + 1} / ${selected.length})…`;
         }
         const atts = await ensureStorageAttachments(msg);
-        atts.forEach((att) => files.push({ name: att.name, url: att.url }));
+        atts.filter((att) => att.url).forEach((att) => files.push({ name: att.name, url: att.url }));
       }
       if (!files.length) {
         if (progressEl) {
@@ -3672,7 +3762,7 @@
         if (!stat) return;
         const active = storageCleanerState.folderFilter === folder.fullName ? ' is-active' : '';
         chips.push(
-          `<button type="button" class="ady-storage-chip${active}" data-folder="${escapeStorageHtml(folder.fullName)}">${escapeStorageHtml(folder.name)} · ${stat.count} (${formatQuotaBytes(stat.size)})</button>`
+          `<button type="button" class="ady-storage-chip${active}" data-folder="${escapeStorageHtml(folder.fullName)}">${escapeStorageHtml(translateStorageFolder(folder.name))} · ${stat.count} (${formatQuotaBytes(stat.size)})</button>`
         );
       });
       chipsEl.innerHTML = chips.join('');
@@ -3683,11 +3773,15 @@
       tbody.innerHTML = filtered.slice(0, 500).map((msg) => {
         const key = getStorageMsgKey(msg);
         const checked = storageCleanerState.selectedKeys.has(key) ? ' checked' : '';
+        const attLoaded = Array.isArray(msg.attachments);
+        const attCount = attLoaded ? msg.attachments.length : 0;
         const attToggle = msg.hasAttachments
-          ? ` <button type="button" class="ady-storage-chip" data-storage-att-toggle="${escapeStorageHtml(key)}">${Array.isArray(msg.attachments) ? `📎 ${msg.attachments.length}` : '📎 Показать'}</button>`
+          ? ` <button type="button" class="ady-storage-chip" data-storage-att-toggle="${escapeStorageHtml(key)}">${attLoaded ? (msg.attExpanded ? `📎 Скрыть (${attCount})` : `📎 Показать (${attCount})`) : '📎 Показать'}</button>`
           : '';
-        const attList = Array.isArray(msg.attachments) && msg.attachments.length
-          ? `<div class="ady-storage-att-list">${msg.attachments.map((a) => `<span class="ady-storage-att-pill">${escapeStorageHtml(a.name)}${a.size ? ` (${formatQuotaBytes(a.size)})` : ''}</span>`).join('')}</div>`
+        const attList = attLoaded && msg.attExpanded
+          ? (msg.attachments.length
+            ? `<div class="ady-storage-att-list">${msg.attachments.map((a) => `<span class="ady-storage-att-pill">${escapeStorageHtml(a.name)}${a.size ? ` (${formatQuotaBytes(a.size)})` : ''}</span>`).join('')}</div>`
+            : `<div class="ady-storage-att-list"><span class="ady-storage-att-pill">Вложения не найдены</span></div>`)
           : '';
         return `<tr data-msg-key="${escapeStorageHtml(key)}">
           <td><input type="checkbox" data-storage-check="${escapeStorageHtml(key)}"${checked}></td>
@@ -3696,7 +3790,7 @@
             <div class="ady-storage-subtitle">${escapeStorageHtml(msg.from || '—')}</div>
             ${attList}
           </td>
-          <td>${escapeStorageHtml(msg.folder)}</td>
+          <td>${escapeStorageHtml(translateStorageFolder(msg.folder))}</td>
           <td>${formatStorageDate(msg.timestamp)}</td>
           <td class="ady-storage-size">${formatQuotaBytes(msg.size)}</td>
         </tr>`;
@@ -3843,11 +3937,11 @@
           <table class="ady-storage-table">
             <thead>
               <tr>
-                <th style="width:32px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
-                <th>Тема / отправитель</th>
-                <th>Папка</th>
-                <th>Дата</th>
-                <th style="text-align:right;">Размер</th>
+                <th style="width:36px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
+                <th style="width:46%;">Тема / отправитель<span class="ady-storage-col-resizer" data-col-resize="1"></span></th>
+                <th style="width:20%;">Папка<span class="ady-storage-col-resizer" data-col-resize="2"></span></th>
+                <th style="width:14%;">Дата<span class="ady-storage-col-resizer" data-col-resize="3"></span></th>
+                <th style="width:14%;text-align:right;">Размер</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -3884,15 +3978,35 @@
       }
       const attToggle = event.target.closest('[data-storage-att-toggle]');
       if (attToggle) {
+        event.preventDefault();
+        event.stopPropagation();
         const key = attToggle.dataset.storageAttToggle;
         const msg = storageCleanerState.messages.find((m) => getStorageMsgKey(m) === key);
-        if (msg && !Array.isArray(msg.attachments)) {
-          attToggle.disabled = true;
-          attToggle.textContent = '📎 …';
-          ensureStorageAttachments(msg)
-            .catch(() => { msg.attachments = []; })
-            .finally(() => renderStorageModal());
+        if (!msg) return;
+        if (Array.isArray(msg.attachments)) {
+          msg.attExpanded = !msg.attExpanded;
+          renderStorageModal();
+          return;
         }
+        attToggle.disabled = true;
+        attToggle.textContent = '📎 …';
+        const progressEl = backdrop.querySelector('.ady-storage-progress');
+        ensureStorageAttachments(msg)
+          .then((list) => {
+            msg.attExpanded = true;
+            if (!list.length && progressEl) {
+              progressEl.hidden = false;
+              progressEl.textContent = 'В этом письме не удалось получить список вложений.';
+            }
+          })
+          .catch((err) => {
+            msg.attachments = null;
+            if (progressEl) {
+              progressEl.hidden = false;
+              progressEl.textContent = `Ошибка загрузки вложений: ${err?.message || err}`;
+            }
+          })
+          .finally(() => renderStorageModal());
         return;
       }
       const chip = event.target.closest('.ady-storage-chip');
@@ -3931,6 +4045,28 @@
         storageCleanerState.sortBy = target.value || 'size-desc';
         renderStorageModal();
       }
+    });
+
+    backdrop.addEventListener('pointerdown', (event) => {
+      const resizer = event.target.closest('[data-col-resize]');
+      if (!resizer) return;
+      event.preventDefault();
+      const th = resizer.closest('th');
+      if (!th) return;
+      const startX = event.clientX;
+      const startWidth = th.getBoundingClientRect().width;
+      resizer.classList.add('is-dragging');
+      const onMove = (moveEvent) => {
+        const nextWidth = Math.max(80, Math.round(startWidth + moveEvent.clientX - startX));
+        th.style.width = `${nextWidth}px`;
+      };
+      const onUp = () => {
+        resizer.classList.remove('is-dragging');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
     });
 
     backdrop.addEventListener('input', (event) => {
