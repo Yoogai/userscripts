@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.75
+// @version      3.1.76
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.75] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.76] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -5333,12 +5333,20 @@
     }
   }
 
+  function getMessageListScrollTarget() {
+    // RainLoop uses nanoScroller: .b-content is the outer clipped viewport and
+    // .content.g-scrollbox is the element that actually scrolls and fires scroll events.
+    return document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content > .content.g-scrollbox')
+      || document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content > .content')
+      || document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content');
+  }
+
   function startInfiniteScroll() {
-    const target = document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content');
+    const target = getMessageListScrollTarget();
     if (!target || target === infiniteScrollTarget) return;
     infiniteScrollTarget = target;
     target.addEventListener('scroll', () => {
-      if (!state.enabled || infiniteScrollBusy || target.scrollHeight <= target.clientHeight) return;
+      if (!isRedesignRuntimeActive() || infiniteScrollBusy || target.scrollHeight <= target.clientHeight) return;
       if (target.scrollTop + target.clientHeight < target.scrollHeight - 80) return;
       const pager = getPaginator();
       if (!pager) return;
@@ -5349,12 +5357,16 @@
       if (!next?.el) return;
       infiniteScrollBusy = true;
       target.scrollTop = 0;
+      const outer = document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content');
+      if (outer && outer !== target) outer.scrollTop = 0;
       next.el.click();
       window.setTimeout(() => {
         infiniteScrollBusy = false;
-        const fresh = document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content');
+        const fresh = getMessageListScrollTarget();
         if (fresh) fresh.scrollTop = 0;
-      }, 3000);
+        const freshOuter = document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content');
+        if (freshOuter && freshOuter !== fresh) freshOuter.scrollTop = 0;
+      }, 1800);
     }, { passive: true });
   }
 
