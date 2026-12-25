@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.77
+// @version      3.1.78
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.77] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.78] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2769,9 +2769,9 @@
         cursor: pointer;
       }
       html.ady-redesign .ady-storage-chip.is-active {
-        border-color: var(--ady-blue);
+        border-color: var(--ady-navy);
         background: var(--ady-blue-soft);
-        color: var(--ady-blue);
+        color: var(--ady-navy);
         font-weight: 600;
       }
       html.ady-redesign .ady-storage-controls {
@@ -2853,14 +2853,21 @@
         cursor: pointer;
         white-space: nowrap;
       }
+      html.ady-redesign .ady-storage-btn[hidden] {
+        display: none !important;
+      }
       html.ady-redesign .ady-storage-btn:disabled {
         opacity: .45;
         cursor: not-allowed;
       }
       html.ady-redesign .ady-storage-btn.is-primary {
-        border-color: var(--ady-blue);
-        background: var(--ady-blue);
-        color: #fff;
+        border-color: #2563EB;
+        background: #2563EB;
+        color: #FFFFFF;
+      }
+      html.ady-redesign .ady-storage-btn.is-primary:hover:not(:disabled) {
+        border-color: #1D4ED8;
+        background: #1D4ED8;
       }
       html.ady-redesign .ady-storage-btn.is-danger {
         border-color: #dc2626;
