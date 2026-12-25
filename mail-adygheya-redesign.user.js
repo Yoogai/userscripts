@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.79
+// @version      3.1.80
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.79] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.80] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3081,51 +3081,93 @@
   }
 
   function getRainLoopAuthToken() {
-    if (storageApiState.token) return storageApiState.token;
+    const page = getRainLoopPage();
+    if (!storageApiState.xToken) {
+      try {
+        const xFromSettings =
+          page?.rl?.settings?.get?.('XToken') ||
+          page?.rl?.settings?.get?.('Token') ||
+          page?.rl?.settings?.app?.('token') ||
+          page?.rl?.app?.xToken ||
+          '';
+        if (xFromSettings) storageApiState.xToken = String(xFromSettings);
+      } catch (_) {}
+    }
+    if (!storageApiState.token) {
+      try {
+        const fromSettings = page?.rl?.settings?.get?.('AuthToken') || page?.rl?.settings?.get?.('Token') || '';
+        if (fromSettings) storageApiState.token = String(fromSettings);
+      } catch (_) {}
+    }
+    return { token: storageApiState.token, xToken: storageApiState.xToken };
+  }
+
+  function getRainLoopAjaxUrl(xToken) {
     const page = getRainLoopPage();
     try {
-      const fromSettings = page?.rl?.settings?.get?.('AuthToken') || page?.rl?.settings?.get?.('Token');
-      if (fromSettings) {
-        storageApiState.token = String(fromSettings);
-        return storageApiState.token;
-      }
+      const fromApp =
+        page?.rl?.settings?.get?.('AjaxUrl') ||
+        page?.rl?.app?.ajaxUrl ||
+        '';
+      if (fromApp) return String(fromApp);
     } catch (_) {}
-    return '';
+    const q = xToken ? `&q[]=/${encodeURIComponent(xToken)}/` : '&q[]=/0/';
+    return `/?/Ajax/${q}`;
   }
 
   async function rlApiRequest(action, params = {}, signal) {
     const body = new URLSearchParams();
     body.set('Action', action);
-    const token = getRainLoopAuthToken();
-    if (token && params.Token === undefined) {
-      body.set('Token', token);
+    const { token, xToken } = getRainLoopAuthToken();
+    if (xToken && params.XToken === undefined) {
+      body.set('XToken', xToken);
     }
-    if (storageApiState.xToken && params.XToken === undefined) {
-      body.set('XToken', storageApiState.xToken);
+    if (token && token !== xToken && params.Token === undefined) {
+      body.set('Token', token);
     }
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined && value !== null) {
         body.set(key, String(value));
       }
     });
-    const res = await fetch('/?/Api/', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-        'X-Requested-With': 'XMLHttpRequest'
-      },
-      body: body.toString(),
-      signal
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} при запросе ${action}`);
+
+    const candidates = [getRainLoopAjaxUrl(xToken), '/?/Ajax/'];
+    const tried = new Set();
+    let lastError = null;
+
+    for (const url of candidates) {
+      if (!url || tried.has(url)) continue;
+      tried.add(url);
+      const res = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: body.toString(),
+        signal
+      });
+      const text = await res.text();
+      if (!res.ok) {
+        lastError = new Error(`HTTP ${res.status} при запросе ${action} (${url})`);
+        continue;
+      }
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (_) {
+        const snippet = text.replace(/\s+/g, ' ').trim().slice(0, 120);
+        lastError = new Error(`Ответ не JSON для ${action} (${url}, HTTP ${res.status}): ${snippet || '(пусто)'}`);
+        continue;
+      }
+      if (json && json.Result === false) {
+        throw new Error(`RainLoop вернул ошибку для ${action}${json.ErrorCode ? ` (${json.ErrorCode})` : ''}`);
+      }
+      return json?.Result;
     }
-    const json = await res.json();
-    if (json && json.Result === false) {
-      throw new Error(`RainLoop вернул ошибку для ${action}${json.ErrorCode ? ` (${json.ErrorCode})` : ''}`);
-    }
-    return json?.Result;
+
+    throw lastError || new Error(`Не удалось выполнить запрос ${action}`);
   }
 
   function flattenFolders(foldersResult) {
