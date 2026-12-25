@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.76
+// @version      3.1.77
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.76] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.77] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -230,6 +230,7 @@
   style.textContent = `
     html:not(.ady-redesign) .ady-recipient-menu,
     html:not(.ady-redesign) .ady-recipient-editor-backdrop,
+    html:not(.ady-redesign) .ady-storage-backdrop,
     html:not(.ady-redesign) .ady-inline-icon,
     html:not(.ady-redesign) .ady-folder-icon,
     html:not(.ady-redesign) .ady-toolbar-icon,
@@ -2689,6 +2690,202 @@
         padding: 0 !important;
         gap: 0 !important;
       }
+
+      /* Storage Cleaner modal (Step 3b) */
+      html.ady-redesign #rl-left > .ady-quota-panel {
+        cursor: pointer !important;
+        transition: border-color .15s ease, background .15s ease, transform .12s ease !important;
+      }
+      html.ady-redesign #rl-left > .ady-quota-panel:hover {
+        filter: brightness(1.08);
+      }
+      html.ady-redesign .ady-storage-backdrop {
+        position: fixed;
+        z-index: 2147482920;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+        background: rgba(15, 23, 42, .46);
+      }
+      html.ady-redesign .ady-storage-backdrop.is-open {
+        display: flex !important;
+      }
+      html.ady-redesign .ady-storage-modal {
+        display: flex;
+        flex-direction: column;
+        width: min(1040px, calc(100vw - 40px));
+        height: min(760px, calc(100vh - 40px));
+        overflow: hidden;
+        border: 1px solid var(--ady-line-strong);
+        border-radius: 14px;
+        background: var(--ady-paper-strong);
+        color: var(--ady-ink);
+        box-shadow: 0 24px 70px rgba(15, 23, 42, .34);
+        font-family: inherit;
+      }
+      html.ady-redesign .ady-storage-header,
+      html.ady-redesign .ady-storage-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 18px;
+        flex: 0 0 auto;
+        border-bottom: 1px solid var(--ady-line);
+      }
+      html.ady-redesign .ady-storage-footer {
+        border-bottom: none;
+        border-top: 1px solid var(--ady-line);
+      }
+      html.ady-redesign .ady-storage-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ady-ink);
+      }
+      html.ady-redesign .ady-storage-subtitle {
+        margin: 2px 0 0;
+        font-size: 12px;
+        color: var(--ady-muted);
+      }
+      html.ady-redesign .ady-storage-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--ady-line);
+        flex: 0 0 auto;
+      }
+      html.ady-redesign .ady-storage-chip {
+        padding: 4px 10px;
+        border: 1px solid var(--ady-line-strong);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ady-ink);
+        font-size: 12px;
+        cursor: pointer;
+      }
+      html.ady-redesign .ady-storage-chip.is-active {
+        border-color: var(--ady-blue);
+        background: var(--ady-blue-soft);
+        color: var(--ady-blue);
+        font-weight: 600;
+      }
+      html.ady-redesign .ady-storage-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--ady-line);
+        flex: 0 0 auto;
+      }
+      html.ady-redesign .ady-storage-controls select,
+      html.ady-redesign .ady-storage-controls input[type="search"] {
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--ady-line-strong);
+        border-radius: 8px;
+        background: var(--ady-paper);
+        color: var(--ady-ink);
+        font-size: 12px;
+      }
+      html.ady-redesign .ady-storage-controls input[type="search"] {
+        flex: 1 1 200px;
+        min-width: 160px;
+      }
+      html.ady-redesign .ady-storage-progress {
+        padding: 6px 18px;
+        font-size: 12px;
+        color: var(--ady-muted);
+        border-bottom: 1px solid var(--ady-line);
+        flex: 0 0 auto;
+      }
+      html.ady-redesign .ady-storage-progress[hidden] {
+        display: none !important;
+      }
+      html.ady-redesign .ady-storage-table-wrap {
+        flex: 1 1 auto;
+        overflow: auto;
+        min-height: 0;
+      }
+      html.ady-redesign .ady-storage-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      html.ady-redesign .ady-storage-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 8px 10px;
+        text-align: left;
+        font-weight: 600;
+        background: var(--ady-paper-strong);
+        border-bottom: 1px solid var(--ady-line-strong);
+        white-space: nowrap;
+      }
+      html.ady-redesign .ady-storage-table tbody td {
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--ady-line);
+        vertical-align: top;
+      }
+      html.ady-redesign .ady-storage-table tbody tr:hover {
+        background: var(--ady-blue-soft);
+      }
+      html.ady-redesign .ady-storage-size {
+        font-weight: 600;
+        white-space: nowrap;
+        text-align: right;
+      }
+      html.ady-redesign .ady-storage-btn {
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--ady-line-strong);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ady-ink);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      html.ady-redesign .ady-storage-btn:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+      }
+      html.ady-redesign .ady-storage-btn.is-primary {
+        border-color: var(--ady-blue);
+        background: var(--ady-blue);
+        color: #fff;
+      }
+      html.ady-redesign .ady-storage-btn.is-danger {
+        border-color: #dc2626;
+        color: #dc2626;
+      }
+      html.ady-redesign .ady-storage-att-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      html.ady-redesign .ady-storage-att-pill {
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--ady-paper);
+        border: 1px solid var(--ady-line);
+        font-size: 11px;
+        color: var(--ady-muted);
+      }
+      html.ady-redesign .ady-storage-empty {
+        padding: 36px 18px;
+        text-align: center;
+        color: var(--ady-muted);
+        font-size: 13px;
+      }
     }
   `;
   document.documentElement.appendChild(style);
@@ -2846,7 +3043,730 @@
       quotaWaitForAccount = false;
       requestAnimationFrame(updateQuotaPanel);
     });
+    page.rl.addHook('ajax-default-request', (_action, params) => {
+      if (params && typeof params === 'object') {
+        if (params.Token) storageApiState.token = String(params.Token);
+        if (params.XToken) storageApiState.xToken = String(params.XToken);
+      }
+    });
     quotaHookInstalled = true;
+  }
+
+  const storageApiState = {
+    token: '',
+    xToken: '',
+    folders: [],
+    trashFolder: 'Trash'
+  };
+
+  function getRainLoopPage() {
+    return typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+  }
+
+  function getRainLoopAuthToken() {
+    if (storageApiState.token) return storageApiState.token;
+    const page = getRainLoopPage();
+    try {
+      const fromSettings = page?.rl?.settings?.get?.('AuthToken') || page?.rl?.settings?.get?.('Token');
+      if (fromSettings) {
+        storageApiState.token = String(fromSettings);
+        return storageApiState.token;
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  async function rlApiRequest(action, params = {}, signal) {
+    const body = new URLSearchParams();
+    body.set('Action', action);
+    const token = getRainLoopAuthToken();
+    if (token && params.Token === undefined) {
+      body.set('Token', token);
+    }
+    if (storageApiState.xToken && params.XToken === undefined) {
+      body.set('XToken', storageApiState.xToken);
+    }
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        body.set(key, String(value));
+      }
+    });
+    const res = await fetch('/?/Api/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: body.toString(),
+      signal
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} при запросе ${action}`);
+    }
+    const json = await res.json();
+    if (json && json.Result === false) {
+      throw new Error(`RainLoop вернул ошибку для ${action}${json.ErrorCode ? ` (${json.ErrorCode})` : ''}`);
+    }
+    return json?.Result;
+  }
+
+  function flattenFolders(foldersResult) {
+    const out = [];
+    const collection = Array.isArray(foldersResult?.['@Collection'])
+      ? foldersResult['@Collection']
+      : (Array.isArray(foldersResult) ? foldersResult : []);
+    const walk = (items, depth = 0) => {
+      items.forEach((item) => {
+        if (!item || typeof item !== 'object') return;
+        const fullName = String(item.FullNameRaw || item.FullName || '').trim();
+        if (fullName && item.Selectable !== false) {
+          out.push({
+            fullName,
+            name: String(item.Name || fullName).trim(),
+            depth,
+            type: Number(item.Type || 0),
+            isSystem: Boolean(item.Type && Number(item.Type) > 0)
+          });
+        }
+        const sub = item.SubFolders?.['@Collection'];
+        if (Array.isArray(sub) && sub.length) {
+          walk(sub, depth + 1);
+        }
+      });
+    };
+    walk(collection, 0);
+    return out;
+  }
+
+  function extractFolderMessages(listResult, folderName) {
+    const rows = Array.isArray(listResult?.['@Collection']) ? listResult['@Collection'] : [];
+    return rows.map((msg) => ({
+      uid: String(msg.Uid || ''),
+      folder: String(msg.Folder || folderName || ''),
+      size: Number(msg.Size || 0),
+      subject: String(msg.Subject || '(без темы)'),
+      from: Array.isArray(msg.From) ? msg.From.map((a) => a?.DisplayName || a?.Email || '').filter(Boolean).join(', ') : '',
+      timestamp: Number(msg.TimeStampInUTC || 0),
+      hasAttachments: Boolean(msg.HasAttachments),
+      attachments: null
+    })).filter((m) => m.uid);
+  }
+
+  async function scanFolderMessages(folderName, options = {}) {
+    const { limit = 50, onProgress, signal } = options;
+    const collected = [];
+    let offset = 0;
+    let total = null;
+    while (true) {
+      if (signal?.aborted) break;
+      const result = await rlApiRequest('MessageList', {
+        Folder: folderName,
+        Offset: offset,
+        Limit: limit,
+        Search: '',
+        UseThreads: 0
+      }, signal);
+      const batch = extractFolderMessages(result, folderName);
+      if (total === null) {
+        const count = Number(result?.MessageCount ?? result?.MessageUnseenCount);
+        if (Number.isFinite(count) && count >= 0 && result?.MessageCount !== undefined) {
+          total = count;
+        }
+      }
+      collected.push(...batch);
+      if (typeof onProgress === 'function') {
+        onProgress({ folder: folderName, loaded: collected.length, total });
+      }
+      if (batch.length < limit) break;
+      if (total !== null && collected.length >= total) break;
+      offset += batch.length;
+    }
+    return collected;
+  }
+
+  const storageCleanerState = {
+    backdrop: null,
+    messages: [],
+    folders: [],
+    selectedKeys: new Set(),
+    folderFilter: '',
+    minSizeBytes: 0,
+    ageDays: 0,
+    search: '',
+    sortBy: 'size-desc',
+    scanning: false,
+    abortController: null
+  };
+
+  function escapeStorageHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[ch]));
+  }
+
+  function getStorageMsgKey(msg) {
+    return `${msg.folder}\u0000${msg.uid}`;
+  }
+
+  function formatStorageDate(timestamp) {
+    if (!Number.isFinite(timestamp) || timestamp <= 0) return '—';
+    try {
+      return new Intl.DateTimeFormat('ru-RU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }).format(new Date(timestamp * 1000));
+    } catch (_) {
+      return '—';
+    }
+  }
+
+  function extractMessageAttachments(msgResult) {
+    const raw = msgResult?.Attachments?.['@Collection'];
+    if (!Array.isArray(raw)) return [];
+    return raw.map((item) => {
+      const name = String(item?.FileName || item?.Name || 'attachment').trim() || 'attachment';
+      const size = Number(item?.EstimatedSize || item?.Size || 0);
+      const rawUrl = String(item?.Download || item?.LinkDownload || item?.Link || '').trim();
+      const url = rawUrl ? new URL(rawUrl, location.origin).href : '';
+      return { name, size, url };
+    }).filter((a) => Boolean(a.url));
+  }
+
+  async function ensureStorageAttachments(msg, signal) {
+    if (Array.isArray(msg.attachments)) return msg.attachments;
+    const result = await rlApiRequest('Message', {
+      Folder: msg.folder,
+      Uid: msg.uid
+    }, signal);
+    msg.attachments = extractMessageAttachments(result);
+    return msg.attachments;
+  }
+
+  async function downloadSelectedStorageAttachments() {
+    const backdrop = storageCleanerState.backdrop;
+    const progressEl = backdrop?.querySelector('.ady-storage-progress');
+    const byKey = new Map(storageCleanerState.messages.map((m) => [getStorageMsgKey(m), m]));
+    const selected = [];
+    storageCleanerState.selectedKeys.forEach((key) => {
+      const msg = byKey.get(key);
+      if (msg && msg.hasAttachments) selected.push(msg);
+    });
+    if (!selected.length) {
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = 'Среди выбранных писем нет писем с вложениями.';
+      }
+      return;
+    }
+
+    const zipBtn = backdrop?.querySelector('[data-storage-action="download-zip"]');
+    if (zipBtn) zipBtn.disabled = true;
+    try {
+      const files = [];
+      for (let i = 0; i < selected.length; i += 1) {
+        const msg = selected[i];
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = `Загрузка списка вложений (${i + 1} / ${selected.length})…`;
+        }
+        const atts = await ensureStorageAttachments(msg);
+        atts.forEach((att) => files.push({ name: att.name, url: att.url }));
+      }
+      if (!files.length) {
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = 'Не найдено доступных для скачивания вложений.';
+        }
+        return;
+      }
+
+      const usedNames = new Set();
+      const entries = [];
+      for (let i = 0; i < files.length; i += 1) {
+        const file = files[i];
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = `Скачивание ${i + 1} / ${files.length}: ${file.name}`;
+        }
+        const blob = await fetchAttachment(file);
+        entries.push({ name: uniqueFilename(file.name, usedNames), blob });
+      }
+      const zipBlob = await createStoredZip(entries, (idx, total, name) => {
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = `Упаковка ZIP ${idx + 1} / ${total}: ${name}`;
+        }
+      });
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadBlob(zipBlob, `mail-attachments-${stamp}.zip`);
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = `ZIP готов: ${entries.length} файлов (${formatQuotaBytes(zipBlob.size)}).`;
+      }
+      showCopyToast?.(`Скачано вложений: ${entries.length}`);
+    } catch (err) {
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = `Ошибка скачивания: ${err?.message || err}`;
+      }
+    } finally {
+      if (zipBtn) zipBtn.disabled = false;
+      renderStorageModal();
+    }
+  }
+
+  async function deleteSelectedStorageMessages(permanent) {
+    const backdrop = storageCleanerState.backdrop;
+    const progressEl = backdrop?.querySelector('.ady-storage-progress');
+    const byKey = new Map(storageCleanerState.messages.map((m) => [getStorageMsgKey(m), m]));
+    const selected = [];
+    storageCleanerState.selectedKeys.forEach((key) => {
+      const msg = byKey.get(key);
+      if (msg) selected.push(msg);
+    });
+    if (!selected.length) return;
+
+    const totalBytes = selected.reduce((sum, m) => sum + m.size, 0);
+    const promptText = permanent
+      ? `Удалить НАВСЕГДА ${selected.length} писем (${formatQuotaBytes(totalBytes)})? Это действие нельзя отменить.`
+      : `Переместить ${selected.length} писем (${formatQuotaBytes(totalBytes)}) в корзину «${storageApiState.trashFolder}»?\n\nВнимание: письма в корзине продолжают занимать квоту 3 ГБ, пока вы не очистите корзину.`;
+    if (!window.confirm(promptText)) return;
+
+    const groups = new Map();
+    selected.forEach((msg) => {
+      const list = groups.get(msg.folder) || [];
+      list.push(msg.uid);
+      groups.set(msg.folder, list);
+    });
+
+    const moveBtn = backdrop?.querySelector('[data-storage-action="move-trash"]');
+    const delBtn = backdrop?.querySelector('[data-storage-action="delete-forever"]');
+    if (moveBtn) moveBtn.disabled = true;
+    if (delBtn) delBtn.disabled = true;
+
+    const processedKeys = new Set();
+    try {
+      for (const [folder, uids] of groups.entries()) {
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = permanent
+            ? `Удаление навсегда из «${folder}» (${uids.length})…`
+            : `Перемещение в корзину из «${folder}» (${uids.length})…`;
+        }
+        if (permanent) {
+          await rlApiRequest('MessageDelete', {
+            Folder: folder,
+            Uids: uids.join(',')
+          });
+        } else {
+          if (folder === storageApiState.trashFolder) {
+            await rlApiRequest('MessageDelete', {
+              Folder: folder,
+              Uids: uids.join(',')
+            });
+          } else {
+            await rlApiRequest('MessageMove', {
+              Folder: folder,
+              ToFolder: storageApiState.trashFolder,
+              Uids: uids.join(',')
+            });
+          }
+        }
+        uids.forEach((uid) => processedKeys.add(`${folder}\u0000${uid}`));
+      }
+
+      if (permanent) {
+        storageCleanerState.messages = storageCleanerState.messages.filter((m) => !processedKeys.has(getStorageMsgKey(m)));
+      } else {
+        storageCleanerState.messages = storageCleanerState.messages.map((m) => {
+          const key = getStorageMsgKey(m);
+          if (!processedKeys.has(key)) return m;
+          if (m.folder === storageApiState.trashFolder) return null;
+          return { ...m, folder: storageApiState.trashFolder };
+        }).filter(Boolean);
+      }
+      processedKeys.forEach((key) => storageCleanerState.selectedKeys.delete(key));
+
+      try {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      } catch (_) {}
+      try {
+        rlApiRequest('Quota').catch(() => {});
+      } catch (_) {}
+
+      const doneMsg = permanent
+        ? `Удалено навсегда: ${processedKeys.size} писем (${formatQuotaBytes(totalBytes)}).`
+        : `Перемещено в корзину: ${processedKeys.size} писем. Чтобы освободить квоту, очистите корзину.`;
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = doneMsg;
+      }
+      showCopyToast?.(permanent ? `Удалено: ${processedKeys.size}` : `В корзину: ${processedKeys.size}`);
+    } catch (err) {
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = `Ошибка операции: ${err?.message || err}`;
+      }
+    } finally {
+      renderStorageModal();
+    }
+  }
+
+  function getFilteredStorageMessages() {
+    const query = storageCleanerState.search.trim().toLowerCase();
+    const minBytes = storageCleanerState.minSizeBytes;
+    const minTs = storageCleanerState.ageDays > 0
+      ? Math.floor(Date.now() / 1000) - storageCleanerState.ageDays * 86400
+      : 0;
+    const list = storageCleanerState.messages.filter((msg) => {
+      if (storageCleanerState.folderFilter && msg.folder !== storageCleanerState.folderFilter) return false;
+      if (minBytes > 0 && msg.size < minBytes) return false;
+      if (minTs > 0 && msg.timestamp > minTs) return false;
+      if (query) {
+        const hay = `${msg.subject}\n${msg.from}\n${msg.folder}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+    const sortBy = storageCleanerState.sortBy;
+    list.sort((a, b) => {
+      if (sortBy === 'size-asc') return a.size - b.size;
+      if (sortBy === 'date-asc') return a.timestamp - b.timestamp;
+      if (sortBy === 'date-desc') return b.timestamp - a.timestamp;
+      return b.size - a.size;
+    });
+    return list;
+  }
+
+  function renderStorageModal() {
+    const backdrop = storageCleanerState.backdrop;
+    if (!backdrop) return;
+    const chipsEl = backdrop.querySelector('.ady-storage-chips');
+    const tbody = backdrop.querySelector('.ady-storage-table tbody');
+    const emptyEl = backdrop.querySelector('.ady-storage-empty');
+    const summaryEl = backdrop.querySelector('.ady-storage-summary');
+    const selectAllEl = backdrop.querySelector('[data-storage-select-all]');
+    const scanBtn = backdrop.querySelector('[data-storage-action="scan"]');
+    const stopBtn = backdrop.querySelector('[data-storage-action="stop"]');
+    const subtitleEl = backdrop.querySelector('.ady-storage-subtitle');
+
+    if (scanBtn) scanBtn.hidden = storageCleanerState.scanning;
+    if (stopBtn) stopBtn.hidden = !storageCleanerState.scanning;
+
+    const totalSize = storageCleanerState.messages.reduce((sum, m) => sum + m.size, 0);
+    if (subtitleEl) {
+      subtitleEl.textContent = storageCleanerState.messages.length
+        ? `Найдено писем: ${storageCleanerState.messages.length} (${formatQuotaBytes(totalSize)})`
+        : 'Нажмите «Сканировать», чтобы найти самые большие письма и вложения';
+    }
+
+    if (chipsEl) {
+      const counts = new Map();
+      storageCleanerState.messages.forEach((m) => {
+        const prev = counts.get(m.folder) || { count: 0, size: 0 };
+        prev.count += 1;
+        prev.size += m.size;
+        counts.set(m.folder, prev);
+      });
+      const chips = [
+        `<button type="button" class="ady-storage-chip${!storageCleanerState.folderFilter ? ' is-active' : ''}" data-folder="">Все (${storageCleanerState.messages.length})</button>`
+      ];
+      storageCleanerState.folders.forEach((folder) => {
+        const stat = counts.get(folder.fullName);
+        if (!stat) return;
+        const active = storageCleanerState.folderFilter === folder.fullName ? ' is-active' : '';
+        chips.push(
+          `<button type="button" class="ady-storage-chip${active}" data-folder="${escapeStorageHtml(folder.fullName)}">${escapeStorageHtml(folder.name)} · ${stat.count} (${formatQuotaBytes(stat.size)})</button>`
+        );
+      });
+      chipsEl.innerHTML = chips.join('');
+    }
+
+    const filtered = getFilteredStorageMessages();
+    if (tbody) {
+      tbody.innerHTML = filtered.slice(0, 500).map((msg) => {
+        const key = getStorageMsgKey(msg);
+        const checked = storageCleanerState.selectedKeys.has(key) ? ' checked' : '';
+        const attToggle = msg.hasAttachments
+          ? ` <button type="button" class="ady-storage-chip" data-storage-att-toggle="${escapeStorageHtml(key)}">${Array.isArray(msg.attachments) ? `📎 ${msg.attachments.length}` : '📎 Показать'}</button>`
+          : '';
+        const attList = Array.isArray(msg.attachments) && msg.attachments.length
+          ? `<div class="ady-storage-att-list">${msg.attachments.map((a) => `<span class="ady-storage-att-pill">${escapeStorageHtml(a.name)}${a.size ? ` (${formatQuotaBytes(a.size)})` : ''}</span>`).join('')}</div>`
+          : '';
+        return `<tr data-msg-key="${escapeStorageHtml(key)}">
+          <td><input type="checkbox" data-storage-check="${escapeStorageHtml(key)}"${checked}></td>
+          <td>
+            <div>${escapeStorageHtml(msg.subject)}${attToggle}</div>
+            <div class="ady-storage-subtitle">${escapeStorageHtml(msg.from || '—')}</div>
+            ${attList}
+          </td>
+          <td>${escapeStorageHtml(msg.folder)}</td>
+          <td>${formatStorageDate(msg.timestamp)}</td>
+          <td class="ady-storage-size">${formatQuotaBytes(msg.size)}</td>
+        </tr>`;
+      }).join('');
+    }
+    if (emptyEl) {
+      emptyEl.hidden = filtered.length > 0;
+      emptyEl.textContent = storageCleanerState.messages.length
+        ? 'По текущим фильтрам писем не найдено.'
+        : 'Нажмите «Сканировать», чтобы загрузить список писем из папок.';
+    }
+
+    let selCount = 0;
+    let selBytes = 0;
+    const byKey = new Map(storageCleanerState.messages.map((m) => [getStorageMsgKey(m), m]));
+    storageCleanerState.selectedKeys.forEach((key) => {
+      const m = byKey.get(key);
+      if (m) {
+        selCount += 1;
+        selBytes += m.size;
+      }
+    });
+    if (summaryEl) {
+      summaryEl.textContent = selCount
+        ? `Выбрано: ${selCount} писем (${formatQuotaBytes(selBytes)})`
+        : 'Ничего не выбрано';
+    }
+    const zipBtn = backdrop.querySelector('[data-storage-action="download-zip"]');
+    if (zipBtn) {
+      const hasAttSelected = [...storageCleanerState.selectedKeys].some((key) => byKey.get(key)?.hasAttachments);
+      zipBtn.disabled = !hasAttSelected;
+    }
+    const moveBtn = backdrop.querySelector('[data-storage-action="move-trash"]');
+    const delBtn = backdrop.querySelector('[data-storage-action="delete-forever"]');
+    if (moveBtn) moveBtn.disabled = selCount === 0;
+    if (delBtn) delBtn.disabled = selCount === 0;
+    if (selectAllEl) {
+      const visible = filtered.slice(0, 500);
+      selectAllEl.checked = visible.length > 0 && visible.every((m) => storageCleanerState.selectedKeys.has(getStorageMsgKey(m)));
+    }
+  }
+
+  async function runStorageScan() {
+    if (storageCleanerState.scanning) return;
+    const backdrop = storageCleanerState.backdrop;
+    const progressEl = backdrop?.querySelector('.ady-storage-progress');
+    const controller = new AbortController();
+    storageCleanerState.abortController = controller;
+    storageCleanerState.scanning = true;
+    storageCleanerState.messages = [];
+    storageCleanerState.selectedKeys.clear();
+    if (progressEl) {
+      progressEl.hidden = false;
+      progressEl.textContent = 'Загрузка списка папок…';
+    }
+    renderStorageModal();
+
+    try {
+      const foldersResult = await rlApiRequest('Folders', {}, controller.signal);
+      const folders = flattenFolders(foldersResult);
+      storageCleanerState.folders = folders;
+      const trash = folders.find((f) => f.type === 4 || /trash|корзин/i.test(f.name) || /trash/i.test(f.fullName));
+      if (trash) storageApiState.trashFolder = trash.fullName;
+
+      const all = [];
+      for (const folder of folders) {
+        if (controller.signal.aborted) break;
+        const rows = await scanFolderMessages(folder.fullName, {
+          limit: 50,
+          signal: controller.signal,
+          onProgress: ({ loaded, total }) => {
+            if (progressEl) {
+              progressEl.textContent = `Сканирование «${folder.name}»: ${loaded}${total !== null ? ` / ${total}` : ''}…`;
+            }
+          }
+        });
+        all.push(...rows);
+      }
+      storageCleanerState.messages = all;
+      if (progressEl) {
+        progressEl.textContent = controller.signal.aborted
+          ? `Сканирование остановлено. Загружено: ${all.length}.`
+          : `Готово. Загружено писем: ${all.length}.`;
+      }
+    } catch (err) {
+      if (progressEl) {
+        progressEl.textContent = controller.signal.aborted
+          ? 'Сканирование отменено.'
+          : `Ошибка сканирования: ${err?.message || err}`;
+      }
+    } finally {
+      storageCleanerState.scanning = false;
+      storageCleanerState.abortController = null;
+      renderStorageModal();
+    }
+  }
+
+  function ensureStorageModal() {
+    if (storageCleanerState.backdrop?.isConnected) return storageCleanerState.backdrop;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'ady-storage-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', 'Очистка хранилища');
+    backdrop.innerHTML = `
+      <div class="ady-storage-modal">
+        <div class="ady-storage-header">
+          <div>
+            <h2 class="ady-storage-title">Очистка хранилища</h2>
+            <p class="ady-storage-subtitle"></p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="ady-storage-btn is-primary" data-storage-action="scan">Сканировать</button>
+            <button type="button" class="ady-storage-btn" data-storage-action="stop" hidden>Остановить</button>
+            <button type="button" class="ady-storage-btn" data-storage-action="close" aria-label="Закрыть">✕</button>
+          </div>
+        </div>
+        <div class="ady-storage-chips"></div>
+        <div class="ady-storage-controls">
+          <select data-storage-filter="min-size" aria-label="Минимальный размер">
+            <option value="0">Любой размер</option>
+            <option value="1048576">≥ 1 МБ</option>
+            <option value="5242880">≥ 5 МБ</option>
+            <option value="10485760">≥ 10 МБ</option>
+            <option value="26214400">≥ 25 МБ</option>
+          </select>
+          <select data-storage-filter="age" aria-label="Возраст письма">
+            <option value="0">Любая дата</option>
+            <option value="90">Старше 90 дней</option>
+            <option value="180">Старше 6 мес.</option>
+            <option value="365">Старше 1 года</option>
+            <option value="730">Старше 2 лет</option>
+          </select>
+          <select data-storage-filter="sort" aria-label="Сортировка">
+            <option value="size-desc">Сначала большие</option>
+            <option value="size-asc">Сначала маленькие</option>
+            <option value="date-asc">Сначала старые</option>
+            <option value="date-desc">Сначала новые</option>
+          </select>
+          <input type="search" data-storage-filter="search" placeholder="Поиск по теме, отправителю, папке…">
+        </div>
+        <div class="ady-storage-progress" hidden></div>
+        <div class="ady-storage-table-wrap">
+          <table class="ady-storage-table">
+            <thead>
+              <tr>
+                <th style="width:32px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
+                <th>Тема / отправитель</th>
+                <th>Папка</th>
+                <th>Дата</th>
+                <th style="text-align:right;">Размер</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="ady-storage-empty"></div>
+        </div>
+        <div class="ady-storage-footer">
+          <span class="ady-storage-summary">Ничего не выбрано</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="ady-storage-footer-actions">
+            <button type="button" class="ady-storage-btn is-primary" data-storage-action="download-zip" disabled>Скачать вложения (ZIP)</button>
+            <button type="button" class="ady-storage-btn" data-storage-action="move-trash" disabled>В корзину</button>
+            <button type="button" class="ady-storage-btn is-danger" data-storage-action="delete-forever" disabled>Удалить навсегда</button>
+            <button type="button" class="ady-storage-btn" data-storage-action="close">Закрыть</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) {
+        closeStorageModal();
+        return;
+      }
+      const actionBtn = event.target.closest('[data-storage-action]');
+      if (actionBtn) {
+        const action = actionBtn.dataset.storageAction;
+        if (action === 'close') closeStorageModal();
+        if (action === 'scan') runStorageScan();
+        if (action === 'stop') storageCleanerState.abortController?.abort();
+        if (action === 'download-zip') downloadSelectedStorageAttachments();
+        if (action === 'move-trash') deleteSelectedStorageMessages(false);
+        if (action === 'delete-forever') deleteSelectedStorageMessages(true);
+        return;
+      }
+      const attToggle = event.target.closest('[data-storage-att-toggle]');
+      if (attToggle) {
+        const key = attToggle.dataset.storageAttToggle;
+        const msg = storageCleanerState.messages.find((m) => getStorageMsgKey(m) === key);
+        if (msg && !Array.isArray(msg.attachments)) {
+          attToggle.disabled = true;
+          attToggle.textContent = '📎 …';
+          ensureStorageAttachments(msg)
+            .catch(() => { msg.attachments = []; })
+            .finally(() => renderStorageModal());
+        }
+        return;
+      }
+      const chip = event.target.closest('.ady-storage-chip');
+      if (chip) {
+        storageCleanerState.folderFilter = chip.dataset.folder || '';
+        renderStorageModal();
+      }
+    });
+
+    backdrop.addEventListener('change', (event) => {
+      const target = event.target;
+      if (target.matches('[data-storage-check]')) {
+        const key = target.dataset.storageCheck;
+        if (target.checked) storageCleanerState.selectedKeys.add(key);
+        else storageCleanerState.selectedKeys.delete(key);
+        renderStorageModal();
+        return;
+      }
+      if (target.matches('[data-storage-select-all]')) {
+        const visible = getFilteredStorageMessages().slice(0, 500);
+        visible.forEach((m) => {
+          const key = getStorageMsgKey(m);
+          if (target.checked) storageCleanerState.selectedKeys.add(key);
+          else storageCleanerState.selectedKeys.delete(key);
+        });
+        renderStorageModal();
+        return;
+      }
+      if (target.matches('[data-storage-filter="min-size"]')) {
+        storageCleanerState.minSizeBytes = Number(target.value || 0);
+        renderStorageModal();
+      } else if (target.matches('[data-storage-filter="age"]')) {
+        storageCleanerState.ageDays = Number(target.value || 0);
+        renderStorageModal();
+      } else if (target.matches('[data-storage-filter="sort"]')) {
+        storageCleanerState.sortBy = target.value || 'size-desc';
+        renderStorageModal();
+      }
+    });
+
+    backdrop.addEventListener('input', (event) => {
+      if (event.target.matches('[data-storage-filter="search"]')) {
+        storageCleanerState.search = event.target.value || '';
+        renderStorageModal();
+      }
+    });
+
+    document.body.appendChild(backdrop);
+    storageCleanerState.backdrop = backdrop;
+    return backdrop;
+  }
+
+  function openStorageModal() {
+    const backdrop = ensureStorageModal();
+    backdrop.classList.add('is-open');
+    renderStorageModal();
+    if (!storageCleanerState.messages.length && !storageCleanerState.scanning) {
+      runStorageScan();
+    }
+  }
+
+  function closeStorageModal() {
+    storageCleanerState.abortController?.abort();
+    storageCleanerState.backdrop?.classList.remove('is-open');
   }
 
   function updateQuotaPanel() {
@@ -2891,8 +3811,16 @@
     if (!panel) {
       panel = document.createElement('div');
       panel.className = 'ady-quota-panel';
-      panel.setAttribute('role', 'group');
+      panel.setAttribute('role', 'button');
+      panel.title = 'Открыть очистку хранилища';
       panel.tabIndex = 0;
+      panel.addEventListener('click', () => openStorageModal());
+      panel.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openStorageModal();
+        }
+      });
       panel.innerHTML = `
         <div class="ady-quota-header">
           <span>Хранилище</span>
@@ -3030,7 +3958,7 @@
     document.documentElement.classList.remove('ady-has-quota');
     document.querySelectorAll('#rl-left > .ady-quota-panel').forEach((panel) => panel.remove());
 
-    document.querySelectorAll('.ady-recipient-menu, .ady-recipient-editor-backdrop')
+    document.querySelectorAll('.ady-recipient-menu, .ady-recipient-editor-backdrop, .ady-storage-backdrop')
       .forEach((node) => node.classList.remove('is-open'));
     document.querySelectorAll('.b-compose.ady-file-dragging')
       .forEach((node) => node.classList.remove('ady-file-dragging'));
