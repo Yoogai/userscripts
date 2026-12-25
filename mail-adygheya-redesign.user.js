@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.78
+// @version      3.1.79
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.78] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.79] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2293,6 +2293,11 @@
         cursor: col-resize;
         touch-action: none;
         background: transparent;
+        transition: left 180ms ease;
+      }
+      #ady-folder-resizer.ady-dragging,
+      #ady-list-resizer.ady-dragging {
+        transition: none;
       }
       #ady-folder-resizer::after,
       #ady-list-resizer::after {
@@ -2302,7 +2307,7 @@
         bottom: 0;
         left: 3px;
         width: 1px;
-        background: var(--ady-line);
+        background: transparent;
         transition: width 180ms ease, background 180ms ease;
       }
       #ady-folder-resizer:hover::after,
@@ -2922,10 +2927,15 @@
     if (!isRedesignRuntimeActive()) return;
     if (window.innerWidth < 800 || !center || !left || !right || !subLeft || !subRight) return;
     const total = center.getBoundingClientRect().width;
-    state.folderWidth = clamp(state.folderWidth, MIN_FOLDER, Math.min(340, total - MIN_LIST - MIN_READER));
-    state.listWidth = clamp(state.listWidth, MIN_LIST, total - state.folderWidth - MIN_READER);
+    if (!Number.isFinite(total) || total < 400) return;
+    const clampedFolder = clamp(state.folderWidth, MIN_FOLDER, Math.min(340, total - MIN_LIST - MIN_READER));
+    const clampedList = clamp(state.listWidth, MIN_LIST, total - clampedFolder - MIN_READER);
+    if (persist) {
+      state.folderWidth = clampedFolder;
+      state.listWidth = clampedList;
+    }
 
-    const effectiveFolderWidth = state.collapsed ? 56 : state.folderWidth;
+    const effectiveFolderWidth = state.collapsed ? 56 : clampedFolder;
 
     setImportant(left, 'left', '0px');
     setImportant(left, 'right', 'auto');
@@ -2934,8 +2944,8 @@
     setImportant(right, 'right', '0px');
     setImportant(subLeft, 'left', '0px');
     setImportant(subLeft, 'right', 'auto');
-    setImportant(subLeft, 'width', `${state.listWidth}px`);
-    setImportant(subRight, 'left', state.focus ? '0px' : `${state.listWidth}px`);
+    setImportant(subLeft, 'width', `${clampedList}px`);
+    setImportant(subRight, 'left', state.focus ? '0px' : `${clampedList}px`);
     setImportant(subRight, 'right', '0px');
 
     const messageFullscreen = Boolean(document.querySelector('#rl-sub-right .messageView.message-focused'));
@@ -2946,7 +2956,7 @@
       folderHandle.style.pointerEvents = hideResizers ? 'none' : '';
     }
     if (listHandle) {
-      listHandle.style.left = `${state.listWidth}px`;
+      listHandle.style.left = `${clampedList}px`;
       listHandle.style.display = hideResizers ? 'none' : 'block';
       listHandle.style.pointerEvents = hideResizers ? 'none' : '';
     }
