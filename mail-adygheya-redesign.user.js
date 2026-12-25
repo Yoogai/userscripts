@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.74
+// @version      3.1.75
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.74] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.75] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2948,8 +2948,14 @@
     if (fillNode.style.width !== width) fillNode.style.width = width;
   }
 
-  function applyState() {
+  let lastAppliedStateKey = '';
+
+  function applyState(forceLayout = false) {
     const active = isRedesignRuntimeActive();
+    const stateKey = `${active}|${state.theme}|${state.density}|${state.focus}|${state.collapsed}`;
+    const stateChanged = stateKey !== lastAppliedStateKey;
+    lastAppliedStateKey = stateKey;
+
     if (!active) cleanupSidebarActions();
     document.documentElement.classList.toggle('ady-redesign', active);
     document.documentElement.classList.toggle('ady-focus', active && state.focus);
@@ -2965,11 +2971,13 @@
 
     if (folderHandle) folderHandle.hidden = !active;
     if (listHandle) listHandle.hidden = !active;
-    if (!state.enabled) restoreOriginals();
+    if (!state.enabled && stateChanged) restoreOriginals();
     if (active) updateFolderFooterIcons();
 
-    window.dispatchEvent(new Event('resize'));
-    if (active) requestAnimationFrame(() => applyLayout());
+    if (stateChanged || forceLayout) {
+      window.dispatchEvent(new Event('resize'));
+      if (active) requestAnimationFrame(() => applyLayout());
+    }
   }
 
   function isSettingsOpen() {
@@ -4304,15 +4312,18 @@
       editingPinnedKey = '';
     };
 
-    let stockObserverScheduled = false;
+    let stockObserverTimer = 0;
     const stockObserver = new MutationObserver((mutations) => {
       if (!isRedesignRuntimeActive()) return;
-      const externalMutation = mutations.some((mutation) => !menu.contains(mutation.target) && !editorBackdrop.contains(mutation.target));
-      if (!externalMutation || stockObserverScheduled) return;
+      const editorOpen = editorBackdrop.classList.contains('is-open');
+      const menuOpen = menu.classList.contains('is-open');
+      if (!editorOpen && !menuOpen && !visibleComposeWindow() && !visibleContactsPopup()) return;
 
-      stockObserverScheduled = true;
-      requestAnimationFrame(() => {
-        stockObserverScheduled = false;
+      const externalMutation = mutations.some((mutation) => !menu.contains(mutation.target) && !editorBackdrop.contains(mutation.target));
+      if (!externalMutation || stockObserverTimer) return;
+
+      stockObserverTimer = window.setTimeout(() => {
+        stockObserverTimer = 0;
         const changed = rememberStockSuggestions() || rememberChosenRecipients();
         const contactsChanged = collectAvailableContactsFromDom();
         if (changed && menu.classList.contains('is-open')) render();
@@ -4320,7 +4331,7 @@
           buildEditorDraft();
           renderEditor();
         }
-      });
+      }, 150);
     });
     stockObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
 
@@ -4380,7 +4391,7 @@
 
       const container = input.closest('.inputosaurus-container');
       const originalInput = container?.querySelector('.inputosaurus-input-hidden input');
-      const jq = window.jQuery || window.$;
+      const jq = pageWindow?.jQuery || pageWindow?.$ || window.jQuery || window.$;
       let parsed = false;
 
       if (originalInput && jq?.fn?.inputosaurus) {
@@ -5266,36 +5277,11 @@
       if (!isRedesignRuntimeActive() || document.visibilityState !== 'visible') return;
       if (document.querySelector('#rl-center [contenteditable="true"]')) return;
       document.documentElement.classList.add('ady-auto-refreshing');
-      refreshMessageListViaApi().catch(() => {}).finally(() => {
-        window.setTimeout(() => document.documentElement.classList.remove('ady-auto-refreshing'), 1200);
-      });
+      // Ask RainLoop to reconcile the current route directly instead of sending
+      // a separate MessageList POST whose response was previously discarded.
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      window.setTimeout(() => document.documentElement.classList.remove('ady-auto-refreshing'), 1200);
     }, 60000);
-  }
-
-  async function refreshMessageListViaApi() {
-    const current = Number(document.querySelector('#rl-sub-left .e-page.current')?.textContent.trim()) || 1;
-    const folder = (location.hash.match(/mailbox\/([^/?#]+)/i)?.[1] || 'INBOX');
-    const payload = {
-      Action: 'MessageList',
-      Folder: decodeURIComponent(folder),
-      Offset: Math.max(0, (current - 1) * 30),
-      Limit: 30,
-      Search: document.querySelector('#rl-sub-left input.inputSearch')?.value || '',
-      Sort: '',
-      ThreadUid: ''
-    };
-    const response = await fetch(`${location.origin}/?/Api/`, {
-      method: 'POST',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-      body: JSON.stringify(payload)
-    });
-    if (!response.ok) throw new Error(`MessageList API ${response.status}`);
-    // The API request refreshes the server-side list without activating the button.
-    // Ask RainLoop to reconcile the current route so its own view model consumes the result.
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    return response;
   }
 
   function getPaginator() {
@@ -5372,63 +5358,76 @@
     }, { passive: true });
   }
 
+  let isConnecting = false;
+
   function connect() {
-    document.getElementById('ady-redesign-dock')?.remove();
+    if (isConnecting) return;
+    isConnecting = true;
+    try {
+      document.getElementById('ady-redesign-dock')?.remove();
 
-    // Native settings and RainLoop mobile mode are strict no-touch zones.
-    // Check before mailbox-only DOM guards because these views may reuse only
-    // part of the desktop pane structure.
-    if (suspendRedesignForNativeUi()) return;
+      // Native settings and RainLoop mobile mode are strict no-touch zones.
+      // Check before mailbox-only DOM guards because these views may reuse only
+      // part of the desktop pane structure.
+      if (suspendRedesignForNativeUi()) {
+        lastAppliedStateKey = '';
+        return;
+      }
 
-    const nextCenter = document.querySelector('#rl-center');
-    const nextLeft = document.querySelector('#rl-left');
-    const nextRight = document.querySelector('#rl-right');
-    const nextSubLeft = document.querySelector('#rl-sub-left');
-    const nextSubRight = document.querySelector('#rl-sub-right');
-    if (!nextCenter || !nextLeft || !nextRight || !nextSubLeft || !nextSubRight) return;
+      const nextCenter = document.querySelector('#rl-center');
+      const nextLeft = document.querySelector('#rl-left');
+      const nextRight = document.querySelector('#rl-right');
+      const nextSubLeft = document.querySelector('#rl-sub-left');
+      const nextSubRight = document.querySelector('#rl-sub-right');
+      if (!nextCenter || !nextLeft || !nextRight || !nextSubLeft || !nextSubRight) return;
 
-    const changed = center !== nextCenter || left !== nextLeft || right !== nextRight || subLeft !== nextSubLeft || subRight !== nextSubRight;
-    center = nextCenter;
-    left = nextLeft;
-    right = nextRight;
-    subLeft = nextSubLeft;
-    subRight = nextSubRight;
+      const changed = center !== nextCenter || left !== nextLeft || right !== nextRight || subLeft !== nextSubLeft || subRight !== nextSubRight;
+      center = nextCenter;
+      left = nextLeft;
+      right = nextRight;
+      subLeft = nextSubLeft;
+      subRight = nextSubRight;
 
-    if (changed || !captured) {
-      [center, left, right, subLeft, subRight].forEach(rememberOriginal);
-      captured = true;
+      if (changed || !captured) {
+        [center, left, right, subLeft, subRight].forEach(rememberOriginal);
+        captured = true;
+      }
+      if (!folderHandle?.isConnected || folderHandle.parentElement !== center) {
+        folderHandle?.remove();
+        folderHandle = createHandle('ady-folder-resizer', 'folder');
+        center.appendChild(folderHandle);
+      }
+      if (!listHandle?.isConnected || listHandle.parentElement !== right) {
+        listHandle?.remove();
+        listHandle = createHandle('ady-list-resizer', 'list');
+        right.appendChild(listHandle);
+      }
+      applyState(changed);
+      installQuotaHook();
+      updateQuotaPanel();
+      normalizeSystemToolbar();
+      normalizeComposeButton();
+      normalizeSidebarActions();
+      decorateToolbarButtons();
+      decorateActionIcons();
+      installAdaptiveMessageToolbar();
+      decorateFolders();
+      normalizeMessageListLayout();
+      decorateAttachments();
+      positionMessageButtons();
+      decoratePaginator();
+      startInfiniteScroll();
+      installRecipientMenu();
+      startAutoRefresh();
+    } finally {
+      // Discard mutations caused by our own DOM decorations to avoid feedback loops.
+      observer?.takeRecords();
+      isConnecting = false;
     }
-    if (!folderHandle?.isConnected || folderHandle.parentElement !== center) {
-      folderHandle?.remove();
-      folderHandle = createHandle('ady-folder-resizer', 'folder');
-      center.appendChild(folderHandle);
-    }
-    if (!listHandle?.isConnected || listHandle.parentElement !== right) {
-      listHandle?.remove();
-      listHandle = createHandle('ady-list-resizer', 'list');
-      right.appendChild(listHandle);
-    }
-    applyState();
-    installQuotaHook();
-    updateQuotaPanel();
-    normalizeSystemToolbar();
-    normalizeComposeButton();
-    normalizeSidebarActions();
-    decorateToolbarButtons();
-    decorateActionIcons();
-    installAdaptiveMessageToolbar();
-    decorateFolders();
-    normalizeMessageListLayout();
-    decorateAttachments();
-    positionMessageButtons();
-    decoratePaginator();
-    startInfiniteScroll();
-    installRecipientMenu();
-    startAutoRefresh();
   }
 
   function scheduleConnect() {
-    if (scheduled) return;
+    if (scheduled || isConnecting) return;
     scheduled = true;
     requestAnimationFrame(() => {
       scheduled = false;
