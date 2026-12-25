@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.84
+// @version      3.1.85
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.84] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.85] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6233,23 +6233,28 @@
     group?.classList.remove('ady-toolbar-empty-group');
 
     // Keep a minimum set of direct actions. Hide low-priority actions only
-    // when the real toolbar no longer fits, not at arbitrary window widths.
-    const maxWidth = Math.max(0, bar.clientWidth - 2);
-    if (maxWidth < 100) return; // Hidden or transitioning RainLoop pane.
+    // when the real toolbar no longer fits, not from 1px subpixel rounding or
+    // an open dropdown menu inflating scrollWidth.
+    const barWidth = Math.max(0, bar.clientWidth);
+    if (barWidth < 100) return; // Hidden or transitioning RainLoop pane.
+    const dropdownOpen = Boolean(bar.querySelector('.dropdown.open, .open > .dropdown-menu'));
+    const maxWidth = barWidth + 2;
     const candidates = [...actions];
     const hidden = new Set();
 
-    for (const action of candidates) {
-      const tooWide = bar.scrollWidth > maxWidth;
-      if (!tooWide) break;
-      if (!action.button || action.button.style.display === 'none') continue;
-      action.button.classList.add('ady-toolbar-overflowed');
-      hidden.add(action.selector);
+    if (!dropdownOpen) {
+      for (const action of candidates) {
+        const tooWide = bar.scrollWidth > maxWidth;
+        if (!tooWide) break;
+        if (!action.button || action.button.style.display === 'none') continue;
+        action.button.classList.add('ady-toolbar-overflowed');
+        hidden.add(action.selector);
+      }
     }
 
     // One last fallback at very small widths: shorten gap, but keep Reload,
     // Move and More as native RainLoop buttons.
-    bar.classList.toggle('ady-toolbar-tight', bar.scrollWidth > maxWidth);
+    bar.classList.toggle('ady-toolbar-tight', !dropdownOpen && bar.scrollWidth > maxWidth);
     const remaining = group ? [...group.querySelectorAll(':scope > .btn')].filter((button) =>
       button.style.display !== 'none' && !button.classList.contains('ady-toolbar-overflowed')) : [];
     group?.classList.toggle('ady-toolbar-empty-group', remaining.length === 0);
@@ -6405,8 +6410,23 @@
       button.removeAttribute('data-tooltip');
       button.removeAttribute('data-tooltip-join');
     });
+    const overflowIconMap = new Map(adaptiveActionDefs.map((def) => [def.selector, def.icon]));
+    document.querySelectorAll('ul[aria-labelledby="more-list-dropdown-id"] > .ady-overflow-item').forEach((item) => {
+      const expected = overflowIconMap.get(item.dataset.actionSelector);
+      if (!expected) return;
+      const glyph = item.querySelector('.ady-menu-icon, i');
+      if (!glyph) return;
+      if (glyph.dataset.adyActionIcon !== expected) {
+        glyph.dataset.adyActionIcon = expected;
+        glyph.className = `ady-menu-icon ady-icon-replaced ${expected}`;
+        glyph.innerHTML = getActionIcon(expected);
+        glyph.style.setProperty('background', 'transparent', 'important');
+        glyph.style.setProperty('background-image', 'none', 'important');
+      }
+    });
     const buttons = [
       ['#rl-sub-left .buttonReload i', 'reload'],
+      ['#rl-sub-left > div > div.toolbar .buttonMove i', 'folderMove'],
       ['#rl-sub-left > div > div.toolbar .button-archive i', 'archive'],
       ['#rl-sub-left > div > div.toolbar .button-spam i', 'spam'],
       ['#rl-sub-left > div > div.toolbar .button-not-spam i', 'check'],
@@ -6504,9 +6524,11 @@
       else if (/listsetseen|listsetallseen/.test(bind) || text.includes('прочитан')) iconName = 'mailOpen';
       else if (/listsetflags|listunsetflags/.test(bind) || text.includes('флаг')) iconName = 'flag';
       else if (/forward/.test(bind) || text.includes('пересла')) iconName = 'forward';
-      else if (/move/.test(bind) || text.includes('перенести') || text.includes('переместить')) iconName = 'folderMove';
       else if (/delete/.test(bind) || text.includes('удал')) iconName = 'trash';
       else if (/clear/.test(bind) || text.includes('очист')) iconName = 'fire';
+      else if (/spam/.test(bind) || text.includes('спам')) iconName = 'spam';
+      else if (/archive/.test(bind) || text.includes('архив')) iconName = 'archive';
+      else if (/move/.test(bind) || text.includes('перенести') || text.includes('переместить')) iconName = 'folderMove';
 
       let icon = anchor.querySelector('i.ady-menu-icon, i');
       if (!icon) {
