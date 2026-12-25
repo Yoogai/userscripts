@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.80
+// @version      3.1.81
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.80] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.81] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3072,9 +3072,65 @@
   const storageApiState = {
     token: '',
     xToken: '',
+    ajaxUrl: '',
+    xhrHookInstalled: false,
     folders: [],
     trashFolder: 'Trash'
   };
+
+  function captureAjaxUrlAndToken(url, bodyText) {
+    if (url && typeof url === 'string' && /\?\/Ajax\//i.test(url)) {
+      storageApiState.ajaxUrl = url;
+    }
+    if (!bodyText || typeof bodyText !== 'string') return;
+    try {
+      if (bodyText.trim().startsWith('{')) {
+        const parsed = JSON.parse(bodyText);
+        if (parsed?.XToken) storageApiState.xToken = String(parsed.XToken);
+        if (parsed?.Token) storageApiState.token = String(parsed.Token);
+        return;
+      }
+    } catch (_) {}
+    try {
+      const sp = new URLSearchParams(bodyText);
+      const xt = sp.get('XToken') || sp.get('xtoken');
+      const t = sp.get('Token') || sp.get('token');
+      if (xt) storageApiState.xToken = String(xt);
+      if (t) storageApiState.token = String(t);
+    } catch (_) {}
+  }
+
+  function installStorageXhrHook() {
+    if (storageApiState.xhrHookInstalled) return;
+    const page = getRainLoopPage();
+    const XHR = page?.XMLHttpRequest;
+    if (!XHR?.prototype?.open || !XHR?.prototype?.send) return;
+    const origOpen = XHR.prototype.open;
+    const origSend = XHR.prototype.send;
+    XHR.prototype.open = function(method, url) {
+      this.__adyUrl = typeof url === 'string' ? url : '';
+      return origOpen.apply(this, arguments);
+    };
+    XHR.prototype.send = function(body) {
+      try {
+        if (typeof this.__adyUrl === 'string' && /\?\/Ajax\//i.test(this.__adyUrl)) {
+          storageApiState.ajaxUrl = this.__adyUrl;
+          if (typeof body === 'string') {
+            captureAjaxUrlAndToken(this.__adyUrl, body);
+          } else if (body instanceof FormData) {
+            const xt = body.get('XToken');
+            const t = body.get('Token');
+            if (xt) storageApiState.xToken = String(xt);
+            if (t) storageApiState.token = String(t);
+          }
+        }
+      } catch (_) {}
+      return origSend.apply(this, arguments);
+    };
+    storageApiState.xhrHookInstalled = true;
+  }
+
+  installStorageXhrHook();
 
   function getRainLoopPage() {
     return typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
@@ -3084,13 +3140,26 @@
     const page = getRainLoopPage();
     if (!storageApiState.xToken) {
       try {
-        const xFromSettings =
-          page?.rl?.settings?.get?.('XToken') ||
-          page?.rl?.settings?.get?.('Token') ||
-          page?.rl?.settings?.app?.('token') ||
-          page?.rl?.app?.xToken ||
-          '';
-        if (xFromSettings) storageApiState.xToken = String(xFromSettings);
+        const candidates = [
+          page?.rl?.settings?.get?.('XToken'),
+          page?.rl?.settings?.get?.('xToken'),
+          page?.rl?.settings?.get?.('Token'),
+          page?.rl?.settings?.get?.('token'),
+          page?.rl?.settings?.app?.('XToken'),
+          page?.rl?.settings?.app?.('Token'),
+          page?.rl?.settings?.app?.('token'),
+          page?.rl?.app?.xToken,
+          page?.rl?.app?.token
+        ];
+        const found = candidates.find((v) => typeof v === 'string' && v.trim().length > 0);
+        if (found) storageApiState.xToken = found.trim();
+      } catch (_) {}
+    }
+    if (!storageApiState.xToken) {
+      try {
+        const raw = document.cookie || '';
+        const m = raw.match(/(?:^|;\s*)(?:XToken|xtoken|rl_token)=([^;]+)/);
+        if (m?.[1]) storageApiState.xToken = decodeURIComponent(m[1]);
       } catch (_) {}
     }
     if (!storageApiState.token) {
@@ -3103,7 +3172,18 @@
   }
 
   function getRainLoopAjaxUrl(xToken) {
+    if (storageApiState.ajaxUrl) return storageApiState.ajaxUrl;
     const page = getRainLoopPage();
+    try {
+      const entries = page?.performance?.getEntriesByType?.('resource') || [];
+      for (let i = entries.length - 1; i >= 0; i -= 1) {
+        const name = String(entries[i]?.name || '');
+        if (/\?\/Ajax\//i.test(name)) {
+          storageApiState.ajaxUrl = name;
+          return name;
+        }
+      }
+    } catch (_) {}
     try {
       const fromApp =
         page?.rl?.settings?.get?.('AjaxUrl') ||
@@ -3162,6 +3242,9 @@
         continue;
       }
       if (json && json.Result === false) {
+        if (Number(json.ErrorCode) === 101 && !xToken) {
+          throw new Error(`Нет XToken сессии (101). Нажмите «Обновить» в почте один раз и повторите «Сканировать».`);
+        }
         throw new Error(`RainLoop вернул ошибку для ${action}${json.ErrorCode ? ` (${json.ErrorCode})` : ''}`);
       }
       return json?.Result;
