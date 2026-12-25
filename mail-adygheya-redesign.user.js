@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.81
+// @version      3.1.82
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.81] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.82] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3072,7 +3072,10 @@
   const storageApiState = {
     token: '',
     xToken: '',
+    xTokenSource: 'none',
     ajaxUrl: '',
+    lastHeaders: [],
+    lastBodyKeys: [],
     xhrHookInstalled: false,
     folders: [],
     trashFolder: 'Trash'
@@ -3086,16 +3089,26 @@
     try {
       if (bodyText.trim().startsWith('{')) {
         const parsed = JSON.parse(bodyText);
-        if (parsed?.XToken) storageApiState.xToken = String(parsed.XToken);
+        if (parsed && typeof parsed === 'object') {
+          storageApiState.lastBodyKeys = Object.keys(parsed);
+        }
+        if (parsed?.XToken) {
+          storageApiState.xToken = String(parsed.XToken);
+          storageApiState.xTokenSource = 'xhr-json';
+        }
         if (parsed?.Token) storageApiState.token = String(parsed.Token);
         return;
       }
     } catch (_) {}
     try {
       const sp = new URLSearchParams(bodyText);
+      storageApiState.lastBodyKeys = [...new Set([...sp.keys()])];
       const xt = sp.get('XToken') || sp.get('xtoken');
       const t = sp.get('Token') || sp.get('token');
-      if (xt) storageApiState.xToken = String(xt);
+      if (xt) {
+        storageApiState.xToken = String(xt);
+        storageApiState.xTokenSource = 'xhr-form';
+      }
       if (t) storageApiState.token = String(t);
     } catch (_) {}
   }
@@ -3106,21 +3119,45 @@
     const XHR = page?.XMLHttpRequest;
     if (!XHR?.prototype?.open || !XHR?.prototype?.send) return;
     const origOpen = XHR.prototype.open;
+    const origSetHeader = XHR.prototype.setRequestHeader;
     const origSend = XHR.prototype.send;
     XHR.prototype.open = function(method, url) {
       this.__adyUrl = typeof url === 'string' ? url : '';
+      this.__adyHeaders = [];
       return origOpen.apply(this, arguments);
     };
+    if (origSetHeader) {
+      XHR.prototype.setRequestHeader = function(name, value) {
+        try {
+          if (typeof name === 'string') {
+            this.__adyHeaders = this.__adyHeaders || [];
+            this.__adyHeaders.push(name);
+            if (/^x-?token$/i.test(name) && value) {
+              storageApiState.xToken = String(value);
+              storageApiState.xTokenSource = `xhr-hdr:${name}`;
+            }
+          }
+        } catch (_) {}
+        return origSetHeader.apply(this, arguments);
+      };
+    }
     XHR.prototype.send = function(body) {
       try {
         if (typeof this.__adyUrl === 'string' && /\?\/Ajax\//i.test(this.__adyUrl)) {
           storageApiState.ajaxUrl = this.__adyUrl;
+          if (Array.isArray(this.__adyHeaders) && this.__adyHeaders.length) {
+            storageApiState.lastHeaders = this.__adyHeaders;
+          }
           if (typeof body === 'string') {
             captureAjaxUrlAndToken(this.__adyUrl, body);
           } else if (body instanceof FormData) {
+            storageApiState.lastBodyKeys = [...new Set([...body.keys()])];
             const xt = body.get('XToken');
             const t = body.get('Token');
-            if (xt) storageApiState.xToken = String(xt);
+            if (xt) {
+              storageApiState.xToken = String(xt);
+              storageApiState.xTokenSource = 'xhr-formdata';
+            }
             if (t) storageApiState.token = String(t);
           }
         }
@@ -3242,8 +3279,19 @@
         continue;
       }
       if (json && json.Result === false) {
-        if (Number(json.ErrorCode) === 101 && !xToken) {
-          throw new Error(`Нет XToken сессии (101). Нажмите «Обновить» в почте один раз и повторите «Сканировать».`);
+        if (Number(json.ErrorCode) === 101) {
+          const diag = [
+            `url=${url}`,
+            `xSrc=${storageApiState.xTokenSource}`,
+            `xLen=${xToken.length}`,
+            `tLen=${token.length}`,
+            `xhrKeys=${storageApiState.lastBodyKeys.join(',') || 'none'}`,
+            `xhrHdr=${storageApiState.lastHeaders.join(',') || 'none'}`
+          ].join(' | ');
+          if (!xToken) {
+            throw new Error(`Нет XToken сессии (101). Нажмите «Обновить» в почте и повторите. [${diag}]`);
+          }
+          throw new Error(`RainLoop отклонил токен для ${action} (101). [${diag}]`);
         }
         throw new Error(`RainLoop вернул ошибку для ${action}${json.ErrorCode ? ` (${json.ErrorCode})` : ''}`);
       }
