@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.3
+// @version      3.5.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4275,6 +4275,51 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .emails,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .infoParent {
         color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItemHeader {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItemHeader .informationFull {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItemHeader img.fromPic {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItemHeader button.close,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItemHeader button.close.command {
+        color: var(--ady-ink-soft) !important;
+        text-shadow: none !important;
+        opacity: .85 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItemHeader button.close:hover {
+        color: var(--ady-ink) !important;
+        opacity: 1 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentItem,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentNameParent {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentName {
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentSize {
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-left .b-footer .buttonResize {
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink-soft) !important;
       }
       /* Approach A: email body sits on a soft muted light paper card for perfect HTML readability */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent,
