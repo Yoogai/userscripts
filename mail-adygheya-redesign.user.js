@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.0
+// @version      4.4.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -1122,13 +1122,15 @@
       }
       html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > .b-system-drop-down > .btn-toolbar {
         position: absolute !important;
-        z-index: 103 !important;
+        z-index: 30 !important;
         top: 0 !important;
         right: 0 !important;
         left: 0 !important;
         width: auto !important;
         margin: 0 !important;
-        pointer-events: auto !important;
+        background: transparent !important;
+        border-bottom-color: transparent !important;
+        pointer-events: none !important;
       }
       html.ady-redesign #rl-right .accountPlace {
         display: inline-flex !important;
@@ -6028,9 +6030,6 @@
         border-radius: 8px !important;
         box-shadow: none !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] #rl-right > div.rl-view-model.RL-SystemDropDown,
-      html.ady-redesign[data-ady-theme="dark"] #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.btn-toolbar,
-      html.ady-redesign[data-ady-theme="dark"] #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.b-toolbar,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .b-message-view-wrapper {
         background: var(--ady-paper) !important;
@@ -6076,8 +6075,13 @@
       }
       html.ady-redesign #rl-right > .RL-SystemDropDown,
       html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown,
+      html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > .b-system-drop-down > .btn-toolbar,
       html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.btn-toolbar,
-      html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.b-toolbar {
+      html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.b-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right > div.rl-view-model.RL-SystemDropDown,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right > div.rl-view-model.RL-SystemDropDown > .b-system-drop-down > .btn-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.btn-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.b-toolbar {
         background: transparent !important;
         border-bottom-color: transparent !important;
         pointer-events: none !important;
@@ -6132,7 +6136,7 @@
         height: 58px !important;
         min-height: 58px !important;
         max-height: 58px !important;
-        padding: 0 280px 0 16px !important;
+        padding: 0 318px 0 16px !important;
         display: flex !important;
         align-items: center !important;
         background: var(--ady-paper) !important;
@@ -6255,8 +6259,24 @@
       html.ady-redesign #rl-sub-left .b-message-list-wrapper > .ady-bulk-bar {
         position: absolute !important;
         top: 58px !important;
+        bottom: auto !important;
         left: 0 !important;
         right: 0 !important;
+        transform: none !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-left .b-message-list-wrapper > .ady-bulk-bar,
+      html.ady-redesign:has(.b-compose:not(.hide)) #rl-sub-left .b-message-list-wrapper > .ady-bulk-bar,
+      html.ady-redesign:has(.ady-storage-backdrop.is-open) #rl-sub-left .b-message-list-wrapper > .ady-bulk-bar {
+        opacity: 0 !important;
+        pointer-events: none !important;
       }
       /* Edge-to-edge Mail.ru message list (no card margins or leftover 18px dot padding) */
       html.ady-redesign #rl-sub-left .content.g-scrollbox,
@@ -11888,25 +11908,8 @@
 
   function syncBulkBar() {
     bulkBarRaf = 0;
-    if (!isRedesignRuntimeActive()) {
-      document.querySelector('.ady-bulk-bar')?.classList.remove('is-open');
-      return;
-    }
-    const items = getMessageListItems();
-    const checkedCount = items.reduce((sum, item) => sum + (isMessageItemChecked(item) ? 1 : 0), 0);
-    if (checkedCount === 0) {
-      document.querySelector('.ady-bulk-bar')?.classList.remove('is-open');
-      return;
-    }
-    const bar = ensureBulkBar();
-    const countEl = bar.querySelector('.ady-bulk-count');
-    if (countEl) countEl.textContent = `Выбрано: ${checkedCount}`;
-    const deleteLabel = bar.querySelector('[data-bulk-delete-label]');
-    const deleteBtn = bar.querySelector('[data-bulk="delete"]');
-    const inTrash = isViewingTrashFolder();
-    if (deleteLabel) deleteLabel.textContent = inTrash ? 'Удалить' : 'В корзину';
-    if (deleteBtn) deleteBtn.title = inTrash ? 'Удалить навсегда' : 'Переместить в корзину';
-    bar.classList.add('is-open');
+    // Inline Mail.ru bulk bar (.b-message-list-wrapper > .ady-bulk-bar) is managed by syncMailruMessageOpenState().
+    syncMailruMessageOpenState();
   }
 
   function scheduleBulkBarSync() {
