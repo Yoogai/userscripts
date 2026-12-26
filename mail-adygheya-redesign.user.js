@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.0
+// @version      3.2.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.0] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -1192,6 +1192,13 @@
         background: var(--ady-paper-strong) !important;
       }
       html.ady-redesign #rl-sub-left .b-footer.thm-message-list-bottom-toolbar .e-quota { display:none !important; }
+      html.ady-redesign #rl-sub-left .b-message-list-wrapper > .b-content > .pane {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .b-message-list-wrapper > .b-content > .content.g-scrollbox {
+        right: 0 !important;
+        scrollbar-width: thin !important;
+      }
       html.ady-redesign #rl-sub-left .e-pagenator {
         display: inline-flex !important;
         align-items: center !important;
@@ -3290,8 +3297,11 @@
           const restoreScroll = () => {
             const fresh = getMessageListScrollTarget();
             if (!fresh) return;
-            const maxScroll = Math.max(0, fresh.scrollHeight - fresh.clientHeight);
-            fresh.scrollTop = Math.min(restoreY, maxScroll);
+            // Only restore when RainLoop/Knockout reset scroll to top; never yank the user backwards while scrolling.
+            if (fresh.scrollTop < Math.max(0, restoreY - 120)) {
+              const maxScroll = Math.max(0, fresh.scrollHeight - fresh.clientHeight);
+              fresh.scrollTop = Math.min(restoreY, maxScroll);
+            }
           };
           requestAnimationFrame(restoreScroll);
           window.setTimeout(restoreScroll, 120);
@@ -7053,7 +7063,11 @@
     if (!target || target === infiniteScrollTarget) return;
     infiniteScrollTarget = target;
     target.addEventListener('scroll', () => {
-      if (!isRedesignRuntimeActive() || infiniteScrollBusy || infiniteListState.pending || target.scrollHeight <= target.clientHeight) return;
+      if (!isRedesignRuntimeActive()) return;
+      if (infiniteListState.pending && target.scrollTop > 0) {
+        infiniteListState.savedScrollTop = target.scrollTop;
+      }
+      if (infiniteScrollBusy || infiniteListState.pending || target.scrollHeight <= target.clientHeight) return;
       if (target.scrollTop + target.clientHeight < target.scrollHeight - 600) return;
 
       const step = Math.max(60, infiniteListState.baseLimit * 2);
