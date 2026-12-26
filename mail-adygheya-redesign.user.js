@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.2
+// @version      3.3.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.2] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3179,8 +3179,22 @@
         height: calc(100vh - 32px) !important;
         max-height: calc(100vh - 32px) !important;
       }
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child {
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-label,
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .email-display,
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .from-name,
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child span[data-bind*="selectedIdentity"] {
         display: none !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child {
+        display: block !important;
+        min-height: 0 !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-value {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        padding: 0 !important;
+        width: 100% !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .close-custom,
       html.ady-redesign .b-compose .b-header-toolbar .minimize-custom,
@@ -3218,6 +3232,9 @@
         fill: none !important;
         stroke-linecap: round !important;
         stroke-linejoin: round !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom svg {
+        transform: translateY(4px) !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .close-custom:hover,
       html.ady-redesign .b-compose .b-header-toolbar .minimize-custom:hover,
@@ -3282,6 +3299,7 @@
         gap: 7px !important;
         height: 36px !important;
         min-height: 36px !important;
+        margin: 0 !important;
         border-radius: 9px !important;
         font-size: 13px !important;
         font-weight: 600 !important;
@@ -3376,6 +3394,9 @@
         color: var(--ady-ink-soft) !important;
         text-shadow: none !important;
         opacity: .75 !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom svg {
+        transform: translateY(4px) !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .close-custom:hover,
       html.ady-redesign .b-compose .b-header-toolbar .minimize-custom:hover,
@@ -3679,14 +3700,23 @@
       html.ady-redesign .ady-compose-attach-clear:hover {
         color: #DC2626 !important;
       }
-      /* Clean CKEditor toolbar */
-      html.ady-redesign .b-compose .cke_top {
+      /* Clean CKEditor toolbar (both inline inside .b-compose and floating cke_float in body) */
+      html.ady-redesign .b-compose .cke_top,
+      html.ady-redesign .cke_float .cke_top {
         background: var(--ady-paper) !important;
+        border: 0 !important;
         border-bottom: 1px solid var(--ady-line) !important;
         box-shadow: none !important;
         padding: 6px 12px !important;
       }
-      html.ady-redesign .b-compose .cke_toolgroup {
+      html.ady-redesign .cke_float {
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 10px !important;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, .14) !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign .b-compose .cke_toolgroup,
+      html.ady-redesign .cke_float .cke_toolgroup {
         border: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
@@ -3695,17 +3725,35 @@
         border-right: 1px solid var(--ady-line) !important;
         border-radius: 0 !important;
       }
-      html.ady-redesign .b-compose .cke_toolgroup:last-child {
+      html.ady-redesign .b-compose .cke_toolgroup:last-child,
+      html.ady-redesign .cke_float .cke_toolgroup:last-child {
         border-right: 0 !important;
       }
-      html.ady-redesign .b-compose a.cke_button {
+      html.ady-redesign .b-compose .cke_combo_button,
+      html.ady-redesign .cke_float .cke_combo_button {
+        border: 1px solid transparent !important;
         border-radius: 6px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign .b-compose .cke_combo_button:hover,
+      html.ady-redesign .cke_float .cke_combo_button:hover {
+        background: var(--ady-blue-soft) !important;
+        border-color: transparent !important;
+      }
+      html.ady-redesign .b-compose a.cke_button,
+      html.ady-redesign .cke_float a.cke_button {
+        border: 1px solid transparent !important;
+        border-radius: 6px !important;
+        box-sizing: border-box !important;
         transition: background 120ms ease !important;
       }
       html.ady-redesign .b-compose a.cke_button:hover,
-      html.ady-redesign .b-compose a.cke_button_on {
+      html.ady-redesign .b-compose a.cke_button_on,
+      html.ady-redesign .cke_float a.cke_button:hover,
+      html.ady-redesign .cke_float a.cke_button_on {
         background: var(--ady-blue-soft) !important;
-        border: 0 !important;
+        border: 1px solid transparent !important;
         box-shadow: none !important;
       }
 
