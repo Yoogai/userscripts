@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.97
+// @version      3.1.98
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.97] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.98] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3057,6 +3057,9 @@
         animation: adyItemIn 180ms cubic-bezier(.22, 1, .36, 1) both;
         transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
       }
+      html.ady-redesign.ady-list-refreshing #rl-sub-left .messageListItem {
+        animation: none !important;
+      }
       html.ady-redesign .ady-storage-backdrop.is-open .ady-storage-modal,
       html.ady-redesign .ady-recipient-editor-backdrop.is-open .ady-recipient-editor {
         animation: adyModalIn 180ms cubic-bezier(.22, 1, .36, 1) both;
@@ -3278,19 +3281,28 @@
       if (action === 'MessageList' && data?.Result) {
         infiniteListState.lastTotal = Number(data.Result.MessageCount ?? 0);
         infiniteListState.lastCount = Array.isArray(data.Result['@Collection']) ? data.Result['@Collection'].length : 0;
-        if (infiniteListState.pending) {
-          const restoreY = infiniteListState.savedScrollTop;
-          infiniteListState.pending = false;
-          infiniteListState.savedScrollTop = null;
-          if (restoreY !== null) {
-            const restoreScroll = () => {
-              const fresh = getMessageListScrollTarget();
-              if (fresh) fresh.scrollTop = restoreY;
-            };
-            requestAnimationFrame(restoreScroll);
-            window.setTimeout(restoreScroll, 120);
-          }
-          window.setTimeout(() => { infiniteScrollBusy = false; }, 250);
+        const restoreY = infiniteListState.savedScrollTop;
+        const wasPending = infiniteListState.pending;
+        infiniteListState.pending = false;
+        infiniteListState.savedScrollTop = null;
+        if (restoreY !== null) {
+          const restoreScroll = () => {
+            const fresh = getMessageListScrollTarget();
+            if (!fresh) return;
+            const maxScroll = Math.max(0, fresh.scrollHeight - fresh.clientHeight);
+            fresh.scrollTop = Math.min(restoreY, maxScroll);
+          };
+          requestAnimationFrame(restoreScroll);
+          window.setTimeout(restoreScroll, 120);
+          window.setTimeout(() => {
+            restoreScroll();
+            document.documentElement.classList.remove('ady-list-refreshing');
+          }, 280);
+        } else {
+          document.documentElement.classList.remove('ady-list-refreshing');
+        }
+        if (wasPending) {
+          window.setTimeout(() => { infiniteScrollBusy = false; }, 220);
         }
         requestAnimationFrame(updateListFooterStatus);
         return;
@@ -3313,6 +3325,13 @@
       if (params && typeof params === 'object') {
         if (params.Token) storageApiState.token = String(params.Token);
         if (params.XToken) storageApiState.xToken = String(params.XToken);
+        if (action === 'MessageDelete' || action === 'MessageMove') {
+          const scroller = getMessageListScrollTarget();
+          if (scroller && scroller.scrollTop > 0) {
+            infiniteListState.savedScrollTop = scroller.scrollTop;
+            document.documentElement.classList.add('ady-list-refreshing');
+          }
+        }
         if (action === 'MessageList') {
           const key = `${params.Folder || ''}|${params.Search || ''}|${params.UseThreads || 0}|${params.Offset || 0}`;
           if (key !== infiniteListState.folderKey) {
@@ -3321,6 +3340,7 @@
             infiniteListState.baseLimit = Math.max(10, Number(params.Limit) || 30);
             infiniteListState.pending = false;
             infiniteListState.savedScrollTop = null;
+            document.documentElement.classList.remove('ady-list-refreshing');
           }
           if (infiniteListState.extraLimit > 0) {
             params.Limit = Math.min(infiniteListState.maxLimit, infiniteListState.baseLimit + infiniteListState.extraLimit);
@@ -7025,9 +7045,10 @@
     infiniteScrollTarget = target;
     target.addEventListener('scroll', () => {
       if (!isRedesignRuntimeActive() || infiniteScrollBusy || infiniteListState.pending || target.scrollHeight <= target.clientHeight) return;
-      if (target.scrollTop + target.clientHeight < target.scrollHeight - 80) return;
+      if (target.scrollTop + target.clientHeight < target.scrollHeight - 600) return;
 
-      const nextLimit = infiniteListState.baseLimit + infiniteListState.extraLimit + infiniteListState.baseLimit;
+      const step = Math.max(60, infiniteListState.baseLimit * 2);
+      const nextLimit = infiniteListState.baseLimit + infiniteListState.extraLimit + step;
       const loadedAll = infiniteListState.lastTotal > 0 && infiniteListState.lastCount >= infiniteListState.lastTotal;
       if (loadedAll || infiniteListState.baseLimit + infiniteListState.extraLimit >= infiniteListState.maxLimit) return;
 
@@ -7037,6 +7058,7 @@
       infiniteScrollBusy = true;
       infiniteListState.pending = true;
       infiniteListState.savedScrollTop = target.scrollTop;
+      document.documentElement.classList.add('ady-list-refreshing');
       infiniteListState.extraLimit = Math.min(
         infiniteListState.maxLimit - infiniteListState.baseLimit,
         nextLimit - infiniteListState.baseLimit
@@ -7048,6 +7070,7 @@
         if (infiniteListState.pending) {
           infiniteListState.pending = false;
           infiniteListState.savedScrollTop = null;
+          document.documentElement.classList.remove('ady-list-refreshing');
           updateListFooterStatus();
         }
         infiniteScrollBusy = false;
