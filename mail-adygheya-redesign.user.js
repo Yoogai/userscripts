@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.7
+// @version      3.6.8
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.6.7] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.8] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2157,37 +2157,71 @@
         transform: translateY(-1px) !important;
       }
 
-      /* Unread: 3.1.18 geometry — inset bar clipped by the card radius. */
+      /* Unread: clean dot indicator (parity with dark theme, no blue card or thick bar). */
+      html.ady-redesign #rl-sub-left .messageListItem {
+        position: relative !important;
+        padding-left: 13px !important;
+      }
       html.ady-redesign #rl-sub-left .messageListItem.unseen {
-        background: color-mix(in srgb, var(--ady-navy) 12%, var(--ady-paper-strong)) !important;
+        background: var(--ady-paper) !important;
         background-image: none !important;
-        box-shadow:
-          inset 4px 0 0 var(--ady-navy),
-          0 0 0 1px color-mix(in srgb, var(--ady-navy) 16%, transparent) !important;
+        box-shadow: none !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen::before {
+        content: '' !important;
+        position: absolute !important;
+        left: 4px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        width: 5px !important;
+        height: 5px !important;
+        border-radius: 50% !important;
+        background: #2563EB !important;
+        pointer-events: none !important;
+        z-index: 2 !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem.unseen > .sidebarParent,
       html.ady-redesign #rl-sub-left .messageListItem.unseen > .wrapper {
         background: transparent !important;
         box-shadow: none !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem.unseen .sender {
-        color: var(--ady-ink-soft) !important;
-        font-weight: 500 !important;
-      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen .sender,
       html.ady-redesign #rl-sub-left .messageListItem.unseen .subject,
       html.ady-redesign #rl-sub-left .messageListItem.unseen .subject-prefix,
       html.ady-redesign #rl-sub-left .messageListItem.unseen .subject-suffix {
+        color: #0F172A !important;
         font-weight: 700 !important;
       }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen .date {
+        color: #1D4ED8 !important;
+        font-weight: 600 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject,
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-prefix,
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-suffix {
+        color: #334155 !important;
+        font-weight: 400 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen) .sender,
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen) .date {
+        color: #4B5563 !important;
+        font-weight: 400 !important;
+      }
 
-      /* Open/selected: same inset geometry, neutral gray instead of red. */
+      /* Open/selected: soft blue tint, no heavy stripe. */
       html.ady-redesign #rl-sub-left .messageListItem.selected,
       html.ady-redesign #rl-sub-left .messageListItem.focused {
-        background: color-mix(in srgb, var(--ady-ink) 7%, var(--ady-paper-strong)) !important;
+        background: rgba(37, 99, 235, .08) !important;
         background-image: none !important;
-        box-shadow:
-          inset 4px 0 0 color-mix(in srgb, var(--ady-ink) 55%, var(--ady-muted)),
-          0 0 0 1px color-mix(in srgb, var(--ady-ink) 12%, transparent) !important;
+        box-shadow: none !important;
+        border-bottom-color: rgba(37, 99, 235, .18) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.selected .sender,
+      html.ady-redesign #rl-sub-left .messageListItem.selected .date,
+      html.ady-redesign #rl-sub-left .messageListItem.focused .sender,
+      html.ady-redesign #rl-sub-left .messageListItem.focused .date {
+        color: #4B5563 !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem.selected > .sidebarParent,
       html.ady-redesign #rl-sub-left .messageListItem.selected > .wrapper,
@@ -4193,7 +4227,7 @@
       }
       html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu .ady-notify-pill.is-on {
         background: rgba(37, 99, 235, .14) !important;
-        color: #2563EB !important;
+        color: #1D4ED8 !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu .ady-notify-pill.is-on {
         background: rgba(59, 130, 246, .25) !important;
@@ -4346,18 +4380,18 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:hover {
         background: rgba(148, 163, 184, .06) !important;
       }
-      /* Unread: crisp 6px blue dot cleanly left of checkbox, NO overlap */
+      /* Unread: crisp 5px blue dot cleanly left of checkbox, NO overlap */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem {
-        padding-left: 10px !important;
+        padding-left: 13px !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen::before {
         content: '' !important;
         position: absolute !important;
-        left: 5px !important;
+        left: 4px !important;
         top: 50% !important;
         transform: translateY(-50%) !important;
-        width: 6px !important;
-        height: 6px !important;
+        width: 5px !important;
+        height: 5px !important;
         border-radius: 50% !important;
         background: #3B82F6 !important;
         box-shadow: 0 0 6px rgba(59, 130, 246, .55) !important;
@@ -5158,7 +5192,7 @@
         position: fixed !important;
         inset: 0 !important;
         z-index: 25000 !important;
-        display: none;
+        display: none !important;
         align-items: center !important;
         justify-content: center !important;
         padding: 20px !important;
@@ -5575,6 +5609,13 @@
       html.ady-redesign .ady-tpl-btn.danger:hover {
         background: #FEF2F2 !important;
       }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-btn.danger {
+        color: #F87171 !important;
+        border-color: rgba(248, 113, 113, .38) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-btn.danger:hover {
+        background: rgba(248, 113, 113, .12) !important;
+      }
       html.ady-redesign .ady-tpl-empty {
         padding: 18px 8px !important;
         font-size: 12.5px !important;
@@ -5668,6 +5709,153 @@
         height: 18px !important;
         margin: 0 2px !important;
         background: rgba(148, 163, 184, .28) !important;
+      }
+
+      /* ===== Theme Audit v3.6.8: contrast, CKEditor, contacts, settings parity ===== */
+      /* Sidebar unread badge readable in dark mode */
+      html.ady-redesign[data-ady-theme="dark"] #rl-left .badge,
+      html.ady-redesign[data-ady-theme="dark"] #rl-left .b-folders .badge.count {
+        background: #2563EB !important;
+        color: #FFFFFF !important;
+      }
+      /* Empty state placeholders (light & dark) */
+      html.ady-redesign #rl-sub-left .listDragOver span,
+      html.ady-redesign #rl-sub-left .listEmptyList span,
+      html.ady-redesign #rl-sub-right .b-message-view-content-empty span,
+      html.ady-redesign #rl-sub-right > .b-view-content-wrapper > div > div > span.i18n,
+      html.ady-redesign .b-contacts .b-view-content-wrapper .content-wrapper > div > span.i18n,
+      html.ady-redesign #rl-sub-right .content-wrapper > div > span.i18n {
+        color: #6B7280 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .listDragOver span,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .listEmptyList span,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .b-message-view-content-empty span,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right > .b-view-content-wrapper > div > div > span.i18n,
+      html.ady-redesign[data-ady-theme="dark"] .b-contacts .b-view-content-wrapper .content-wrapper > div > span.i18n,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .content-wrapper > div > span.i18n {
+        color: #94A3B8 !important;
+      }
+      /* Attachment file size contrast */
+      html.ady-redesign .attachmentsPlace .attachmentSize {
+        color: #6B7280 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .attachmentsPlace .attachmentSize {
+        color: #94A3B8 !important;
+      }
+      /* Important mark (!) contrast */
+      html.ady-redesign #rl-sub-left .messageListItem.important b.importantMark {
+        color: #DC2626 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.important b.importantMark {
+        color: #F87171 !important;
+      }
+      /* Reader header icons & toolbar contrast in light mode */
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-right .messageItemHeader .infoParent i,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-right .messageItemHeader .flagParent i:not(.flagOn) {
+        color: #4B5563 !important;
+        opacity: 1 !important;
+      }
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-right .message-fixed-button-toolbar .btn:not(.buttonEdit):not(.disabled):not([style*="display: none"]) {
+        color: #4B5563 !important;
+        opacity: 1 !important;
+      }
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-right .message-fixed-button-toolbar .btn.disabled {
+        color: #4B5563 !important;
+        opacity: .48 !important;
+      }
+      /* Reader fullscreen/up buttons in dark mode */
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItem .buttonUp,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItem .buttonFull,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItem .buttonUnFull {
+        background: var(--ady-panel) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItem .buttonUp i,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItem .buttonFull i,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItem .buttonUnFull i {
+        filter: invert(.85) !important;
+      }
+      /* CKEditor toolbar & autocomplete input in dark compose */
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .cke_combo_text,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .cke_combo_inlinelabel,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .cke_button_label,
+      html.ady-redesign[data-ady-theme="dark"] .cke_float .cke_combo_text,
+      html.ady-redesign[data-ady-theme="dark"] .cke_float .cke_button_label {
+        color: #CBD5E1 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .cke_combo_arrow,
+      html.ady-redesign[data-ady-theme="dark"] .cke_float .cke_combo_arrow {
+        border-top-color: #CBD5E1 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .cke_button_icon,
+      html.ady-redesign[data-ady-theme="dark"] .cke_float .cke_button_icon {
+        filter: invert(.85) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .b-compose input.ui-autocomplete-input {
+        background: transparent !important;
+        color: var(--ady-ink) !important;
+        box-shadow: none !important;
+      }
+      /* Contacts pane & pager contrast (light & dark) */
+      html.ady-redesign .e-pagenator .e-page-number {
+        color: #4B5563 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .e-pagenator .e-page-number {
+        color: #CBD5E1 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .e-contact-item {
+        background: var(--ady-paper) !important;
+        border-bottom-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .e-contact-item .listName {
+        color: #E2E8F0 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .e-contact-item .listEmail {
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .footer-pager,
+      html.ady-redesign[data-ady-theme="dark"] .b-contacts-view,
+      html.ady-redesign[data-ady-theme="dark"] .b-contacts .b-content,
+      html.ady-redesign[data-ady-theme="dark"] .b-contacts .b-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] .b-contacts .b-footer {
+        background: var(--ady-paper) !important;
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      /* Settings pane dark mode surface parity */
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .b-content,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .b-content-wrapper {
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .b-settings-content legend,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane label,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .control-label,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .settings-section-title,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane h3,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane h4 {
+        color: var(--ady-ink) !important;
+        border-color: var(--ady-line) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane select,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane input[type="text"],
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane input[type="password"],
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane textarea {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .btn.button-back,
+      html.ady-redesign[data-ady-theme="dark"] #top-system-dropdown-id {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .btn-toolbar {
+        background: var(--ady-paper) !important;
+        border-bottom-color: var(--ady-line) !important;
       }
 
       @media (prefers-reduced-motion: reduce) {
