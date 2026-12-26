@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.6
+// @version      3.6.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,38 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.6.6] Скрипт инициализирован');
+  // Dark Reader: у скрипта своя тёмная тема, просим расширение не трогать страницу
+  function lockDarkReader() {
+    if (!document.querySelector('meta[name="darkreader-lock"]')) {
+      const m = document.createElement('meta');
+      m.name = 'darkreader-lock';
+      (document.head || document.documentElement).appendChild(m);
+    }
+  }
+  function cleanupDarkReaderLeftovers() {
+    document.querySelectorAll('style.darkreader, style[class*="darkreader"]').forEach((s) => s.remove());
+    const root = document.documentElement;
+    ['data-darkreader-mode', 'data-darkreader-scheme', 'data-darkreader-proxy-injected'].forEach((a) => root.removeAttribute(a));
+    document.querySelectorAll('meta[name="darkreader"]').forEach((m) => m.remove());
+    document.querySelectorAll('*').forEach((el) => {
+      for (const attr of [...el.attributes]) {
+        if (attr.name.startsWith('data-darkreader')) el.removeAttribute(attr.name);
+      }
+      const st = el.style;
+      if (st && st.length) {
+        for (let i = st.length - 1; i >= 0; i--) {
+          const p = st[i];
+          if (p.startsWith('--darkreader')) st.removeProperty(p);
+        }
+      }
+    });
+  }
+  lockDarkReader();
+  cleanupDarkReaderLeftovers();
+  setTimeout(cleanupDarkReaderLeftovers, 1200);
+  setTimeout(cleanupDarkReaderLeftovers, 4000);
+
+  console.log('[AdygMail Renew v3.6.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
