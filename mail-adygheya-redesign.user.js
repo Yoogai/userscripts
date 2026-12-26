@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.10
+// @version      3.3.11
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.3.10] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.3.11] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -727,7 +727,7 @@
       html.ady-redesign #rl-right,
       html.ady-redesign #rl-sub-left,
       html.ady-redesign #rl-sub-right { background: transparent !important; }
-      html.ady-redesign #rl-sub-left { border-right: 1px solid var(--ady-line) !important; transition: left 180ms ease !important; }
+      html.ady-redesign #rl-sub-left { border-right: 1px solid var(--ady-line-strong, #CBD5E1) !important; transition: left 180ms ease !important; }
       html.ady-redesign #rl-sub-left .messageList > .b-toolbar {
         height: 58px !important;
         padding: 10px 12px !important;
@@ -929,12 +929,12 @@
       }
       html.ady-redesign #ady-list-resizer:hover::after {
         width: 2px !important;
-        background: var(--ady-line-strong) !important;
+        background: rgba(37, 99, 235, .55) !important;
         box-shadow: none !important;
       }
       html.ady-redesign #ady-list-resizer.ady-dragging::after {
         width: 3px !important;
-        background: var(--ady-navy) !important;
+        background: var(--ady-navy, #1D4ED8) !important;
         box-shadow: none !important;
       }
       html.ady-redesign #rl-sub-left > div > div.toolbar::before,
@@ -2435,8 +2435,8 @@
       html.ady-redesign.ady-focus #ady-list-resizer { display: none !important; }
       html.ady-redesign:has(#rl-sub-right .messageView.message-focused) #ady-folder-resizer,
       html.ady-redesign:has(#rl-sub-right .messageView.message-focused) #ady-list-resizer,
-      html.ady-redesign:has(.b-compose) #ady-folder-resizer,
-      html.ady-redesign:has(.b-compose) #ady-list-resizer,
+      html.ady-redesign:has(.b-compose:not(.hide)) #ady-folder-resizer,
+      html.ady-redesign:has(.b-compose:not(.hide)) #ady-list-resizer,
       html.ady-redesign:has(.ady-storage-backdrop.is-open) #ady-folder-resizer,
       html.ady-redesign:has(.ady-storage-backdrop.is-open) #ady-list-resizer {
         display: none !important;
@@ -2474,9 +2474,17 @@
         transition: width 180ms ease, background 180ms ease;
       }
       #ady-folder-resizer:hover::after,
-      #ady-list-resizer:hover::after,
+      #ady-list-resizer:hover::after {
+        width: 2px;
+        background: rgba(37, 99, 235, .55);
+        box-shadow: none;
+      }
       #ady-folder-resizer.ady-dragging::after,
-      #ady-list-resizer.ady-dragging::after { width: 3px; background: var(--ady-accent); box-shadow: 0 0 8px var(--ady-accent); }
+      #ady-list-resizer.ady-dragging::after {
+        width: 3px;
+        background: var(--ady-navy, #1D4ED8);
+        box-shadow: none;
+      }
 
       html.ady-resizing,
       html.ady-resizing * { cursor: col-resize !important; user-select: none !important; }
