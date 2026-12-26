@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.98
+// @version      3.1.99
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.98] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.99] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4226,7 +4226,15 @@
     }
     const moveBtn = backdrop.querySelector('[data-storage-action="move-trash"]');
     const delBtn = backdrop.querySelector('[data-storage-action="delete-forever"]');
-    if (moveBtn) moveBtn.disabled = selCount === 0;
+    const inTrashFilter = Boolean(storageApiState.trashFolder) && storageCleanerState.folderFilter === storageApiState.trashFolder;
+    const allSelectedInTrash = selCount > 0 && [...storageCleanerState.selectedKeys].every((key) => {
+      const m = byKey.get(key);
+      return !m || m.folder === storageApiState.trashFolder;
+    });
+    if (moveBtn) {
+      moveBtn.hidden = inTrashFilter || allSelectedInTrash;
+      moveBtn.disabled = selCount === 0 || inTrashFilter || allSelectedInTrash;
+    }
     if (delBtn) delBtn.disabled = selCount === 0;
     if (selectAllEl) {
       const visible = filtered.slice(0, 500);
