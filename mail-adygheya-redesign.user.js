@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.9.0
+// @version      3.9.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.9.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.9.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4072,9 +4072,9 @@
         transform-origin: top right !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu.dropdown-menu {
-        background: #1E2433 !important;
-        border-color: rgba(148, 163, 184, .2) !important;
-        box-shadow: 0 18px 42px rgba(0, 0, 0, .45), 0 3px 10px rgba(0, 0, 0, .25) !important;
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line-strong) !important;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, .48), 0 3px 10px rgba(0, 0, 0, .28) !important;
       }
       html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.divider {
         height: 1px !important;
@@ -4085,7 +4085,7 @@
         overflow: hidden !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.divider {
-        background: rgba(148, 163, 184, .18) !important;
+        background: var(--ady-line) !important;
       }
       html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem {
         display: flex !important;
@@ -4154,7 +4154,7 @@
         background: rgba(37, 99, 235, .055) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item {
-        background: rgba(59, 130, 246, .12) !important;
+        background: rgba(255, 255, 255, .07) !important;
       }
       html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:hover,
       html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:focus {
@@ -4162,7 +4162,7 @@
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:hover,
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:focus {
-        background: rgba(59, 130, 246, .18) !important;
+        background: rgba(255, 255, 255, .11) !important;
       }
       html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item > i.icon-ok {
         width: 30px !important;
@@ -4285,8 +4285,8 @@
         box-shadow: 0 1px 3px rgba(15, 23, 42, .12) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] .ady-theme-seg-btn.is-active {
-        background: #273145 !important;
-        color: #F8FAFC !important;
+        background: rgba(255, 255, 255, .12) !important;
+        color: var(--ady-ink) !important;
         box-shadow: 0 1px 3px rgba(0, 0, 0, .35) !important;
       }
       html.ady-redesign .ady-theme-seg-btn svg {
@@ -6048,6 +6048,16 @@
         border-color: var(--ady-line-strong) !important;
         border-radius: 8px !important;
         box-shadow: none !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #top-system-dropdown-id .caret {
+        border-top-color: var(--ady-ink-soft) !important;
+        border-bottom-color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #top-system-dropdown-id:hover .caret,
+      html.ady-redesign[data-ady-theme="dark"] #top-system-dropdown-id:focus .caret,
+      html.ady-redesign[data-ady-theme="dark"] .open > #top-system-dropdown-id .caret {
+        border-top-color: var(--ady-ink) !important;
+        border-bottom-color: var(--ady-ink) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .checkboxMessage {
         color: #6B7078 !important;
