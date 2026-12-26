@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.9.1
+// @version      4.0.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.9.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.0.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6066,6 +6066,325 @@
         color: #A0A5AE !important;
       }
 
+      /* ===== v4.0.0 Mail.ru-style full-width single-row list & fullscreen reader ===== */
+      html.ady-redesign #rl-sub-left {
+        left: 0 !important;
+        right: 0 !important;
+        width: auto !important;
+        border-right: 0 !important;
+        z-index: 2 !important;
+      }
+      html.ady-redesign #rl-right > .RL-SystemDropDown {
+        z-index: 12 !important;
+      }
+      html.ady-redesign #rl-sub-left > div > div.toolbar,
+      html.ady-redesign #rl-sub-left .messageList > .toolbar {
+        position: relative !important;
+        z-index: 14 !important;
+      }
+      html.ady-redesign #rl-sub-right {
+        left: 0 !important;
+        right: 0 !important;
+        width: auto !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        z-index: 0 !important;
+        transition: opacity 140ms ease !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        z-index: 25 !important;
+      }
+      html.ady-redesign #ady-list-resizer {
+        display: none !important;
+        pointer-events: none !important;
+      }
+      /* Keep the search bar compact & balanced at full width */
+      html.ady-redesign #rl-sub-left .second-toolbar .form-inline {
+        max-width: 520px !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .form-inline > .input-append {
+        max-width: 440px !important;
+        width: 100% !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar input.inputSearch {
+        width: 100% !important;
+        max-width: 400px !important;
+        padding-right: 30px !important;
+      }
+      /* Single-row Mail.ru message items with date group headers via ::before */
+      html.ady-redesign #rl-sub-left .messageListItem {
+        position: relative !important;
+        height: auto !important;
+        min-height: 48px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen:not([data-ady-date-group])::before {
+        display: none !important;
+        content: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem[data-ady-date-group],
+      html.ady-redesign #rl-sub-left .messageListItem.unseen[data-ady-date-group] {
+        margin-top: 2px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem[data-ady-date-group]::before,
+      html.ady-redesign #rl-sub-left .messageListItem.unseen[data-ady-date-group]::before {
+        content: attr(data-ady-date-group) !important;
+        position: static !important;
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        border-radius: 0 !important;
+        transform: none !important;
+        padding: 14px 20px 6px !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.01em !important;
+        color: var(--ady-muted) !important;
+        background: var(--ady-paper) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        pointer-events: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:hover {
+        background: rgba(15, 23, 42, .035) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:hover {
+        background: rgba(255, 255, 255, .045) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.checked {
+        background: rgba(59, 130, 246, .08) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.checked {
+        background: rgba(59, 130, 246, .13) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem > .sidebarParent {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem > .wrapper,
+      html.ady-redesign[data-ady-density="spacious"] #rl-sub-left .messageListItem > .wrapper,
+      html.ady-redesign[data-ady-density="compact"] #rl-sub-left .messageListItem > .wrapper {
+        display: grid !important;
+        grid-template-columns: 44px 220px auto minmax(0, 1fr) 28px 28px minmax(82px, auto) !important;
+        grid-template-rows: 48px !important;
+        align-items: center !important;
+        align-content: center !important;
+        column-gap: 10px !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        padding: 0 20px 0 14px !important;
+        box-sizing: border-box !important;
+      }
+      /* Unread blue dot on the far-left edge */
+      html.ady-redesign #rl-sub-left .messageListItem.unseen > .wrapper::before {
+        content: '' !important;
+        position: absolute !important;
+        left: 5px !important;
+        top: 50% !important;
+        width: 6px !important;
+        height: 6px !important;
+        border-radius: 50% !important;
+        background: #3B82F6 !important;
+        transform: translateY(-50%) !important;
+        pointer-events: none !important;
+      }
+      /* Avatar <-> checkbox slot */
+      html.ady-redesign #rl-sub-left .messageListItem .checkedParent {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        position: relative !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 44px !important;
+        height: 48px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .checkedParent::before {
+        content: attr(data-ady-avatar) !important;
+        position: absolute !important;
+        left: 50% !important;
+        top: 50% !important;
+        width: 32px !important;
+        height: 32px !important;
+        transform: translate(-50%, -50%) !important;
+        border-radius: 50% !important;
+        background: var(--ady-avatar-bg, #3B82F6) !important;
+        color: #FFFFFF !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        line-height: 1 !important;
+        pointer-events: none !important;
+        transition: opacity 120ms ease, transform 120ms ease !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .checkedParent .checkboxMessage {
+        position: relative !important;
+        z-index: 2 !important;
+        opacity: 0 !important;
+        transition: opacity 120ms ease !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:hover .checkedParent::before,
+      html.ady-redesign #rl-sub-left .messageListItem.checked .checkedParent::before,
+      html.ady-redesign.ady-has-checked-messages #rl-sub-left .messageListItem .checkedParent::before {
+        opacity: 0 !important;
+        transform: translate(-50%, -50%) scale(0.82) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:hover .checkedParent .checkboxMessage,
+      html.ady-redesign #rl-sub-left .messageListItem.checked .checkedParent .checkboxMessage,
+      html.ady-redesign.ady-has-checked-messages #rl-sub-left .messageListItem .checkedParent .checkboxMessage {
+        opacity: 1 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .senderParent {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        position: static !important;
+        height: auto !important;
+        line-height: 1.3 !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+        font-size: 13.5px !important;
+        color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .senderParent .sender {
+        color: var(--ady-ink-soft) !important;
+        font-weight: 400 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen .senderParent .sender {
+        color: var(--ady-ink) !important;
+        font-weight: 700 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .threadsParent {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+        position: static !important;
+        height: auto !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .subjectParent {
+        grid-column: 4 !important;
+        grid-row: 1 !important;
+        position: static !important;
+        height: auto !important;
+        line-height: 1.3 !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+        font-size: 13.5px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen .subjectParent .subject,
+      html.ady-redesign #rl-sub-left .messageListItem.unseen .subjectParent .subject-prefix {
+        color: var(--ady-ink) !important;
+        font-weight: 700 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen) .subjectParent .subject {
+        color: var(--ady-ink-soft) !important;
+        font-weight: 400 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .attachmentParent {
+        grid-column: 5 !important;
+        grid-row: 1 !important;
+        position: static !important;
+        width: 28px !important;
+        height: 28px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .flagParent {
+        grid-column: 6 !important;
+        grid-row: 1 !important;
+        position: static !important;
+        width: 28px !important;
+        height: 28px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .dateParent {
+        grid-column: 7 !important;
+        grid-row: 1 !important;
+        position: static !important;
+        height: auto !important;
+        margin: 0 !important;
+        text-align: right !important;
+        white-space: nowrap !important;
+        font-size: 12.5px !important;
+        font-variant-numeric: tabular-nums !important;
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen .dateParent {
+        color: var(--ady-ink) !important;
+        font-weight: 600 !important;
+      }
+      @media (max-width: 1100px) {
+        html.ady-redesign #rl-sub-left .messageListItem > .wrapper {
+          grid-template-columns: 40px 160px auto minmax(0, 1fr) 24px 24px minmax(70px, auto) !important;
+          padding: 0 12px 0 10px !important;
+          column-gap: 8px !important;
+        }
+      }
+      /* Fullscreen message header "← Назад" button (reuses native close button) */
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close {
+        order: -1 !important;
+        flex: 0 0 auto !important;
+        width: auto !important;
+        height: 32px !important;
+        margin: 0 10px 0 0 !important;
+        padding: 0 12px !important;
+        border-radius: 8px !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        background: var(--ady-panel) !important;
+        color: var(--ady-ink) !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        opacity: 1 !important;
+        text-shadow: none !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close::before {
+        content: '←' !important;
+        font-size: 14px !important;
+        line-height: 1 !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close::after {
+        content: 'Назад' !important;
+        font-size: 12.5px !important;
+        line-height: 1 !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close:hover {
+        background: var(--ady-line) !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close > svg,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close > i {
+        display: none !important;
+      }
+      /* Keep opened message comfortably readable in fullscreen reader */
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .b-message-view-content-wrapper {
+        max-width: 960px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html.ady-redesign #rl-sub-left .messageListItem,
         html.ady-redesign .ady-storage-modal,
@@ -6120,11 +6439,13 @@
     setImportant(left, 'width', `${effectiveFolderWidth}px`);
     setImportant(right, 'left', state.focus ? '0px' : `${effectiveFolderWidth}px`);
     setImportant(right, 'right', '0px');
+    // v4.0.0 Mail.ru-style full-width list + fullscreen reader overlay
     setImportant(subLeft, 'left', '0px');
-    setImportant(subLeft, 'right', 'auto');
-    setImportant(subLeft, 'width', `${clampedList}px`);
-    setImportant(subRight, 'left', state.focus ? '0px' : `${clampedList}px`);
+    setImportant(subLeft, 'right', '0px');
+    setImportant(subLeft, 'width', 'auto');
+    setImportant(subRight, 'left', '0px');
     setImportant(subRight, 'right', '0px');
+    setImportant(subRight, 'width', 'auto');
 
     const messageFullscreen = Boolean(document.querySelector('#rl-sub-right .messageView.message-focused'));
     const hideResizers = state.focus || messageFullscreen;
@@ -6134,9 +6455,8 @@
       folderHandle.style.pointerEvents = hideResizers ? 'none' : '';
     }
     if (listHandle) {
-      listHandle.style.left = `${clampedList}px`;
-      listHandle.style.display = hideResizers ? 'none' : 'block';
-      listHandle.style.pointerEvents = hideResizers ? 'none' : '';
+      listHandle.style.display = 'none';
+      listHandle.style.pointerEvents = 'none';
     }
 
     if (persist) {
@@ -9808,8 +10128,73 @@
     });
   }
 
+  const ADY_AVATAR_PALETTE = [
+    '#3B82F6', '#8B5CF6', '#EC4899', '#EF4444', '#F97316',
+    '#EAB308', '#10B981', '#14B8A6', '#06B6D4', '#6366F1'
+  ];
+  const ADY_RU_MONTHS = {
+    'января': 0, 'февраля': 1, 'марта': 2, 'апреля': 3, 'мая': 4, 'июня': 5,
+    'июля': 6, 'августа': 7, 'сентября': 8, 'октября': 9, 'ноября': 10, 'декабря': 11
+  };
+  const ADY_RU_MONTH_TITLES = [
+    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+  ];
+
+  function getAvatarInfo(senderText) {
+    const clean = String(senderText || '').replace(/^["'«»\s]+/, '').trim();
+    const letter = clean ? clean[0].toUpperCase() : '?';
+    let hash = 0;
+    for (let i = 0; i < clean.length; i++) hash = ((hash << 5) - hash + clean.charCodeAt(i)) | 0;
+    return { letter, color: ADY_AVATAR_PALETTE[Math.abs(hash) % ADY_AVATAR_PALETTE.length] };
+  }
+
+  function getMailruDateGroup(titleStr) {
+    if (!titleStr) return '';
+    const m = String(titleStr).match(/(\d{1,2})\s+([а-яё]+)\s+(\d{4})/i);
+    if (!m) return '';
+    const day = Number(m[1]);
+    const monthIdx = ADY_RU_MONTHS[m[2].toLowerCase()];
+    const year = Number(m[3]);
+    if (monthIdx === undefined || !day || !year) return '';
+    const msgDate = new Date(year, monthIdx, day);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.round((today - msgDate) / 86400000);
+    if (diffDays === 0) return 'Сегодня';
+    if (diffDays === 1) return 'Вчера';
+    if (diffDays > 1 && diffDays < 7) return 'На этой неделе';
+    return `${ADY_RU_MONTH_TITLES[monthIdx]} ${year}`;
+  }
+
+  function syncMailruMessageOpenState() {
+    if (!isRedesignRuntimeActive()) return;
+    const mi = document.querySelector('#rl-sub-right .messageItem');
+    const isOpen = Boolean(mi && getComputedStyle(mi).display !== 'none' && mi.offsetHeight > 0);
+    document.documentElement.classList.toggle('ady-mail-message-open', isOpen);
+    const hasChecked = Boolean(document.querySelector('#rl-sub-left .messageListItem.checked'));
+    document.documentElement.classList.toggle('ady-has-checked-messages', hasChecked);
+  }
+
+  function installMailruStateWatchers() {
+    if (window.__adyMailruWatchersInstalled) return;
+    window.__adyMailruWatchersInstalled = true;
+    document.addEventListener('click', (e) => {
+      if (e.target.closest?.('#rl-sub-left .messageListItem, #rl-sub-right button.close, #rl-sub-left .checkboxMessage, #rl-sub-left .checkboxCkeckAll, #rl-left .e-link')) {
+        setTimeout(syncMailruMessageOpenState, 60);
+        setTimeout(syncMailruMessageOpenState, 220);
+      }
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setTimeout(syncMailruMessageOpenState, 60);
+      }
+    }, true);
+  }
+
   function normalizeMessageListLayout() {
     if (!state.enabled) return;
+    let prevGroup = '';
     document.querySelectorAll('#rl-sub-left .messageListItem').forEach((item) => {
       const date = item.querySelector('.dateParent');
       if (date && !date.title) date.title = date.textContent.trim();
@@ -9817,6 +10202,7 @@
       const senderParent = wrapper?.querySelector(':scope > .senderParent');
       const attachmentParent = wrapper?.querySelector(':scope > .attachmentParent');
       const subjectParent = wrapper?.querySelector(':scope > .subjectParent');
+      const checkedParent = wrapper?.querySelector(':scope > .checkedParent');
       if (!wrapper || !senderParent || !attachmentParent || !subjectParent) return;
 
       // v3.1.26 physically moved subjectParent before senderParent. Restore the
@@ -9827,9 +10213,27 @@
         wrapper.insertBefore(senderParent, subjectParent);
         wrapper.insertBefore(attachmentParent, subjectParent);
       }
+      if (checkedParent) {
+        const senderText = senderParent.textContent.trim();
+        const { letter, color } = getAvatarInfo(senderText);
+        if (checkedParent.dataset.adyAvatar !== letter) checkedParent.dataset.adyAvatar = letter;
+        if (checkedParent.style.getPropertyValue('--ady-avatar-bg') !== color) {
+          checkedParent.style.setProperty('--ady-avatar-bg', color);
+        }
+      }
+      const momentSpan = date?.querySelector('[data-bind*="moment"]');
+      const group = getMailruDateGroup(momentSpan?.getAttribute('title') || '');
+      if (group && group !== prevGroup) {
+        if (item.dataset.adyDateGroup !== group) item.dataset.adyDateGroup = group;
+        prevGroup = group;
+      } else if (item.hasAttribute('data-ady-date-group')) {
+        item.removeAttribute('data-ady-date-group');
+      }
       item.classList.remove('ady-subject-first');
       item.classList.add('ady-subject-grid');
     });
+    syncMailruMessageOpenState();
+    installMailruStateWatchers();
   }
 
   function decorateToolbarButtons() {
