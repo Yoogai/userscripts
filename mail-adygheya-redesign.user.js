@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.5
+// @version      3.3.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.5] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3180,22 +3180,53 @@
         max-height: calc(100vh - 32px) !important;
       }
       html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child {
-        display: table-row !important;
-      }
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-label > *,
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .dropdown.pull-left,
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .e-identity {
         display: none !important;
       }
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-value {
-        display: table-cell !important;
-        text-align: right !important;
-        padding: 0 0 6px !important;
+      html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-label,
+      html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-label label,
+      html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-label .i18n {
         white-space: nowrap !important;
       }
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-value a,
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-value span {
+      html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-label {
+        width: 1% !important;
+        padding-right: 12px !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-value:has(> input[data-bind*="subject"]) {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-value:has(> input[data-bind*="subject"]):focus-within {
+        border-bottom-color: var(--ady-navy) !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-value > input[data-bind*="subject"] {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        border-bottom: 0 !important;
+      }
+      html.ady-redesign .ady-compose-subject-links {
+        flex: 0 0 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 12px !important;
         white-space: nowrap !important;
+      }
+      html.ady-redesign .ady-compose-subject-link {
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        color: var(--ady-muted) !important;
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+        line-height: 1 !important;
+        cursor: pointer !important;
+        transition: color 130ms ease !important;
+      }
+      html.ady-redesign .ady-compose-subject-link:hover,
+      html.ady-redesign .ady-compose-subject-link.is-active {
+        color: var(--ady-navy) !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .close-custom,
       html.ady-redesign .b-compose .b-header-toolbar .minimize-custom,
@@ -7806,6 +7837,45 @@
     document.querySelectorAll('.b-compose').forEach((compose) => {
       const footer = compose.querySelector(':scope > .modal-header.b-header-toolbar');
       if (!footer) return;
+
+      // Mirror "Копия", "Скрытая", "Отвечать на" right inside the Subject row like Mail.ru.
+      const subjectCell = compose.querySelector('.b-header .g-ui-table .e-cell.e-value:has(> input[data-bind*="subject"])');
+      const firstRow = compose.querySelector('.b-header .g-ui-table > .e-row:first-child');
+      if (subjectCell && firstRow) {
+        const linkDefs = [
+          { label: 'Копия', rowSel: '.cc-row', matcher: /копия|cc/i },
+          { label: 'Скрытая', rowSel: '.bcc-row', matcher: /скрыт|bcc/i },
+          { label: 'Отвечать на', rowSel: '.reply-to-row', matcher: /отвеча|reply/i }
+        ];
+        let linksGroup = subjectCell.querySelector(':scope > .ady-compose-subject-links');
+        if (!linksGroup) {
+          linksGroup = document.createElement('div');
+          linksGroup.className = 'ady-compose-subject-links';
+          linkDefs.forEach((def) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ady-compose-subject-link';
+            btn.dataset.rowSel = def.rowSel;
+            btn.textContent = def.label;
+            btn.addEventListener('click', (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              const nativeLink = [...firstRow.querySelectorAll('a')].find((a) => def.matcher.test(a.textContent.trim()));
+              nativeLink?.click();
+              requestAnimationFrame(() => syncComposeOptionToggles());
+            });
+            linksGroup.appendChild(btn);
+          });
+          subjectCell.appendChild(linksGroup);
+        }
+        linkDefs.forEach((def) => {
+          const btn = linksGroup.querySelector(`[data-row-sel="${def.rowSel}"]`);
+          const targetRow = compose.querySelector(`.b-header .g-ui-table > ${def.rowSel}`);
+          if (btn && targetRow) {
+            btn.classList.toggle('is-active', targetRow.style.display !== 'none' && targetRow.getClientRects().length > 0);
+          }
+        });
+      }
 
       // Unify top-right window controls (−, ⤢, ×) with crisp Lucide SVGs.
       const minBtn = footer.querySelector('.minimize-custom');
