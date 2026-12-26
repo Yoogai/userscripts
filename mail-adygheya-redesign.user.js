@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.9
+// @version      3.7.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.6.9] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.7.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2160,7 +2160,7 @@
       /* Unread: clean dot indicator (parity with dark theme, no blue card or thick bar). */
       html.ady-redesign #rl-sub-left .messageListItem {
         position: relative !important;
-        padding-left: 13px !important;
+        padding-left: 18px !important;
       }
       html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen {
         background: var(--ady-paper) !important;
@@ -2171,11 +2171,11 @@
       html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen::before {
         content: '' !important;
         position: absolute !important;
-        left: 4px !important;
+        left: 5px !important;
         top: 50% !important;
         transform: translateY(-50%) !important;
-        width: 5px !important;
-        height: 5px !important;
+        width: 6px !important;
+        height: 6px !important;
         border-radius: 50% !important;
         background: #2563EB !important;
         pointer-events: none !important;
@@ -4380,18 +4380,18 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:hover {
         background: rgba(148, 163, 184, .06) !important;
       }
-      /* Unread: crisp 5px blue dot cleanly left of checkbox, NO overlap */
+      /* Unread: crisp 6px blue dot cleanly left of checkbox, NO overlap */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem {
-        padding-left: 13px !important;
+        padding-left: 18px !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen::before {
         content: '' !important;
         position: absolute !important;
-        left: 4px !important;
+        left: 5px !important;
         top: 50% !important;
         transform: translateY(-50%) !important;
-        width: 5px !important;
-        height: 5px !important;
+        width: 6px !important;
+        height: 6px !important;
         border-radius: 50% !important;
         background: #3B82F6 !important;
         box-shadow: 0 0 6px rgba(59, 130, 246, .55) !important;
@@ -4640,7 +4640,7 @@
         display: flex !important;
         align-items: center !important;
         gap: 10px !important;
-        margin: 0 0 12px !important;
+        margin: 0 0 16px !important;
         padding: 0 !important;
         line-height: 1.3 !important;
       }
@@ -4717,12 +4717,13 @@
         color: var(--ady-muted) !important;
         font-size: 12.5px !important;
       }
-      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar[style*="display: none"] {
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar[style*="display: none"],
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar[style*="display:none"] {
         display: none !important;
       }
-      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar:not([style*="display: none"]) {
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar:not([style*="display: none"]):not([style*="display:none"]) {
         position: absolute !important;
-        top: 62px !important;
+        top: 66px !important;
         right: 28px !important;
         display: inline-flex !important;
         align-items: center !important;
@@ -4810,10 +4811,15 @@
         background: var(--ady-paper-strong) !important;
         box-shadow: none !important;
       }
-      html.ady-redesign #rl-sub-right .attachmentsPlace .attachmentItem,
-      html.ady-redesign #rl-sub-right .attachmentsPlace .attachmentNameParent {
+      html.ady-redesign #rl-sub-right .attachmentsPlace .attachmentItem {
         border-radius: 10px !important;
+        overflow: hidden !important;
         transition: border-color 140ms ease, background 140ms ease !important;
+      }
+      html.ady-redesign #rl-sub-right .attachmentsPlace .attachmentNameParent {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
       }
       /* Seamless spacious reading body (light & dark) */
       html.ady-redesign #rl-sub-right .messageView .bodyParent:not(.ady-empty-body),
@@ -9860,7 +9866,8 @@
     });
     const buttons = [
       ['#rl-sub-left .buttonReload i', 'reload'],
-      ['#rl-sub-left > div > div.toolbar .buttonMove i', 'folderMove'],
+      ['#rl-sub-left > div > div.toolbar .buttonMove i.icon-folder', 'folderMove'],
+      ['#rl-sub-left > div > div.toolbar .buttonMove i.icon-copy', 'folderMove'],
       ['#rl-sub-left > div > div.toolbar .button-archive i', 'archive'],
       ['#rl-sub-left > div > div.toolbar .button-spam i', 'spam'],
       ['#rl-sub-left > div > div.toolbar .button-not-spam i', 'check'],
