@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.3
+// @version      3.3.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.3] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3179,22 +3179,23 @@
         height: calc(100vh - 32px) !important;
         max-height: calc(100vh - 32px) !important;
       }
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-label,
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .email-display,
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .from-name,
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child span[data-bind*="selectedIdentity"] {
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child {
+        display: table-row !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-label > *,
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .dropdown.pull-left,
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child .e-identity {
         display: none !important;
       }
-      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child {
-        display: block !important;
-        min-height: 0 !important;
-      }
       html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-value {
-        display: flex !important;
-        align-items: center !important;
-        justify-content: flex-end !important;
-        padding: 0 !important;
-        width: 100% !important;
+        display: table-cell !important;
+        text-align: right !important;
+        padding: 0 0 6px !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-value a,
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child > .e-cell.e-value span {
+        white-space: nowrap !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .close-custom,
       html.ady-redesign .b-compose .b-header-toolbar .minimize-custom,
