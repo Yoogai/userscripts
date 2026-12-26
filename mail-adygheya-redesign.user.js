@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.11
+// @version      3.4.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.3.11] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.4.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4078,6 +4078,157 @@
         color: #FCA5A5 !important;
       }
 
+      /* Hotkeys cheat-sheet modal (?) */
+      html.ady-redesign .ady-hotkeys-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 25000 !important;
+        display: none;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 20px !important;
+        background: rgba(15, 23, 42, .42) !important;
+        backdrop-filter: blur(4px) !important;
+      }
+      html.ady-redesign .ady-hotkeys-backdrop.is-open {
+        display: flex !important;
+      }
+      html.ady-redesign .ady-hotkeys-modal {
+        width: min(580px, calc(100vw - 32px)) !important;
+        max-height: calc(100vh - 48px) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        border: 1px solid var(--ady-line, #E2E8F0) !important;
+        border-radius: 16px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, .22), 0 4px 16px rgba(15, 23, 42, .08) !important;
+        overflow: hidden !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        animation: adyModalIn 180ms cubic-bezier(.16, 1, .3, 1) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-hotkeys-modal {
+        background: #1E2433 !important;
+        border-color: rgba(148, 163, 184, .2) !important;
+        color: #E2E8F0 !important;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important;
+      }
+      html.ady-redesign .ady-hotkeys-head {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        padding: 16px 20px !important;
+        border-bottom: 1px solid var(--ady-line, #E2E8F0) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-hotkeys-head {
+        border-bottom-color: rgba(148, 163, 184, .18) !important;
+      }
+      html.ady-redesign .ady-hotkeys-title {
+        margin: 0 !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: inherit !important;
+      }
+      html.ady-redesign .ady-hotkeys-sub {
+        margin: 2px 0 0 !important;
+        font-size: 12px !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+      }
+      html.ady-redesign .ady-hotkeys-close {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 30px !important;
+        height: 30px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, color 140ms ease !important;
+      }
+      html.ady-redesign .ady-hotkeys-close:hover {
+        background: rgba(15, 23, 42, .07) !important;
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-hotkeys-close:hover {
+        background: rgba(255, 255, 255, .1) !important;
+        color: #F8FAFC !important;
+      }
+      html.ady-redesign .ady-hotkeys-close svg {
+        width: 16px !important;
+        height: 16px !important;
+        stroke: currentColor !important;
+        stroke-width: 2 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+      }
+      html.ady-redesign .ady-hotkeys-body {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px 24px !important;
+        padding: 18px 20px 20px !important;
+        overflow-y: auto !important;
+      }
+      @media (max-width: 560px) {
+        html.ady-redesign .ady-hotkeys-body {
+          grid-template-columns: 1fr !important;
+        }
+      }
+      html.ady-redesign .ady-hotkeys-group-title {
+        margin: 0 0 8px !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        letter-spacing: .06em !important;
+        text-transform: uppercase !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+      }
+      html.ady-redesign .ady-hotkeys-list {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+      }
+      html.ady-redesign .ady-hotkeys-row {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        padding: 4px 0 !important;
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+      }
+      html.ady-redesign .ady-hotkeys-keys {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        flex: 0 0 auto !important;
+      }
+      html.ady-redesign .ady-hotkeys-keys kbd {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 24px !important;
+        height: 22px !important;
+        padding: 0 6px !important;
+        border: 1px solid var(--ady-line-strong, #CBD5E1) !important;
+        border-bottom-width: 2px !important;
+        border-radius: 6px !important;
+        background: var(--ady-paper, #F8FAFC) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-hotkeys-keys kbd {
+        background: #0F172A !important;
+        border-color: rgba(148, 163, 184, .32) !important;
+        color: #E2E8F0 !important;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html.ady-redesign #rl-sub-left .messageListItem,
         html.ady-redesign .ady-storage-modal,
@@ -5798,10 +5949,148 @@
     items[nextIndex].scrollIntoView({ block: 'nearest' });
   }
 
+  function isEditableTarget(target) {
+    if (!target || target.nodeType !== 1) return false;
+    if (target.matches?.('input, textarea, select, [contenteditable="true"], [contenteditable=""], .cke_editable')) return true;
+    return Boolean(target.closest?.('[contenteditable="true"], .cke_editable'));
+  }
+
+  function clickVisibleButton(selectors) {
+    for (const selector of selectors) {
+      const btn = [...document.querySelectorAll(selector)].find((item) => item.getClientRects().length);
+      if (btn) {
+        btn.click();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function clickMessageViewMenuItem(i18nKey) {
+    const anchors = document.querySelectorAll('ul[aria-labelledby="more-view-dropdown-id"] li.e-item a.e-link.menuitem:not(.disabled)');
+    for (const anchor of anchors) {
+      if (anchor.querySelector(`.i18n[data-i18n="${i18nKey}"]`)) {
+        anchor.click();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function ensureHotkeysModal() {
+    let backdrop = document.querySelector('.ady-hotkeys-backdrop');
+    if (backdrop) return backdrop;
+    backdrop = document.createElement('div');
+    backdrop.className = 'ady-hotkeys-backdrop';
+    backdrop.innerHTML = `
+      <div class="ady-hotkeys-modal" role="dialog" aria-modal="true" aria-label="Горячие клавиши">
+        <div class="ady-hotkeys-head">
+          <div>
+            <h3 class="ady-hotkeys-title">Горячие клавиши</h3>
+            <p class="ady-hotkeys-sub">Работают и в русской, и в английской раскладке</p>
+          </div>
+          <button type="button" class="ady-hotkeys-close" aria-label="Закрыть">${getActionIcon('closeX')}</button>
+        </div>
+        <div class="ady-hotkeys-body">
+          <div>
+            <div class="ady-hotkeys-group-title">Навигация</div>
+            <div class="ady-hotkeys-list">
+              <div class="ady-hotkeys-row"><span>Следующее письмо</span><span class="ady-hotkeys-keys"><kbd>J</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Предыдущее письмо</span><span class="ady-hotkeys-keys"><kbd>K</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Поиск по письмам</span><span class="ady-hotkeys-keys"><kbd>/</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Эта шпаргалка</span><span class="ady-hotkeys-keys"><kbd>?</kbd></span></div>
+            </div>
+          </div>
+          <div>
+            <div class="ady-hotkeys-group-title">Письма</div>
+            <div class="ady-hotkeys-list">
+              <div class="ady-hotkeys-row"><span>Написать письмо</span><span class="ady-hotkeys-keys"><kbd>C</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Ответить</span><span class="ady-hotkeys-keys"><kbd>R</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Ответить всем</span><span class="ady-hotkeys-keys"><kbd>A</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Переслать</span><span class="ady-hotkeys-keys"><kbd>F</kbd></span></div>
+            </div>
+          </div>
+          <div>
+            <div class="ady-hotkeys-group-title">Действия</div>
+            <div class="ady-hotkeys-list">
+              <div class="ady-hotkeys-row"><span>Звёздочка / флажок</span><span class="ady-hotkeys-keys"><kbd>S</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Прочитано / не прочитано</span><span class="ady-hotkeys-keys"><kbd>M</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>В корзину / удалить</span><span class="ady-hotkeys-keys"><kbd>Del</kbd></span></div>
+            </div>
+          </div>
+          <div>
+            <div class="ady-hotkeys-group-title">Окна и редактор</div>
+            <div class="ady-hotkeys-list">
+              <div class="ady-hotkeys-row"><span>Отправить письмо</span><span class="ady-hotkeys-keys"><kbd>Ctrl</kbd><kbd>Enter</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Закрыть / выйти из фокуса</span><span class="ady-hotkeys-keys"><kbd>Esc</kbd></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    backdrop.addEventListener('click', (event) => {
+      if (event.target === backdrop) backdrop.classList.remove('is-open');
+    });
+    backdrop.querySelector('.ady-hotkeys-close')?.addEventListener('click', () => {
+      backdrop.classList.remove('is-open');
+    });
+    document.body.appendChild(backdrop);
+    return backdrop;
+  }
+
+  function toggleHotkeysModal(force) {
+    const backdrop = ensureHotkeysModal();
+    const shouldOpen = typeof force === 'boolean' ? force : !backdrop.classList.contains('is-open');
+    backdrop.classList.toggle('is-open', shouldOpen);
+  }
+
   document.addEventListener('keydown', (event) => {
-    if (!isRedesignRuntimeActive() || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.target.matches?.('input, textarea, select, [contenteditable="true"]')) return;
-    if (event.code === 'KeyJ') {
+    if (!isRedesignRuntimeActive()) return;
+
+    const composeOpen = document.querySelector('.b-compose:not(.hide)');
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key === 'Enter' && composeOpen) {
+      const sendBtn = composeOpen.querySelector('.b-header-toolbar .button-send:not(.disabled), a[data-bind*="sendCommand"]:not(.disabled)');
+      if (sendBtn) {
+        sendBtn.click();
+        event.preventDefault();
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      const hotkeys = document.querySelector('.ady-hotkeys-backdrop.is-open');
+      if (hotkeys) {
+        hotkeys.classList.remove('is-open');
+        event.preventDefault();
+        return;
+      }
+      if (state.focus) {
+        state.focus = false;
+        GM_setValue(KEYS.focus, false);
+        applyState();
+      }
+      return;
+    }
+
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (isEditableTarget(event.target)) return;
+    if (composeOpen || document.querySelector('.ady-storage-backdrop.is-open')) return;
+
+    if (event.key === '?' || (event.shiftKey && event.code === 'Slash')) {
+      toggleHotkeysModal();
+      event.preventDefault();
+    } else if (event.shiftKey && event.code === 'Digit3') {
+      if (clickVisibleButton([
+        '#rl-sub-left > div > div.toolbar .btn[data-bind*="deleteCommand"]:not(.disabled)',
+        '#rl-sub-left > div > div.toolbar .buttonDelete:not(.disabled)',
+        '#rl-sub-right .btn[data-bind*="deleteCommand"]:not(.disabled)',
+        '#rl-sub-right .buttonDelete:not(.disabled)'
+      ]) || clickMessageViewMenuItem('MESSAGE/BUTTON_DELETE')) {
+        event.preventDefault();
+      }
+    } else if (event.shiftKey) {
+      return;
+    } else if (event.code === 'KeyJ') {
       openRelative(1);
       event.preventDefault();
     } else if (event.code === 'KeyK') {
@@ -5814,17 +6103,56 @@
         search.select?.();
         event.preventDefault();
       }
-    } else if (event.code === 'KeyR') {
-      const reply = [...document.querySelectorAll('#rl-sub-right a.buttonReply:not(.disabled), #rl-sub-right a[data-bind*="replyCommand"]:not(.disabled)')]
-        .find((item) => item.getClientRects().length);
-      if (reply) {
-        reply.click();
+    } else if (event.code === 'KeyC') {
+      if (clickVisibleButton(['#rl-left .b-toolbar .buttonCompose'])) {
         event.preventDefault();
       }
-    } else if (event.key === 'Escape' && state.focus) {
-      state.focus = false;
-      GM_setValue(KEYS.focus, false);
-      applyState();
+    } else if (event.code === 'KeyR') {
+      if (clickVisibleButton([
+        '#rl-sub-right a.buttonReply:not(.disabled)',
+        '#rl-sub-right a[data-bind*="replyCommand"]:not(.disabled)'
+      ]) || clickMessageViewMenuItem('MESSAGE/BUTTON_REPLY')) {
+        event.preventDefault();
+      }
+    } else if (event.code === 'KeyA') {
+      if (clickVisibleButton([
+        '#rl-sub-right a[data-bind*="replyAllCommand"]:not(.disabled)'
+      ]) || clickMessageViewMenuItem('MESSAGE/BUTTON_REPLY_ALL')) {
+        event.preventDefault();
+      }
+    } else if (event.code === 'KeyF') {
+      if (clickVisibleButton([
+        '#rl-sub-right a[data-bind*="forwardCommand"]:not(.disabled)'
+      ]) || clickMessageViewMenuItem('MESSAGE/BUTTON_FORWARD')) {
+        event.preventDefault();
+      }
+    } else if (event.code === 'KeyS') {
+      const selected = document.querySelector('#rl-sub-left .messageListItem.selected, #rl-sub-left .messageListItem.focused');
+      const flag = selected?.querySelector('.flagParent');
+      if (flag) {
+        flag.click();
+        event.preventDefault();
+      }
+    } else if (event.code === 'KeyM') {
+      const selected = document.querySelector('#rl-sub-left .messageListItem.selected, #rl-sub-left .messageListItem.focused');
+      if (selected) {
+        const isUnseen = selected.classList.contains('unseen');
+        const bindName = isUnseen ? 'listSetSeen' : 'listUnsetSeen';
+        const action = document.querySelector(`#rl-sub-left .dropdown-menu a[data-bind*="${bindName}"]`);
+        if (action) {
+          action.click();
+          event.preventDefault();
+        }
+      }
+    } else if (event.key === 'Delete') {
+      if (clickVisibleButton([
+        '#rl-sub-left > div > div.toolbar .btn[data-bind*="deleteCommand"]:not(.disabled)',
+        '#rl-sub-left > div > div.toolbar .buttonDelete:not(.disabled)',
+        '#rl-sub-right .btn[data-bind*="deleteCommand"]:not(.disabled)',
+        '#rl-sub-right .buttonDelete:not(.disabled)'
+      ]) || clickMessageViewMenuItem('MESSAGE/BUTTON_DELETE')) {
+        event.preventDefault();
+      }
     }
   });
 
