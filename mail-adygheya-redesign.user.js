@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.0
+// @version      3.5.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -1227,7 +1227,7 @@
       }
       html.ady-redesign #rl-sub-left .b-message-list-wrapper > .b-content {
         top: 54px !important;
-        bottom: 44px !important;
+        bottom: 50px !important;
         background: var(--ady-paper) !important;
       }
       html.ady-redesign #rl-sub-left > div > div.b-message-list-wrapper > div.mainDelimiter.footerDelimiter {
@@ -1237,8 +1237,8 @@
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        height: 46px !important;
-        min-height: 46px !important;
+        height: 50px !important;
+        min-height: 50px !important;
         bottom: 0 !important;
         padding: 6px 12px !important;
         box-sizing: border-box !important;
@@ -2759,8 +2759,9 @@
         display: flex !important;
         align-items: center !important;
         justify-content: flex-end !important;
-        height: 54px !important;
-        padding: 8px 12px !important;
+        height: 50px !important;
+        padding: 7px 12px !important;
+        box-sizing: border-box !important;
       }
       html.ady-redesign #rl-left .b-footer .buttonResize {
         display: inline-flex !important;
@@ -4184,6 +4185,36 @@
         background: var(--ady-panel) !important;
         border-color: var(--ady-line-strong) !important;
         color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .second-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .b-search {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .mainDelimiter,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .b-message-list-wrapper > .mainDelimiter,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .b-toolbar + .mainDelimiter {
+        background: var(--ady-line) !important;
+        border-color: var(--ady-line) !important;
+        border-top-color: var(--ady-line) !important;
+        border-bottom-color: var(--ady-line) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .buttonMoreSearch {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .buttonMoreSearch .caret {
+        border-top-color: var(--ady-muted) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-left .b-footer {
+        background: var(--ady-navy-deep) !important;
+        border-top: 1px solid var(--ady-line) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left > div > div.b-message-list-wrapper > div.b-footer.thm-message-list-bottom-toolbar {
+        background: var(--ady-paper) !important;
+        border-top: 1px solid var(--ady-line) !important;
+        color: var(--ady-muted) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left input.inputSearch::placeholder {
         color: var(--ady-muted) !important;
@@ -8901,6 +8932,7 @@
     });
 
     document.querySelectorAll('#rl-right .g-ui-menu i').forEach((icon) => {
+      if (icon.closest('li.ady-notify-toggle-item, li.ady-notify-sound-item, li.ady-theme-switcher-item')) return;
       const classes = icon.className;
       const inAccountItem = Boolean(icon.closest('a.account-item'));
       const iconName = (inAccountItem && classes.includes('icon-ok')) ? 'user'
