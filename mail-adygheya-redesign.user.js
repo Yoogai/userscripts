@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.4
+// @version      3.2.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.4] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3257,12 +3257,16 @@
         border-color: var(--ady-navy) !important;
       }
       html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li:not(.inputosaurus-input) a {
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
+        flex: 0 0 16px !important;
         width: 16px !important;
         height: 16px !important;
-        margin: 0 !important;
+        margin: 0 0 0 2px !important;
         border-radius: 50% !important;
         color: var(--ady-muted) !important;
         text-decoration: none !important;
@@ -3272,6 +3276,41 @@
       html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li:not(.inputosaurus-input) a:hover {
         background: rgba(220, 38, 38, .14) !important;
         color: #DC2626 !important;
+      }
+      /* Mail.ru-style left-aligned "Прикрепить файл" button */
+      html.ady-redesign .b-compose .b-header .btn-group.pull-right:has(> a > i.icon-attachment) {
+        float: none !important;
+        display: inline-flex !important;
+        margin: 2px 0 0 !important;
+      }
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment) {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        height: 32px !important;
+        padding: 0 12px !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 8px !important;
+        background: var(--ady-paper) !important;
+        color: var(--ady-ink-soft) !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        cursor: pointer !important;
+        transition: border-color 140ms ease, background 140ms ease, color 140ms ease !important;
+      }
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment)::after {
+        content: "Прикрепить файл" !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        color: inherit !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment):hover {
+        border-color: var(--ady-navy) !important;
+        background: var(--ady-blue-soft) !important;
+        color: var(--ady-navy) !important;
       }
       /* Clean Mail.ru-style header rows */
       html.ady-redesign .b-compose .b-header {
