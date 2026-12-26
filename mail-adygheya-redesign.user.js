@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.1
+// @version      4.4.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2622,16 +2622,22 @@
         background: transparent;
         transition: width 180ms ease, background 180ms ease;
       }
+      /* Hide RainLoop native sidebar resize handle (conflicts with #ady-folder-resizer) */
+      html.ady-redesign #rl-left > .ui-resizable-handle,
+      html.ady-redesign #rl-sub-left > .ui-resizable-handle {
+        display: none !important;
+        pointer-events: none !important;
+      }
       #ady-folder-resizer:hover::after,
       #ady-list-resizer:hover::after {
         width: 2px;
-        background: rgba(37, 99, 235, .55);
+        background: var(--ady-line-strong, #424348);
         box-shadow: none;
       }
       #ady-folder-resizer.ady-dragging::after,
       #ady-list-resizer.ady-dragging::after {
-        width: 3px;
-        background: var(--ady-navy, #1D4ED8);
+        width: 2px;
+        background: var(--ady-muted, #8C8E94);
         box-shadow: none;
       }
 
