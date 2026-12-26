@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.7
+// @version      3.2.8
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.7] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.8] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -224,6 +224,9 @@
       ,send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
       ,save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'
       ,paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'
+      ,alertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'
+      ,mailCheck: '<path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m16 19 2 2 4-4"/>'
+      ,bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
   }
@@ -3124,8 +3127,11 @@
       html.ady-redesign .ady-storage-btn:active:not(:disabled) {
         transform: scale(.97);
       }
-      /* Mail.ru-inspired Compose Redesign (v3.2.3) */
+      /* Mail.ru-inspired Compose Redesign (v3.2.8) */
       html.ady-redesign .b-compose {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
         border: 1px solid var(--ady-line-strong) !important;
         border-radius: 14px !important;
         background: var(--ady-paper-strong) !important;
@@ -3133,12 +3139,94 @@
         box-shadow: 0 24px 64px rgba(15, 23, 42, .24) !important;
         overflow: hidden !important;
       }
-      html.ady-redesign .b-compose .b-header-toolbar {
+      html.ady-redesign .b-compose > .modal-body {
+        order: 1 !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+      }
+      html.ady-redesign .b-compose > .modal-header.b-header-toolbar {
+        order: 2 !important;
+        flex: 0 0 auto !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
         background: var(--ady-paper-strong) !important;
         color: var(--ady-ink) !important;
-        border-bottom: 1px solid var(--ady-line) !important;
+        border-top: 1px solid var(--ady-line) !important;
+        border-bottom: 0 !important;
         box-shadow: none !important;
         padding: 10px 14px !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom {
+        position: absolute !important;
+        top: 11px !important;
+        right: 12px !important;
+        z-index: 20 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 28px !important;
+        height: 28px !important;
+        margin: 0 !important;
+        border-radius: 7px !important;
+        font-size: 22px !important;
+        line-height: 1 !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom {
+        position: absolute !important;
+        top: 11px !important;
+        right: 42px !important;
+        z-index: 20 !important;
+        margin: 0 !important;
+        width: 28px !important;
+        height: 28px !important;
+      }
+      /* Hide old Contacts & More dropdown next to "От" */
+      html.ady-redesign .b-compose .b-header .btn-group:has(> a[data-bind*="contactsCommand"]),
+      html.ady-redesign .b-compose .b-header .btn-group:has(> a.buttonMore) {
+        display: none !important;
+      }
+      /* Right-side Lucide toggle buttons in bottom compose bar */
+      html.ady-redesign .ady-compose-option-toggles {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin-left: auto !important;
+      }
+      html.ady-redesign .ady-compose-opt-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 34px !important;
+        height: 34px !important;
+        padding: 0 !important;
+        border: 1px solid transparent !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: var(--ady-muted) !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease !important;
+      }
+      html.ady-redesign .ady-compose-opt-btn svg {
+        width: 17px !important;
+        height: 17px !important;
+        stroke: currentColor !important;
+        stroke-width: 1.9 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign .ady-compose-opt-btn:hover {
+        background: var(--ady-panel) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign .ady-compose-opt-btn.is-active {
+        background: var(--ady-blue-soft) !important;
+        border-color: color-mix(in srgb, var(--ady-navy) 28%, transparent) !important;
+        color: var(--ady-navy) !important;
+      }
+      html.ady-redesign .ady-compose-opt-btn:active {
+        transform: scale(.95) !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-send,
       html.ady-redesign .b-compose .b-header-toolbar .button-save,
@@ -3186,24 +3274,24 @@
         color: var(--ady-navy) !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-delete {
-        width: 36px !important;
-        min-width: 36px !important;
-        padding: 0 !important;
-        background: transparent !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 0 14px !important;
+        background: var(--ady-panel) !important;
         border: 1px solid var(--ady-line-strong) !important;
-        color: #DC2626 !important;
+        color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete::after {
+        content: "Отменить" !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        color: inherit !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-send i,
       html.ady-redesign .b-compose .b-header-toolbar .button-save i,
       html.ady-redesign .b-compose .b-header-toolbar .button-delete i {
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 16px !important;
-        height: 16px !important;
-        margin: 0 !important;
-        background: transparent !important;
-        background-image: none !important;
+        display: none !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-send svg,
       html.ady-redesign .b-compose .b-header-toolbar .button-save svg,
@@ -3413,7 +3501,7 @@
       html.ady-redesign .b-compose .b-header {
         background: var(--ady-paper-strong) !important;
         border-bottom: 1px solid var(--ady-line) !important;
-        padding: 8px 16px 10px !important;
+        padding: 10px 76px 10px 16px !important;
       }
       html.ady-redesign .b-compose .b-header input[type="text"],
       html.ady-redesign .b-compose .b-header .input-block-level,
@@ -7392,9 +7480,6 @@
     document.querySelectorAll('.b-compose .b-header a.btn > i.icon-attachment').forEach((icon) => {
       icon.classList.add('ady-paperclip-icon');
     });
-    document.querySelectorAll('.b-compose .b-header-toolbar .button-delete i.icon-white').forEach((icon) => {
-      icon.classList.remove('icon-white');
-    });
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
       if (!icon) continue;
@@ -7505,6 +7590,52 @@
       icon.innerHTML = getActionIcon(iconName);
       icon.style.setProperty('background', 'transparent', 'important');
       icon.style.setProperty('background-image', 'none', 'important');
+    });
+  }
+
+  function syncComposeOptionToggles() {
+    document.querySelectorAll('.b-compose').forEach((compose) => {
+      const footer = compose.querySelector(':scope > .modal-header.b-header-toolbar');
+      if (!footer) return;
+      const defs = [
+        { bind: 'markAsImportant', title: 'Отметить как важное', icon: 'alertCircle' },
+        { bind: 'requestReadReceipt', title: 'Запрос о прочтении письма', icon: 'mailCheck' },
+        { bind: 'requestDsn', title: 'Запросить уведомление о доставке', icon: 'bell' }
+      ];
+      let group = footer.querySelector(':scope > .ady-compose-option-toggles');
+      if (!group) {
+        group = document.createElement('div');
+        group.className = 'ady-compose-option-toggles';
+        defs.forEach((def) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ady-compose-opt-btn';
+          btn.dataset.optBind = def.bind;
+          btn.title = def.title;
+          btn.setAttribute('aria-label', def.title);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.innerHTML = getActionIcon(def.icon);
+          btn.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const targetLi = compose.querySelector(`.b-header .dropdown-menu li[data-bind*="${def.bind}"]`);
+            targetLi?.click();
+            requestAnimationFrame(() => syncComposeOptionToggles());
+          });
+          group.appendChild(btn);
+        });
+        footer.appendChild(group);
+      }
+      defs.forEach((def) => {
+        const btn = group.querySelector(`[data-opt-bind="${def.bind}"]`);
+        const targetLi = compose.querySelector(`.b-header .dropdown-menu li[data-bind*="${def.bind}"]`);
+        if (!btn || !targetLi) return;
+        const checked = Boolean(
+          targetLi.querySelector('.icon-checkbox-checked, .checkbox-checked, input:checked')
+        );
+        btn.classList.toggle('is-active', checked);
+        btn.setAttribute('aria-pressed', checked ? 'true' : 'false');
+      });
     });
   }
 
@@ -7673,6 +7804,7 @@
       normalizeSidebarActions();
       decorateToolbarButtons();
       decorateActionIcons();
+      syncComposeOptionToggles();
       installAdaptiveMessageToolbar();
       decorateFolders();
       normalizeMessageListLayout();
