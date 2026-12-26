@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.4.3
+// @version      3.5.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.4.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -237,6 +237,9 @@
       ,fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'
       ,volume2: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
       ,volumeX: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>'
+      ,sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+      ,moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+      ,monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
   }
@@ -275,16 +278,16 @@
         --ady-ink: #F1F5F9;
         --ady-ink-soft: #CBD5E1;
         --ady-muted: #94A3B8;
-        --ady-paper: #0F1117;
-        --ady-paper-strong: #1A1D27;
-        --ady-panel: #0D1017;
-        --ady-line: #1E293B;
+        --ady-paper: #0F141F;
+        --ady-paper-strong: #161B26;
+        --ady-panel: #1E2534;
+        --ady-line: #263042;
         --ady-line-strong: #334155;
         --ady-navy: #60A5FA;
-        --ady-navy-deep: #060910;
+        --ady-navy-deep: #0B1120;
         --ady-accent: #F87171;
-        --ady-accent-soft: #371717;
-        --ady-blue-soft: #172554;
+        --ady-accent-soft: rgba(248, 113, 113, .16);
+        --ady-blue-soft: rgba(96, 165, 250, .14);
         color-scheme: dark;
       }
 
@@ -4101,6 +4104,234 @@
         background: rgba(59, 130, 246, .25) !important;
         color: #93C5FD !important;
       }
+      /* Segmented theme switcher in account menu */
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu li.ady-theme-switcher-item {
+        padding: 4px 4px 2px !important;
+        list-style: none !important;
+      }
+      html.ady-redesign .ady-theme-seg {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 3px !important;
+        padding: 3px !important;
+        border-radius: 10px !important;
+        background: rgba(15, 23, 42, .06) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-theme-seg {
+        background: rgba(255, 255, 255, .07) !important;
+      }
+      html.ady-redesign .ady-theme-seg-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        height: 30px !important;
+        padding: 0 8px !important;
+        border: 0 !important;
+        border-radius: 7px !important;
+        background: transparent !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease !important;
+      }
+      html.ady-redesign .ady-theme-seg-btn:hover {
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign .ady-theme-seg-btn.is-active {
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .12) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-theme-seg-btn.is-active {
+        background: #273145 !important;
+        color: #F8FAFC !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .35) !important;
+      }
+      html.ady-redesign .ady-theme-seg-btn svg {
+        width: 14px !important;
+        height: 14px !important;
+        stroke: currentColor !important;
+        stroke-width: 1.9 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+        flex: 0 0 14px !important;
+      }
+
+      /* ===== Comprehensive dark theme surface overrides (Approach A: soft light paper body) ===== */
+      html.ady-redesign[data-ady-theme="dark"] #rl-left {
+        background: var(--ady-navy-deep) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageList {
+        background: var(--ady-paper) !important;
+        border-right-color: var(--ady-line-strong) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left > div > div.toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageList > .b-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView > .top-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-message-view-header,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right > .b-view-content-wrapper {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left input.inputSearch,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .b-search input {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left input.inputSearch::placeholder {
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem {
+        background: var(--ady-paper) !important;
+        border-bottom-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:hover {
+        background: rgba(148, 163, 184, .08) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.selected,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.selected > .sidebarParent,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.selected > .wrapper {
+        background: rgba(96, 165, 250, .14) !important;
+        border-color: rgba(96, 165, 250, .28) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .sender,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .subject,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .subject-prefix,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .subject-suffix {
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .date,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .preview,
+      html.ady-redesign[data-ady-theme="dark"] .ady-list-status {
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left > div > div.toolbar .btn,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView > .top-toolbar .btn {
+        background: transparent !important;
+        color: var(--ady-ink-soft) !important;
+        border-color: transparent !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left > div > div.toolbar .btn:hover,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView > .top-toolbar .btn:hover {
+        background: rgba(255, 255, 255, .08) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .accountPlace {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .accountPlace:hover {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-navy) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView {
+        background: var(--ady-paper) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .subject,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .sender,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .emails,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .infoParent {
+        color: var(--ady-ink) !important;
+      }
+      /* Approach A: email body sits on a soft muted light paper card for perfect HTML readability */
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part {
+        background: #EEF1F6 !important;
+        color: #0F172A !important;
+        border-radius: 12px !important;
+        padding: 16px 20px !important;
+        margin: 12px 16px !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, .24) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView iframe {
+        background: #EEF1F6 !important;
+        border-radius: 10px !important;
+      }
+      /* Generic RainLoop dropdown menus */
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line-strong) !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, .48) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a {
+        color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a:hover,
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a:focus {
+        background: rgba(255, 255, 255, .08) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu .divider {
+        background: var(--ady-line) !important;
+      }
+      /* Compose modal & CKEditor chrome in dark mode */
+      html.ady-redesign[data-ady-theme="dark"] .b-compose,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose > .modal-body,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose > .modal-header.b-header-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .b-header {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .b-compose input[type="text"],
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .inputosaurus-container {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .b-header-toolbar .button-save,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .b-header-toolbar .button-delete {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .cke_top,
+      html.ady-redesign[data-ady-theme="dark"] .cke_float .cke_top {
+        background: var(--ady-panel) !important;
+        border-color: var(--ady-line) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .cke_editable,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose iframe.cke_wysiwyg_frame {
+        background: #EEF1F6 !important;
+        color: #0F172A !important;
+      }
+      /* Confirmation modal & storage cleaner dark mode */
+      html.ady-redesign[data-ady-theme="dark"] .modal.b-ask-content,
+      html.ady-redesign[data-ady-theme="dark"] .ady-storage-modal {
+        background: var(--ady-paper-strong) !important;
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .modal.b-ask-content .modal-footer,
+      html.ady-redesign[data-ady-theme="dark"] .ady-storage-head,
+      html.ady-redesign[data-ady-theme="dark"] .ady-storage-footer {
+        background: var(--ady-paper) !important;
+        border-color: var(--ady-line) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-storage-table th,
+      html.ady-redesign[data-ady-theme="dark"] .ady-storage-table td {
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-storage-table tbody tr:hover {
+        background: rgba(255, 255, 255, .04) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .ady-list-scroll::-webkit-scrollbar-thumb,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, .28) !important;
+      }
 
       /* Hotkeys cheat-sheet modal (?) */
       html.ady-redesign .ady-hotkeys-backdrop {
@@ -6177,9 +6408,23 @@
 
   let lastAppliedStateKey = '';
 
+  const darkMediaQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+
+  function resolveEffectiveTheme(mode) {
+    if (mode === 'system') {
+      return darkMediaQuery?.matches ? 'dark' : 'light';
+    }
+    return mode === 'dark' ? 'dark' : 'light';
+  }
+
+  darkMediaQuery?.addEventListener?.('change', () => {
+    if (state.theme === 'system') applyState(false);
+  });
+
   function applyState(forceLayout = false) {
     const active = isRedesignRuntimeActive();
-    const stateKey = `${active}|${state.theme}|${state.density}|${state.focus}|${state.collapsed}`;
+    const effectiveTheme = resolveEffectiveTheme(state.theme);
+    const stateKey = `${active}|${state.theme}|${effectiveTheme}|${state.density}|${state.focus}|${state.collapsed}`;
     const stateChanged = stateKey !== lastAppliedStateKey;
     lastAppliedStateKey = stateKey;
 
@@ -6189,7 +6434,7 @@
     document.documentElement.classList.toggle('ady-collapsed', active && state.collapsed);
 
     if (active) {
-      document.documentElement.dataset.adyTheme = state.theme;
+      document.documentElement.dataset.adyTheme = effectiveTheme;
       document.documentElement.dataset.adyDensity = state.density;
     } else {
       document.documentElement.removeAttribute('data-ady-theme');
@@ -9446,6 +9691,41 @@
 
       menu.append(divider, notifyLi, soundLi);
     }
+
+    let themeLi = menu.querySelector('li.ady-theme-switcher-item');
+    if (!themeLi) {
+      const tDivider = document.createElement('li');
+      tDivider.className = 'divider ady-theme-divider';
+      tDivider.setAttribute('role', 'presentation');
+
+      themeLi = document.createElement('li');
+      themeLi.className = 'ady-theme-switcher-item';
+      themeLi.setAttribute('role', 'presentation');
+      themeLi.innerHTML = `
+        <div class="ady-theme-seg" role="group" aria-label="Тема оформления">
+          <button type="button" class="ady-theme-seg-btn" data-theme-mode="light" title="Светлая тема">${getActionIcon('sun')}<span>Светлая</span></button>
+          <button type="button" class="ady-theme-seg-btn" data-theme-mode="dark" title="Тёмная тема">${getActionIcon('moon')}<span>Тёмная</span></button>
+          <button type="button" class="ady-theme-seg-btn" data-theme-mode="system" title="Как в системе">${getActionIcon('monitor')}<span>Авто</span></button>
+        </div>
+      `;
+      themeLi.querySelectorAll('.ady-theme-seg-btn').forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const mode = btn.dataset.themeMode || 'light';
+          state.theme = mode;
+          GM_setValue(KEYS.theme, mode);
+          applyState(false);
+          syncNotifyMenuItems();
+        });
+      });
+      menu.append(tDivider, themeLi);
+    }
+    themeLi.querySelectorAll('.ady-theme-seg-btn').forEach((btn) => {
+      const isActive = btn.dataset.themeMode === state.theme;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
 
     const nPill = notifyLi.querySelector('[data-notify-state]');
     if (nPill) {
