@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.7
+// @version      3.5.8
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.7] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.8] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -1201,15 +1201,53 @@
         min-width: 0 !important;
       }
       html.ady-redesign #rl-sub-left .second-toolbar .close-input-wrp {
+        position: relative !important;
         flex: 1 1 auto !important;
         width: auto !important;
         min-width: 0 !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .close-input-wrp a.close {
+        position: absolute !important;
+        top: 50% !important;
+        right: 6px !important;
+        transform: translateY(-50%) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 22px !important;
+        height: 22px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 6px !important;
+        background: transparent !important;
+        color: var(--ady-muted, #64748B) !important;
+        font-size: 0 !important;
+        line-height: 1 !important;
+        text-shadow: none !important;
+        opacity: .85 !important;
+        z-index: 2 !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, color 140ms ease !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .close-input-wrp a.close:hover {
+        background: rgba(148, 163, 184, .18) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        opacity: 1 !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .close-input-wrp a.close svg {
+        width: 14px !important;
+        height: 14px !important;
+        stroke: currentColor !important;
+        stroke-width: 2.1 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
       }
       html.ady-redesign #rl-sub-left input.inputSearch {
         width: 100% !important;
         height: 32px !important;
         min-width: 0 !important;
-        padding: 5px 10px !important;
+        padding: 5px 30px 5px 10px !important;
         border: 1px solid var(--ady-line-strong) !important;
         border-radius: 5px 0 0 5px !important;
         box-sizing: border-box !important;
@@ -4566,9 +4604,15 @@
       html.ady-redesign .modal.b-advanced-search-content .form-horizontal {
         margin: 0 !important;
       }
+      html.ady-redesign .modal.b-advanced-search-content .form-horizontal > .row::before,
+      html.ady-redesign .modal.b-advanced-search-content .form-horizontal > .row::after {
+        display: none !important;
+        content: none !important;
+      }
       html.ady-redesign .modal.b-advanced-search-content .form-horizontal > .row {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        align-items: start !important;
         gap: 16px 24px !important;
         margin: 0 !important;
       }
@@ -9272,6 +9316,14 @@
         btn.innerHTML = getActionIcon('closeX');
         btn.title = btn.title || 'Закрыть письмо';
         btn.setAttribute('aria-label', 'Закрыть письмо');
+      }
+    });
+    document.querySelectorAll('#rl-sub-left .second-toolbar .close-input-wrp a.close').forEach((btn) => {
+      if (btn.dataset.adySearchClearIcon !== 'closeX' || !btn.querySelector('svg')) {
+        btn.dataset.adySearchClearIcon = 'closeX';
+        btn.innerHTML = getActionIcon('closeX');
+        btn.title = 'Очистить поиск';
+        btn.setAttribute('aria-label', 'Очистить поиск');
       }
     });
     document.querySelectorAll('#rl-sub-right .messageView .bodyParent, #rl-sub-right .messageView .b-text-part').forEach((el) => {
