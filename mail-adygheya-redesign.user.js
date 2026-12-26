@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.6
+// @version      3.2.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.6] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3208,6 +3208,9 @@
       html.ady-redesign .b-compose .b-header-toolbar .button-send svg,
       html.ady-redesign .b-compose .b-header-toolbar .button-save svg,
       html.ady-redesign .b-compose .b-header-toolbar .button-delete svg,
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete svg *,
+      html.ady-redesign .b-compose .b-header-toolbar a.button-delete.btn i.icon-trash > svg.ady-inline-icon,
+      html.ady-redesign .b-compose .b-header-toolbar a.button-delete.btn i.icon-trash > svg.ady-inline-icon *,
       html.ady-redesign .b-compose .b-header-toolbar .button-delete .ady-inline-icon {
         width: 16px !important;
         height: 16px !important;
@@ -3247,6 +3250,28 @@
       html.ady-redesign .b-compose .b-header-toolbar .e-close:hover {
         color: var(--ady-ink) !important;
         opacity: 1 !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 26px !important;
+        height: 26px !important;
+        border: 0 !important;
+        border-radius: 6px !important;
+        background: transparent !important;
+        text-decoration: none !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom::before {
+        content: "−" !important;
+        font-size: 20px !important;
+        font-weight: 500 !important;
+        line-height: 1 !important;
+        color: currentColor !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom:hover,
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom:hover {
+        background: var(--ady-panel) !important;
       }
       /* Modern Mail.ru-style recipient chips (inputosaurus) */
       html.ady-redesign .b-compose .b-header ul.inputosaurus-container {
@@ -3312,12 +3337,26 @@
         color: #DC2626 !important;
       }
       /* Mail.ru-style left-aligned "Прикрепить файл" button */
+      html.ady-redesign .b-compose .b-header .pull-right:has(i.icon-attachment),
+      html.ady-redesign .b-compose .b-header .pull-right:has(i.ady-paperclip-icon) {
+        float: none !important;
+        clear: both !important;
+        display: flex !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        width: 100% !important;
+        margin: 4px 0 0 !important;
+      }
       html.ady-redesign .b-compose .b-header .btn-group.pull-right:has(> a > i.icon-attachment),
       html.ady-redesign .b-compose .b-header .btn-group.pull-right:has(> a > i.ady-paperclip-icon) {
-        float: left !important;
-        clear: left !important;
+        float: none !important;
+        width: auto !important;
         display: inline-flex !important;
-        margin: 4px 0 0 !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment) > sup,
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.ady-paperclip-icon) > sup {
+        display: none !important;
       }
       html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment),
       html.ady-redesign .b-compose .b-header a.btn:has(> i.ady-paperclip-icon) {
@@ -7352,6 +7391,9 @@
     ];
     document.querySelectorAll('.b-compose .b-header a.btn > i.icon-attachment').forEach((icon) => {
       icon.classList.add('ady-paperclip-icon');
+    });
+    document.querySelectorAll('.b-compose .b-header-toolbar .button-delete i.icon-white').forEach((icon) => {
+      icon.classList.remove('icon-white');
     });
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
