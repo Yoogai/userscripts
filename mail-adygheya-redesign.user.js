@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.2
+// @version      3.2.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.2] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3121,6 +3121,250 @@
       html.ady-redesign .ady-storage-btn:active:not(:disabled) {
         transform: scale(.97);
       }
+      /* Mail.ru-inspired Compose Redesign (v3.2.3) */
+      html.ady-redesign .b-compose {
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 14px !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, .24) !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar {
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        box-shadow: none !important;
+        padding: 10px 14px !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-send {
+        background: #2563EB !important;
+        border: 1px solid #2563EB !important;
+        border-radius: 8px !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        padding: 6px 16px !important;
+        transition: background 140ms ease, transform 120ms ease !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-send:hover:not(.disabled) {
+        background: #1D4ED8 !important;
+        border-color: #1D4ED8 !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-send:active:not(.disabled) {
+        transform: scale(.97) !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-save {
+        background: var(--ady-panel) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 8px !important;
+        color: var(--ady-ink) !important;
+        font-weight: 600 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        padding: 6px 14px !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-save:hover:not(.disabled) {
+        border-color: var(--ady-navy) !important;
+        background: var(--ady-blue-soft) !important;
+        color: var(--ady-navy) !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete {
+        background: transparent !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        color: var(--ady-muted) !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        border-radius: 8px !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete:hover {
+        background: #FEE2E2 !important;
+        border-color: #FCA5A5 !important;
+        color: #DC2626 !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .saving-info,
+      html.ady-redesign .b-compose .b-header-toolbar .saved-info,
+      html.ady-redesign .b-compose .b-header-toolbar .e-close,
+      html.ady-redesign .b-compose .b-header-toolbar .close,
+      html.ady-redesign .b-compose .b-header-toolbar .icon-minus,
+      html.ady-redesign .b-compose .b-header-toolbar .icon-remove {
+        color: var(--ady-muted) !important;
+        text-shadow: none !important;
+        opacity: .8 !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .close:hover,
+      html.ady-redesign .b-compose .b-header-toolbar .e-close:hover {
+        color: var(--ady-ink) !important;
+        opacity: 1 !important;
+      }
+      /* Clean Mail.ru-style header rows */
+      html.ady-redesign .b-compose .b-header {
+        background: var(--ady-paper-strong) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        padding: 8px 16px 10px !important;
+      }
+      html.ady-redesign .b-compose .b-header input[type="text"],
+      html.ady-redesign .b-compose .b-header .input-block-level,
+      html.ady-redesign .b-compose .b-header .recipients-input {
+        background: transparent !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        color: var(--ady-ink) !important;
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+      }
+      html.ady-redesign .b-compose .b-header input[type="text"]:focus,
+      html.ady-redesign .b-compose .b-header .input-block-level:focus {
+        border-bottom-color: var(--ady-navy) !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign .b-compose .b-header a.g-ui-link,
+      html.ady-redesign .b-compose .b-header .e-link {
+        color: var(--ady-muted) !important;
+        text-decoration: none !important;
+        font-size: 12px !important;
+      }
+      html.ady-redesign .b-compose .b-header a.g-ui-link:hover,
+      html.ady-redesign .b-compose .b-header .e-link:hover {
+        color: var(--ady-navy) !important;
+      }
+      /* Mail.ru-style square attachment cards */
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments {
+        background: var(--ady-paper) !important;
+        padding: 10px 16px !important;
+        max-height: min(210px, 32vh) !important;
+      }
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentList {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 98px !important;
+        min-width: 98px !important;
+        max-width: 98px !important;
+        height: 98px !important;
+        margin: 0 !important;
+        padding: 8px 6px 6px !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 10px !important;
+        background: var(--ady-paper-strong) !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        transition: border-color 140ms ease, transform 120ms ease !important;
+      }
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem:hover {
+        border-color: var(--ady-navy) !important;
+      }
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentNameParent {
+        order: -1 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 0 6px !important;
+        padding-right: 16px !important;
+        font-size: 11px !important;
+        line-height: 1.25 !important;
+        font-weight: 500 !important;
+        color: var(--ady-ink-soft) !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .b-compose .attachmentItem.ady-decorated .attachmentIconParent {
+        width: 42px !important;
+        height: 48px !important;
+        margin: 0 auto !important;
+      }
+      html.ady-redesign .b-compose .attachmentItem.ady-decorated .attachmentIconParent [class^="ady-ftype-"] {
+        width: 34px !important;
+        height: 42px !important;
+      }
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem .remove-attachment,
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem .e-remove,
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem .close,
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem .icon-remove {
+        position: absolute !important;
+        top: 4px !important;
+        right: 4px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 20px !important;
+        height: 20px !important;
+        border-radius: 50% !important;
+        background: rgba(15, 23, 42, .62) !important;
+        color: #FFFFFF !important;
+        opacity: .9 !important;
+        cursor: pointer !important;
+        text-shadow: none !important;
+        z-index: 3 !important;
+      }
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem .close:hover,
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentItem .icon-remove:hover {
+        background: #DC2626 !important;
+        opacity: 1 !important;
+      }
+      html.ady-redesign .ady-compose-attach-summary {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin-top: 8px !important;
+        font-size: 12px !important;
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign .ady-compose-attach-clear {
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+        color: var(--ady-muted) !important;
+        font-size: 12px !important;
+        text-decoration: underline !important;
+        cursor: pointer !important;
+      }
+      html.ady-redesign .ady-compose-attach-clear:hover {
+        color: #DC2626 !important;
+      }
+      /* Clean CKEditor toolbar */
+      html.ady-redesign .b-compose .cke_top {
+        background: var(--ady-paper) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        box-shadow: none !important;
+        padding: 6px 12px !important;
+      }
+      html.ady-redesign .b-compose .cke_toolgroup {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        margin: 0 4px 0 0 !important;
+        padding: 0 4px 0 0 !important;
+        border-right: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+      }
+      html.ady-redesign .b-compose .cke_toolgroup:last-child {
+        border-right: 0 !important;
+      }
+      html.ady-redesign .b-compose a.cke_button {
+        border-radius: 6px !important;
+        transition: background 120ms ease !important;
+      }
+      html.ady-redesign .b-compose a.cke_button:hover,
+      html.ady-redesign .b-compose a.cke_button_on {
+        background: var(--ady-blue-soft) !important;
+        border: 0 !important;
+        box-shadow: none !important;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html.ady-redesign #rl-sub-left .messageListItem,
         html.ady-redesign .ady-storage-modal,
