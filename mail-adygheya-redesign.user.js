@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.4
+// @version      3.6.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.6.4] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4282,19 +4282,80 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left input.inputSearch::placeholder {
         color: var(--ady-muted) !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem {
-        background: var(--ady-paper) !important;
+      /* Unified top bar background + clean folder icon stroke */
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageList > .toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right > .RL-SystemDropDown,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .top-toolbar {
+        background: var(--ady-paper-strong) !important;
         border-bottom-color: var(--ady-line) !important;
-        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign #rl-sub-left .buttonMove svg,
+      html.ady-redesign #rl-sub-left .buttonMove svg * {
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.85 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      /* Rethought Unread vs Selected distinction (Gmail / Apple Mail / Fastmail pattern) */
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem {
+        position: relative !important;
+        background: var(--ady-paper) !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem > .sidebarParent,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem > .wrapper {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:hover {
-        background: rgba(148, 163, 184, .08) !important;
+        background: rgba(148, 163, 184, .06) !important;
       }
+      /* Unread: crisp 7px blue dot + bold bright text, NO heavy left border box */
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen::before {
+        content: '' !important;
+        position: absolute !important;
+        left: 7px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        width: 7px !important;
+        height: 7px !important;
+        border-radius: 50% !important;
+        background: #3B82F6 !important;
+        box-shadow: 0 0 6px rgba(59, 130, 246, .55) !important;
+        pointer-events: none !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .sender,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .subject {
+        color: #F8FAFC !important;
+        font-weight: 700 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .date {
+        color: #60A5FA !important;
+        font-weight: 600 !important;
+      }
+      /* Read & unselected: calm muted hierarchy */
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .sender,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject {
+        color: #CBD5E1 !important;
+        font-weight: 400 !important;
+      }
+      /* Selected / active: soft tinted surface highlight, no heavy stripe */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.selected,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.selected:hover {
+        background: rgba(96, 165, 250, .14) !important;
+        border-bottom-color: rgba(96, 165, 250, .24) !important;
+        box-shadow: none !important;
+      }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.selected > .sidebarParent,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.selected > .wrapper {
-        background: rgba(96, 165, 250, .14) !important;
-        border-color: rgba(96, 165, 250, .28) !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .sender,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem .subject,
@@ -4430,10 +4491,17 @@
         border-color: var(--ady-line) !important;
         color: var(--ady-ink) !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentItem,
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentNameParent {
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentItem {
         background: var(--ady-panel) !important;
-        border-color: var(--ady-line-strong) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 10px !important;
+        color: var(--ady-ink) !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentNameParent {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
         color: var(--ady-ink) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .attachmentsPlace .attachmentName {
