@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.4.0
+// @version      3.4.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.4.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.4.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -39,7 +39,8 @@
     recentRecipients: 'ady-recent-recipients',
     pinnedRecipients: 'ady-pinned-recipients',
     libraryPinOrderMigrated: 'ady-library-pin-order-migrated-v1',
-    availableRecipients: 'ady-available-recipients'
+    availableRecipients: 'ady-available-recipients',
+    templates: 'ady-mail-templates'
   };
   const DENSITIES = ['compact', 'normal', 'spacious'];
   const DENSITY_LABELS = { compact: 'плотно', normal: 'обычно', spacious: 'свободно' };
@@ -231,6 +232,7 @@
       ,maximize2: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>'
       ,minimize2: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>'
       ,closeX: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+      ,fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
   }
@@ -4229,6 +4231,284 @@
         color: #E2E8F0 !important;
       }
 
+      /* Compose templates modal */
+      html.ady-redesign .ady-tpl-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 26000 !important;
+        display: none;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 20px !important;
+        background: rgba(15, 23, 42, .46) !important;
+        backdrop-filter: blur(4px) !important;
+      }
+      html.ady-redesign .ady-tpl-backdrop.is-open {
+        display: flex !important;
+      }
+      html.ady-redesign .ady-tpl-modal {
+        width: min(760px, calc(100vw - 32px)) !important;
+        height: min(560px, calc(100vh - 48px)) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        border: 1px solid var(--ady-line, #E2E8F0) !important;
+        border-radius: 16px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, .24), 0 4px 16px rgba(15, 23, 42, .08) !important;
+        overflow: hidden !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        animation: adyModalIn 180ms cubic-bezier(.16, 1, .3, 1) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-modal {
+        background: #1E2433 !important;
+        border-color: rgba(148, 163, 184, .2) !important;
+        color: #E2E8F0 !important;
+      }
+      html.ady-redesign .ady-tpl-head {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 12px !important;
+        padding: 14px 18px !important;
+        border-bottom: 1px solid var(--ady-line, #E2E8F0) !important;
+        flex: 0 0 auto !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-head {
+        border-bottom-color: rgba(148, 163, 184, .18) !important;
+      }
+      html.ady-redesign .ady-tpl-title {
+        margin: 0 !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        color: inherit !important;
+      }
+      html.ady-redesign .ady-tpl-close {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 30px !important;
+        height: 30px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+        cursor: pointer !important;
+      }
+      html.ady-redesign .ady-tpl-close:hover {
+        background: rgba(15, 23, 42, .07) !important;
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign .ady-tpl-close svg {
+        width: 16px !important;
+        height: 16px !important;
+        stroke: currentColor !important;
+        stroke-width: 2 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+      }
+      html.ady-redesign .ady-tpl-body {
+        display: grid !important;
+        grid-template-columns: 230px minmax(0, 1fr) !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+      }
+      html.ady-redesign .ady-tpl-side {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 8px !important;
+        padding: 12px !important;
+        border-right: 1px solid var(--ady-line, #E2E8F0) !important;
+        background: var(--ady-paper, #F8FAFC) !important;
+        min-height: 0 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-side {
+        background: #161B26 !important;
+        border-right-color: rgba(148, 163, 184, .18) !important;
+      }
+      html.ady-redesign .ady-tpl-search {
+        width: 100% !important;
+        height: 34px !important;
+        padding: 0 10px !important;
+        border: 1px solid var(--ady-line-strong, #CBD5E1) !important;
+        border-radius: 8px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-size: 12.5px !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-search,
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-input,
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-textarea {
+        background: #0F172A !important;
+        border-color: rgba(148, 163, 184, .28) !important;
+        color: #E2E8F0 !important;
+      }
+      html.ady-redesign .ady-tpl-list {
+        flex: 1 1 auto !important;
+        overflow-y: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+        min-height: 0 !important;
+      }
+      html.ady-redesign .ady-tpl-item {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+        width: 100% !important;
+        padding: 8px 10px !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: var(--ady-ink, #0F172A) !important;
+        text-align: left !important;
+        cursor: pointer !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-item {
+        color: #E2E8F0 !important;
+      }
+      html.ady-redesign .ady-tpl-item:hover {
+        background: rgba(15, 23, 42, .06) !important;
+      }
+      html.ady-redesign .ady-tpl-item.is-active {
+        background: rgba(37, 99, 235, .12) !important;
+        color: #1D4ED8 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-item.is-active {
+        background: rgba(59, 130, 246, .22) !important;
+        color: #93C5FD !important;
+      }
+      html.ady-redesign .ady-tpl-item-name {
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign .ady-tpl-item-sub {
+        font-size: 11px !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign .ady-tpl-new-btn {
+        height: 34px !important;
+        border: 1px dashed var(--ady-line-strong, #CBD5E1) !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: var(--ady-navy, #1D4ED8) !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+      }
+      html.ady-redesign .ady-tpl-new-btn:hover {
+        background: rgba(37, 99, 235, .06) !important;
+        border-color: var(--ady-navy, #1D4ED8) !important;
+      }
+      html.ady-redesign .ady-tpl-editor {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        padding: 14px 18px !important;
+        min-height: 0 !important;
+      }
+      html.ady-redesign .ady-tpl-field {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 4px !important;
+      }
+      html.ady-redesign .ady-tpl-field.grow {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+      }
+      html.ady-redesign .ady-tpl-label {
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+      }
+      html.ady-redesign .ady-tpl-input {
+        width: 100% !important;
+        height: 34px !important;
+        padding: 0 10px !important;
+        border: 1px solid var(--ady-line-strong, #CBD5E1) !important;
+        border-radius: 8px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-size: 13px !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign .ady-tpl-textarea {
+        width: 100% !important;
+        flex: 1 1 auto !important;
+        min-height: 120px !important;
+        padding: 10px !important;
+        border: 1px solid var(--ady-line-strong, #CBD5E1) !important;
+        border-radius: 8px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-family: inherit !important;
+        font-size: 13px !important;
+        line-height: 1.45 !important;
+        resize: none !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign .ady-tpl-actions {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        flex-wrap: wrap !important;
+        padding-top: 4px !important;
+      }
+      html.ady-redesign .ady-tpl-btn {
+        height: 34px !important;
+        padding: 0 13px !important;
+        border: 1px solid var(--ady-line-strong, #CBD5E1) !important;
+        border-radius: 8px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-size: 12.5px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, border-color 140ms ease !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-tpl-btn {
+        background: #0F172A !important;
+        border-color: rgba(148, 163, 184, .28) !important;
+        color: #E2E8F0 !important;
+      }
+      html.ady-redesign .ady-tpl-btn:hover {
+        background: rgba(15, 23, 42, .05) !important;
+      }
+      html.ady-redesign .ady-tpl-btn.primary {
+        background: #2563EB !important;
+        border-color: #2563EB !important;
+        color: #FFFFFF !important;
+      }
+      html.ady-redesign .ady-tpl-btn.primary:hover {
+        background: #1D4ED8 !important;
+      }
+      html.ady-redesign .ady-tpl-btn.danger {
+        margin-left: auto !important;
+        color: #DC2626 !important;
+        border-color: rgba(220, 38, 38, .35) !important;
+      }
+      html.ady-redesign .ady-tpl-btn.danger:hover {
+        background: #FEF2F2 !important;
+      }
+      html.ady-redesign .ady-tpl-empty {
+        padding: 18px 8px !important;
+        font-size: 12.5px !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+        text-align: center !important;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html.ady-redesign #rl-sub-left .messageListItem,
         html.ady-redesign .ady-storage-modal,
@@ -6058,6 +6338,12 @@
     }
 
     if (event.key === 'Escape') {
+      const tpl = document.querySelector('.ady-tpl-backdrop.is-open');
+      if (tpl) {
+        tpl.classList.remove('is-open');
+        event.preventDefault();
+        return;
+      }
       const hotkeys = document.querySelector('.ady-hotkeys-backdrop.is-open');
       if (hotkeys) {
         hotkeys.classList.remove('is-open');
@@ -6074,7 +6360,7 @@
 
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (isEditableTarget(event.target)) return;
-    if (composeOpen || document.querySelector('.ady-storage-backdrop.is-open')) return;
+    if (composeOpen || document.querySelector('.ady-storage-backdrop.is-open, .ady-tpl-backdrop.is-open')) return;
 
     if (event.key === '?' || (event.shiftKey && event.code === 'Slash')) {
       toggleHotkeysModal();
@@ -8462,6 +8748,18 @@
       if (!group) {
         group = document.createElement('div');
         group.className = 'ady-compose-option-toggles';
+        const tplBtn = document.createElement('button');
+        tplBtn.type = 'button';
+        tplBtn.className = 'ady-compose-opt-btn ady-compose-tpl-btn';
+        tplBtn.title = 'Шаблоны писем';
+        tplBtn.setAttribute('aria-label', 'Шаблоны писем');
+        tplBtn.innerHTML = getActionIcon('fileText');
+        tplBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openTemplatesModal(compose);
+        });
+        group.appendChild(tplBtn);
         defs.forEach((def) => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -8493,6 +8791,284 @@
         btn.setAttribute('aria-pressed', checked ? 'true' : 'false');
       });
     });
+  }
+
+  const DEFAULT_TEMPLATES = [
+    {
+      id: 'tpl-report-request',
+      name: 'Запрос отчёта',
+      to: '',
+      subject: 'Запрос информации / отчёта',
+      body: 'Добрый день!\n\nПросим направить актуальные сведения в срок до ___.___.202__ г.\n\nС уважением,'
+    },
+    {
+      id: 'tpl-received',
+      name: 'Подтверждение получения',
+      to: '',
+      subject: 'Материалы получены',
+      body: 'Добрый день!\n\nСпасибо, материалы получены и приняты в работу.\n\nС уважением,'
+    }
+  ];
+
+  function loadMailTemplates() {
+    try {
+      const raw = GM_getValue(KEYS.templates, null);
+      if (raw === null || raw === undefined) return DEFAULT_TEMPLATES.map((t) => ({ ...t }));
+      const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      return Array.isArray(parsed) ? parsed : DEFAULT_TEMPLATES.map((t) => ({ ...t }));
+    } catch {
+      return DEFAULT_TEMPLATES.map((t) => ({ ...t }));
+    }
+  }
+
+  function saveMailTemplates(list) {
+    try {
+      GM_setValue(KEYS.templates, JSON.stringify(list));
+    } catch (err) {
+      console.warn('[AdygMail Renew] Не удалось сохранить шаблоны:', err);
+    }
+  }
+
+  function plainTextToHtml(text) {
+    const escaped = String(text || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    return escaped.replace(/\n/g, '<br>');
+  }
+
+  function insertTemplateIntoCompose(compose, tpl, mode = 'replace') {
+    const targetCompose = compose && compose.isConnected ? compose : document.querySelector('.b-compose:not(.hide)');
+    if (!targetCompose) return;
+
+    if (tpl.subject) {
+      const subjectInput = targetCompose.querySelector('input[data-bind*="subject"], .b-header input[type="text"]:not([readonly])');
+      if (subjectInput) {
+        if (mode === 'replace' || !subjectInput.value.trim()) {
+          subjectInput.value = tpl.subject;
+          subjectInput.dispatchEvent(new Event('input', { bubbles: true }));
+          subjectInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
+
+    if (tpl.to && tpl.to.trim()) {
+      const recipients = tpl.to.split(/[,;]+/).map((s) => s.trim()).filter(Boolean);
+      const toInput = targetCompose.querySelector('.inputosaurus-input input, input[data-bind*="to"]');
+      if (toInput && recipients.length) {
+        recipients.forEach((email) => {
+          toInput.focus();
+          toInput.value = email;
+          toInput.dispatchEvent(new Event('input', { bubbles: true }));
+          toInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+          toInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+          toInput.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      }
+    }
+
+    const html = plainTextToHtml(tpl.body || '');
+    const pageWindow = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+    const ck = pageWindow?.CKEDITOR;
+    let inserted = false;
+    if (ck?.instances) {
+      const inst = Object.values(ck.instances).find((i) => i && i.element && targetCompose.contains(i.element.$))
+        || Object.values(ck.instances)[0];
+      if (inst) {
+        if (mode === 'append') {
+          const current = inst.getData() || '';
+          inst.setData(current ? `${current}<br><br>${html}` : html);
+        } else {
+          inst.setData(html);
+        }
+        inst.fire?.('change');
+        inserted = true;
+      }
+    }
+    if (!inserted) {
+      const editable = targetCompose.querySelector('[contenteditable="true"], .cke_editable');
+      if (editable) {
+        editable.innerHTML = mode === 'append' && editable.innerHTML.trim()
+          ? `${editable.innerHTML}<br><br>${html}`
+          : html;
+        editable.dispatchEvent(new Event('input', { bubbles: true }));
+        inserted = true;
+      }
+    }
+    if (!inserted) {
+      const textarea = targetCompose.querySelector('textarea');
+      if (textarea) {
+        textarea.value = mode === 'append' && textarea.value.trim()
+          ? `${textarea.value}\n\n${tpl.body || ''}`
+          : (tpl.body || '');
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        textarea.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  }
+
+  function openTemplatesModal(compose) {
+    let backdrop = document.querySelector('.ady-tpl-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'ady-tpl-backdrop';
+      backdrop.innerHTML = `
+        <div class="ady-tpl-modal" role="dialog" aria-modal="true" aria-label="Шаблоны писем">
+          <div class="ady-tpl-head">
+            <h3 class="ady-tpl-title">Шаблоны писем</h3>
+            <button type="button" class="ady-tpl-close" aria-label="Закрыть">${getActionIcon('closeX')}</button>
+          </div>
+          <div class="ady-tpl-body">
+            <div class="ady-tpl-side">
+              <input type="text" class="ady-tpl-search" placeholder="Поиск шаблона…">
+              <div class="ady-tpl-list"></div>
+              <button type="button" class="ady-tpl-new-btn">+ Новый шаблон</button>
+            </div>
+            <div class="ady-tpl-editor">
+              <label class="ady-tpl-field">
+                <span class="ady-tpl-label">Название</span>
+                <input type="text" class="ady-tpl-input" data-field="name" placeholder="Например: Запрос отчёта">
+              </label>
+              <label class="ady-tpl-field">
+                <span class="ady-tpl-label">Получатели (необязательно, через запятую)</span>
+                <input type="text" class="ady-tpl-input" data-field="to" placeholder="email1@..., email2@...">
+              </label>
+              <label class="ady-tpl-field">
+                <span class="ady-tpl-label">Тема</span>
+                <input type="text" class="ady-tpl-input" data-field="subject" placeholder="Тема письма">
+              </label>
+              <label class="ady-tpl-field grow">
+                <span class="ady-tpl-label">Текст письма</span>
+                <textarea class="ady-tpl-textarea" data-field="body" placeholder="Текст шаблона…"></textarea>
+              </label>
+              <div class="ady-tpl-actions">
+                <button type="button" class="ady-tpl-btn primary" data-action="replace">Вставить</button>
+                <button type="button" class="ady-tpl-btn" data-action="append">Добавить в конец</button>
+                <button type="button" class="ady-tpl-btn" data-action="save">Сохранить</button>
+                <button type="button" class="ady-tpl-btn danger" data-action="delete">Удалить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop) backdrop.classList.remove('is-open');
+      });
+      backdrop.querySelector('.ady-tpl-close')?.addEventListener('click', () => {
+        backdrop.classList.remove('is-open');
+      });
+      document.body.appendChild(backdrop);
+    }
+
+    backdrop._adyCompose = compose;
+    let templates = loadMailTemplates();
+    let selectedId = templates[0]?.id || null;
+
+    const searchInput = backdrop.querySelector('.ady-tpl-search');
+    const listEl = backdrop.querySelector('.ady-tpl-list');
+    const fName = backdrop.querySelector('[data-field="name"]');
+    const fTo = backdrop.querySelector('[data-field="to"]');
+    const fSubject = backdrop.querySelector('[data-field="subject"]');
+    const fBody = backdrop.querySelector('[data-field="body"]');
+
+    const fillEditor = () => {
+      const tpl = templates.find((t) => t.id === selectedId);
+      fName.value = tpl?.name || '';
+      fTo.value = tpl?.to || '';
+      fSubject.value = tpl?.subject || '';
+      fBody.value = tpl?.body || '';
+    };
+
+    const renderList = () => {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const filtered = q
+        ? templates.filter((t) => `${t.name} ${t.subject} ${t.body}`.toLowerCase().includes(q))
+        : templates;
+      listEl.innerHTML = '';
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'ady-tpl-empty';
+        empty.textContent = 'Шаблонов не найдено';
+        listEl.appendChild(empty);
+        return;
+      }
+      filtered.forEach((tpl) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = `ady-tpl-item${tpl.id === selectedId ? ' is-active' : ''}`;
+        const n = document.createElement('span');
+        n.className = 'ady-tpl-item-name';
+        n.textContent = tpl.name || 'Без названия';
+        const s = document.createElement('span');
+        s.className = 'ady-tpl-item-sub';
+        s.textContent = tpl.subject || tpl.body || 'Пустой шаблон';
+        item.append(n, s);
+        item.addEventListener('click', () => {
+          selectedId = tpl.id;
+          fillEditor();
+          renderList();
+        });
+        listEl.appendChild(item);
+      });
+    };
+
+    const saveCurrent = () => {
+      const data = {
+        name: fName.value.trim() || 'Новый шаблон',
+        to: fTo.value.trim(),
+        subject: fSubject.value.trim(),
+        body: fBody.value
+      };
+      const idx = templates.findIndex((t) => t.id === selectedId);
+      if (idx >= 0) {
+        templates[idx] = { ...templates[idx], ...data };
+      } else {
+        const newTpl = { id: `tpl-${Date.now()}`, ...data };
+        templates.unshift(newTpl);
+        selectedId = newTpl.id;
+      }
+      saveMailTemplates(templates);
+      renderList();
+      return templates.find((t) => t.id === selectedId);
+    };
+
+    searchInput.oninput = renderList;
+    backdrop.querySelector('.ady-tpl-new-btn').onclick = () => {
+      const newTpl = { id: `tpl-${Date.now()}`, name: 'Новый шаблон', to: '', subject: '', body: '' };
+      templates.unshift(newTpl);
+      selectedId = newTpl.id;
+      saveMailTemplates(templates);
+      fillEditor();
+      renderList();
+      fName.focus();
+      fName.select();
+    };
+    backdrop.querySelector('[data-action="save"]').onclick = () => {
+      saveCurrent();
+    };
+    backdrop.querySelector('[data-action="delete"]').onclick = () => {
+      if (!selectedId) return;
+      templates = templates.filter((t) => t.id !== selectedId);
+      selectedId = templates[0]?.id || null;
+      saveMailTemplates(templates);
+      fillEditor();
+      renderList();
+    };
+    backdrop.querySelector('[data-action="replace"]').onclick = () => {
+      const tpl = saveCurrent();
+      if (tpl) insertTemplateIntoCompose(backdrop._adyCompose, tpl, 'replace');
+      backdrop.classList.remove('is-open');
+    };
+    backdrop.querySelector('[data-action="append"]').onclick = () => {
+      const tpl = saveCurrent();
+      if (tpl) insertTemplateIntoCompose(backdrop._adyCompose, tpl, 'append');
+      backdrop.classList.remove('is-open');
+    };
+
+    searchInput.value = '';
+    fillEditor();
+    renderList();
+    backdrop.classList.add('is-open');
   }
 
   function startAutoRefresh() {
