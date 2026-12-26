@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.3
+// @version      4.4.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -10960,7 +10960,8 @@
       return e.clientX >= r.left && e.clientX <= r.left + 32 && e.clientY >= r.top && e.clientY <= r.bottom;
     };
     const toggleSingleMessageSeen = (item) => {
-      const ko = window.ko;
+      const pageWin = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+      const ko = pageWin.ko || window.ko;
       if (!ko || !item) return;
       const vm = ko.dataFor(item);
       const ctx = ko.contextFor(item);
