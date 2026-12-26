@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.3
+// @version      3.6.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.6.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -244,6 +244,7 @@
       ,monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>'
       ,info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
       ,star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+      ,starOff: '<path d="M8.34 8.34 2 9.27l5 4.87L5.82 21 12 17.77 18.18 21l-.59-3.43"/><path d="M18.42 12.76 22 9.27l-6.91-1L12 2l-1.44 2.91"/><line x1="2" x2="22" y1="2" y2="22"/>'
       ,chevronDown: '<path d="m6 9 6 6 6-6"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
@@ -9762,8 +9763,15 @@
       if (/listunsetseen/.test(bind) || text.includes('непрочитан')) iconName = 'mail';
       else if (/listsetallseen/.test(bind) || text.includes('все как прочитан')) iconName = 'checkCheck';
       else if (/listsetseen/.test(bind) || text.includes('прочитан')) iconName = 'mailOpen';
-      else if (/listunsetflags/.test(bind) || text.includes('снять флаг')) iconName = 'flagOff';
-      else if (/listsetflags/.test(bind) || text.includes('флаг')) iconName = 'flag';
+      else if (/listunsetflags/.test(bind) || text.includes('снять флаг') || text.includes('убрать звёзд')) {
+        iconName = 'starOff';
+        const labelEl = anchor.querySelector('.i18n');
+        if (labelEl && labelEl.textContent.trim() !== 'Убрать звёздочку') labelEl.textContent = 'Убрать звёздочку';
+      } else if (/listsetflags/.test(bind) || text.includes('флаг') || text.includes('звёзд')) {
+        iconName = 'star';
+        const labelEl = anchor.querySelector('.i18n');
+        if (labelEl && labelEl.textContent.trim() !== 'Отметить звёздочкой') labelEl.textContent = 'Отметить звёздочкой';
+      }
       else if (/forward/.test(bind) || text.includes('пересла')) iconName = 'forward';
       else if (/delete/.test(bind) || text.includes('удал')) iconName = 'trash';
       else if (/clear/.test(bind) || text.includes('очист')) iconName = 'fire';
