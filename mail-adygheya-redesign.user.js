@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.9
+// @version      3.3.10
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.3.9] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.3.10] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3902,6 +3902,174 @@
         stroke-linejoin: round !important;
       }
 
+      /* Modern account system dropdown (#rl-right .RL-SystemDropDown .g-ui-menu) */
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu.dropdown-menu {
+        min-width: 260px !important;
+        max-width: 310px !important;
+        margin: 8px 0 0 !important;
+        padding: 6px !important;
+        border: 1px solid var(--ady-line, #E2E8F0) !important;
+        border-radius: 14px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .14), 0 3px 10px rgba(15, 23, 42, .06) !important;
+        overflow: hidden !important;
+        transform-origin: top right !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu.dropdown-menu {
+        background: #1E2433 !important;
+        border-color: rgba(148, 163, 184, .2) !important;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, .45), 0 3px 10px rgba(0, 0, 0, .25) !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.divider {
+        height: 1px !important;
+        margin: 6px 8px !important;
+        padding: 0 !important;
+        background: var(--ady-line, #E2E8F0) !important;
+        border: 0 !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.divider {
+        background: rgba(148, 163, 184, .18) !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        margin: 1px 0 !important;
+        padding: 9px 11px !important;
+        border-radius: 9px !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        line-height: 1.3 !important;
+        text-decoration: none !important;
+        text-shadow: none !important;
+        transition: background 140ms ease, color 140ms ease !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem {
+        color: #E2E8F0 !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem:hover,
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem:focus {
+        background: rgba(15, 23, 42, .055) !important;
+        background-image: none !important;
+        color: var(--ady-ink, #0F172A) !important;
+        outline: none !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem:hover,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem:focus {
+        background: rgba(255, 255, 255, .08) !important;
+        color: #F8FAFC !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 18px !important;
+        height: 18px !important;
+        flex: 0 0 18px !important;
+        margin: 0 !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+        background: transparent !important;
+        background-image: none !important;
+        opacity: 1 !important;
+        transition: color 140ms ease, background 140ms ease !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem i.icon-user {
+        display: none !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.e-link.menuitem i svg.ady-inline-icon {
+        width: 16px !important;
+        height: 16px !important;
+        stroke: currentColor !important;
+        stroke-width: 1.9 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      /* Account header row */
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item {
+        padding: 10px 11px !important;
+        border-radius: 10px !important;
+        background: rgba(37, 99, 235, .055) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item {
+        background: rgba(59, 130, 246, .12) !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:hover,
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:focus {
+        background: rgba(37, 99, 235, .1) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:hover,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item:focus {
+        background: rgba(59, 130, 246, .18) !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item > i.icon-ok {
+        width: 30px !important;
+        height: 30px !important;
+        flex: 0 0 30px !important;
+        border-radius: 50% !important;
+        background: #DBEAFE !important;
+        color: #2563EB !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item > i.icon-ok {
+        background: rgba(59, 130, 246, .25) !important;
+        color: #93C5FD !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item > i.icon-ok svg.ady-inline-icon {
+        width: 16px !important;
+        height: 16px !important;
+        stroke-width: 2 !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item .email-title {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item .email-title {
+        color: #F8FAFC !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item.current::after {
+        content: '' !important;
+        width: 16px !important;
+        height: 16px !important;
+        flex: 0 0 16px !important;
+        background-color: #2563EB !important;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat !important;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a.account-item.current::after {
+        background-color: #60A5FA !important;
+      }
+      /* Logout subtle danger accent */
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:hover,
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:focus {
+        background: #FEF2F2 !important;
+        color: #DC2626 !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:hover i,
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:focus i {
+        color: #DC2626 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:hover,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:focus {
+        background: rgba(239, 68, 68, .16) !important;
+        color: #FCA5A5 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:hover i,
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:focus i {
+        color: #FCA5A5 !important;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html.ady-redesign #rl-sub-left .messageListItem,
         html.ady-redesign .ady-storage-modal,
@@ -7747,9 +7915,19 @@
       icons.forEach((svg, index) => { if (index > 0) svg.remove(); });
     });
 
+    document.querySelectorAll('#rl-right .g-ui-menu a.e-link.menuitem').forEach((link) => {
+      link.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE && /^[\s\u00a0]+$/.test(node.textContent || '')) {
+          node.textContent = '';
+        }
+      });
+    });
+
     document.querySelectorAll('#rl-right .g-ui-menu i').forEach((icon) => {
       const classes = icon.className;
-      const iconName = classes.includes('icon-ok') ? 'check'
+      const inAccountItem = Boolean(icon.closest('a.account-item'));
+      const iconName = (inAccountItem && classes.includes('icon-ok')) ? 'user'
+        : classes.includes('icon-ok') ? 'check'
         : classes.includes('icon-cog') ? 'settings'
         : classes.includes('icon-user') ? 'user'
         : classes.includes('icon-plus') ? 'userAdd'
@@ -7764,8 +7942,13 @@
       icon.innerHTML = getActionIcon(iconName);
       icon.classList.add('ady-icon-replaced');
       icon.dataset.adyActionIcon = iconName;
-      icon.style.setProperty('background', 'transparent', 'important');
-      icon.style.setProperty('background-image', 'none', 'important');
+      if (inAccountItem && classes.includes('icon-ok')) {
+        icon.style.removeProperty('background');
+        icon.style.setProperty('background-image', 'none', 'important');
+      } else {
+        icon.style.setProperty('background', 'transparent', 'important');
+        icon.style.setProperty('background-image', 'none', 'important');
+      }
     });
     // Message-view actions live in a separate dropdown, outside #rl-sub-left.
     // Identify actions by RainLoop's stable i18n keys, not their translated labels.
