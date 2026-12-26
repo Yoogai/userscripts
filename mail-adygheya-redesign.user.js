@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.2
+// @version      3.5.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4291,21 +4291,52 @@
         border-radius: 10px !important;
       }
       /* Generic RainLoop dropdown menus */
-      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu {
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu {
         background: var(--ady-paper-strong) !important;
-        border-color: var(--ady-line-strong) !important;
+        border: 1px solid var(--ady-line-strong) !important;
         box-shadow: 0 16px 40px rgba(0, 0, 0, .48) !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a {
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu li {
+        background: transparent !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a,
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li.e-item > a.e-link.menuitem,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu li.e-item > a.e-link.menuitem {
+        background: transparent !important;
+        background-image: none !important;
         color: var(--ady-ink-soft) !important;
+        text-shadow: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a:hover,
-      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a:focus {
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a:focus,
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li.e-item > a.e-link.menuitem:hover,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu li.e-item > a.e-link.menuitem:hover {
         background: rgba(255, 255, 255, .08) !important;
+        background-image: none !important;
         color: var(--ady-ink) !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu .divider {
-        background: var(--ady-line) !important;
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li.disabled > a,
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a.disabled,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu li.disabled > a.e-link.menuitem,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu li > a.e-link.menuitem.disabled {
+        color: rgba(148, 163, 184, .42) !important;
+        background: transparent !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu .divider,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu .divider {
+        height: 1px !important;
+        margin: 5px 8px !important;
+        background: var(--ady-line-strong) !important;
+        border: 0 !important;
+        border-top: 0 !important;
+        border-bottom: 0 !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .dropdown-menu li > a i,
+      html.ady-redesign[data-ady-theme="dark"] .g-ui-menu li > a i {
+        color: inherit !important;
       }
       /* Compose modal & CKEditor chrome in dark mode */
       html.ady-redesign[data-ady-theme="dark"] .b-compose,
