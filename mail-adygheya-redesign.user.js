@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.8.0
+// @version      3.8.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.8.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.8.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -5804,10 +5804,74 @@
       html.ady-redesign[data-ady-theme="dark"] .cke_float .cke_button_icon {
         filter: invert(.85) !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] .b-compose input.ui-autocomplete-input {
+      html.ady-redesign[data-ady-theme="dark"] .b-compose input.ui-autocomplete-input,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose li.inputosaurus-input,
+      html.ady-redesign[data-ady-theme="dark"] .b-compose .inputosaurus-container li.inputosaurus-input {
         background: transparent !important;
+        border-color: transparent !important;
         color: var(--ady-ink) !important;
         box-shadow: none !important;
+      }
+      /* Fix CKEditor button height, hover shift & highlight clipping (light & dark) */
+      html.ady-redesign .b-compose a.cke_button,
+      html.ady-redesign .cke_float a.cke_button {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        padding: 0 5px !important;
+        margin: 0 1px !important;
+        border: 1px solid transparent !important;
+        border-radius: 6px !important;
+        box-sizing: border-box !important;
+        gap: 3px !important;
+        float: left !important;
+        vertical-align: middle !important;
+        box-shadow: none !important;
+        transition: background 120ms ease, border-color 120ms ease !important;
+      }
+      html.ady-redesign .b-compose a.cke_button .cke_button_icon,
+      html.ady-redesign .cke_float a.cke_button .cke_button_icon {
+        float: none !important;
+        margin: 0 !important;
+        width: 16px !important;
+        height: 16px !important;
+        flex: 0 0 16px !important;
+      }
+      html.ady-redesign .b-compose a.cke_button .cke_button_arrow,
+      html.ady-redesign .cke_float a.cke_button .cke_button_arrow {
+        margin: 0 !important;
+        vertical-align: middle !important;
+      }
+      html.ady-redesign .b-compose a.cke_button_off:hover,
+      html.ady-redesign .b-compose a.cke_button_on,
+      html.ady-redesign .cke_float a.cke_button_off:hover,
+      html.ady-redesign .cke_float a.cke_button_on {
+        padding: 0 5px !important;
+        margin: 0 1px !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        background: rgba(148, 163, 184, .18) !important;
+        box-shadow: none !important;
+      }
+      /* Fix .modal-header Send/Save button text centering (no left gap from hidden <i> / gap) */
+      html.ady-redesign .b-compose .b-header-toolbar .button-send,
+      html.ady-redesign .b-compose .b-header-toolbar .button-save,
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0 !important;
+        padding: 0 16px !important;
+        min-width: 0 !important;
+        text-align: center !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-send .btn-text,
+      html.ady-redesign .b-compose .b-header-toolbar .button-save .btn-text,
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete .btn-text {
+        margin: 0 !important;
+        padding: 0 !important;
+        text-indent: 0 !important;
       }
       /* Contacts pane & pager contrast (light & dark) */
       html.ady-redesign .e-pagenator .e-page-number {
