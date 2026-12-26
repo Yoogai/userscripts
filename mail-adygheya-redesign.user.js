@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.1
+// @version      3.3.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.1] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -227,6 +227,10 @@
       ,alertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>'
       ,mailCheck: '<path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m16 19 2 2 4-4"/>'
       ,bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
+      ,minus: '<path d="M5 12h14"/>'
+      ,maximize2: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>'
+      ,minimize2: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>'
+      ,closeX: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
   }
@@ -3170,10 +3174,19 @@
         box-shadow: none !important;
         padding: 10px 14px !important;
       }
-      html.ady-redesign .b-compose .b-header-toolbar .close-custom {
+      html.ady-redesign .b-compose.ady-compose-expanded {
+        width: calc(100vw - 32px) !important;
+        height: calc(100vh - 32px) !important;
+        max-height: calc(100vh - 32px) !important;
+      }
+      html.ady-redesign .b-compose .b-header .g-ui-table > .e-row:first-child {
+        display: none !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom,
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom,
+      html.ady-redesign .ady-compose-expand-btn {
         position: absolute !important;
-        top: 11px !important;
-        right: 12px !important;
+        top: 10px !important;
         z-index: 20 !important;
         display: inline-flex !important;
         align-items: center !important;
@@ -3181,18 +3194,37 @@
         width: 28px !important;
         height: 28px !important;
         margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
         border-radius: 7px !important;
-        font-size: 22px !important;
-        line-height: 1 !important;
+        background: transparent !important;
+        color: var(--ady-ink-soft) !important;
+        opacity: .75 !important;
+        cursor: pointer !important;
+        text-decoration: none !important;
+        transition: background 140ms ease, color 140ms ease, opacity 140ms ease !important;
       }
-      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom {
-        position: absolute !important;
-        top: 11px !important;
-        right: 42px !important;
-        z-index: 20 !important;
-        margin: 0 !important;
-        width: 28px !important;
-        height: 28px !important;
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom { right: 12px !important; font-size: 0 !important; }
+      html.ady-redesign .ady-compose-expand-btn { right: 44px !important; }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom { right: 76px !important; }
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom::before { content: none !important; display: none !important; }
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom svg,
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom svg,
+      html.ady-redesign .ady-compose-expand-btn svg {
+        width: 16px !important;
+        height: 16px !important;
+        stroke: currentColor !important;
+        stroke-width: 1.9 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom:hover,
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom:hover,
+      html.ady-redesign .ady-compose-expand-btn:hover {
+        background: var(--ady-panel) !important;
+        color: var(--ady-ink) !important;
+        opacity: 1 !important;
       }
       /* Hide old Contacts & More dropdown next to "От" */
       html.ady-redesign .b-compose .b-header .btn-group:has(> a[data-bind*="contactsCommand"]),
@@ -3514,7 +3546,7 @@
       html.ady-redesign .b-compose .b-header {
         background: var(--ady-paper-strong) !important;
         border-bottom: 1px solid var(--ady-line) !important;
-        padding: 10px 76px 10px 16px !important;
+        padding: 10px 116px 10px 16px !important;
       }
       html.ady-redesign .b-compose .b-header input[type="text"],
       html.ady-redesign .b-compose .b-header .input-block-level,
@@ -7610,6 +7642,44 @@
     document.querySelectorAll('.b-compose').forEach((compose) => {
       const footer = compose.querySelector(':scope > .modal-header.b-header-toolbar');
       if (!footer) return;
+
+      // Unify top-right window controls (−, ⤢, ×) with crisp Lucide SVGs.
+      const minBtn = footer.querySelector('.minimize-custom');
+      if (minBtn && !minBtn.querySelector('svg')) {
+        minBtn.innerHTML = getActionIcon('minus');
+        minBtn.setAttribute('aria-label', 'Свернуть');
+        minBtn.title = 'Свернуть';
+      }
+      const closeBtn = footer.querySelector('.close-custom');
+      if (closeBtn && !closeBtn.querySelector('svg')) {
+        closeBtn.innerHTML = getActionIcon('closeX');
+        closeBtn.setAttribute('aria-label', 'Закрыть');
+        closeBtn.title = 'Закрыть';
+      }
+      let expandBtn = footer.querySelector(':scope > .ady-compose-expand-btn');
+      if (!expandBtn) {
+        expandBtn = document.createElement('button');
+        expandBtn.type = 'button';
+        expandBtn.className = 'ady-compose-expand-btn';
+        expandBtn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const expanded = compose.classList.toggle('ady-compose-expanded');
+          expandBtn.innerHTML = getActionIcon(expanded ? 'minimize2' : 'maximize2');
+          const label = expanded ? 'Обычный размер' : 'На весь экран';
+          expandBtn.title = label;
+          expandBtn.setAttribute('aria-label', label);
+          window.dispatchEvent(new Event('resize'));
+        });
+        footer.appendChild(expandBtn);
+      }
+      const isExpanded = compose.classList.contains('ady-compose-expanded');
+      if (!expandBtn.querySelector('svg')) {
+        expandBtn.innerHTML = getActionIcon(isExpanded ? 'minimize2' : 'maximize2');
+      }
+      const expandLabel = isExpanded ? 'Обычный размер' : 'На весь экран';
+      expandBtn.title = expandLabel;
+      expandBtn.setAttribute('aria-label', expandLabel);
       const defs = [
         { bind: 'markAsImportant', title: 'Отметить как важное', icon: 'alertCircle' },
         { bind: 'requestReadReceipt', title: 'Запрос о прочтении письма', icon: 'mailCheck' },
