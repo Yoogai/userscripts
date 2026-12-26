@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.8
+// @version      3.5.9
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.8] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.9] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4322,9 +4322,71 @@
         color: var(--ady-ink) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right,
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView {
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .b-message-view-wrapper,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .b-footer {
         background: var(--ady-paper) !important;
+        border-color: var(--ady-line) !important;
         color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .message-fixed-button-toolbar {
+        background: rgba(22, 27, 38, .92) !important;
+        border-color: var(--ady-line) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .message-fixed-button-toolbar .btn {
+        color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .message-fixed-button-toolbar .btn:hover {
+        background: rgba(255, 255, 255, .08) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .message-fixed-button-toolbar .caret {
+        border-top-color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right ul[aria-labelledby="more-view-dropdown-id"] div {
+        background: transparent !important;
+      }
+      /* Modern Edit Draft button (.buttonEdit) */
+      html.ady-redesign #rl-sub-right a.btn.buttonEdit,
+      html.ady-redesign #rl-sub-right a.btn.btn-success.buttonEdit {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 34px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        border: 1px solid #2563EB !important;
+        border-radius: 8px !important;
+        background: #2563EB !important;
+        background-image: none !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 2px 6px rgba(37, 99, 235, .28) !important;
+        text-shadow: none !important;
+        transition: background 140ms ease, border-color 140ms ease !important;
+      }
+      html.ady-redesign #rl-sub-right a.btn.buttonEdit:hover,
+      html.ady-redesign #rl-sub-right a.btn.btn-success.buttonEdit:hover {
+        background: #1D4ED8 !important;
+        border-color: #1D4ED8 !important;
+      }
+      html.ady-redesign #rl-sub-right a.btn.buttonEdit i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 15px !important;
+        height: 15px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+      }
+      html.ady-redesign #rl-sub-right a.btn.buttonEdit svg {
+        width: 15px !important;
+        height: 15px !important;
+        stroke: currentColor !important;
+        stroke-width: 2 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .subject,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .sender,
@@ -9316,6 +9378,13 @@
         btn.innerHTML = getActionIcon('closeX');
         btn.title = btn.title || 'Закрыть письмо';
         btn.setAttribute('aria-label', 'Закрыть письмо');
+      }
+    });
+    document.querySelectorAll('#rl-sub-right a.btn.buttonEdit i').forEach((icon) => {
+      if (icon.dataset.adyEditIcon !== 'edit' || !icon.querySelector('svg')) {
+        icon.dataset.adyEditIcon = 'edit';
+        icon.innerHTML = getActionIcon('edit');
+        icon.classList.add('ady-icon-replaced');
       }
     });
     document.querySelectorAll('#rl-sub-left .second-toolbar .close-input-wrp a.close').forEach((btn) => {
