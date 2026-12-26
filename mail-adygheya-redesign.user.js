@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.2
+// @version      4.4.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6337,7 +6337,7 @@
         border-radius: 0 !important;
         transform: none !important;
         box-shadow: none !important;
-        padding: 14px 20px 6px !important;
+        padding: 14px 20px 6px 36px !important;
         font-size: 12px !important;
         font-weight: 700 !important;
         letter-spacing: 0.01em !important;
@@ -6372,21 +6372,71 @@
         column-gap: 10px !important;
         height: 48px !important;
         min-height: 48px !important;
-        padding: 0 20px 0 14px !important;
+        padding: 0 20px 0 36px !important;
         box-sizing: border-box !important;
       }
-      /* Unread blue dot on the far-left edge */
-      html.ady-redesign #rl-sub-left .messageListItem.unseen > .wrapper::before {
+      /* Mail.ru clickable read/unread dot (left of avatar; hit zone 0..32px handled via delegation) */
+      html.ady-redesign #rl-sub-left .messageListItem > .wrapper::before {
         content: '' !important;
         position: absolute !important;
-        left: 5px !important;
+        left: 16px !important;
         top: 50% !important;
-        width: 6px !important;
-        height: 6px !important;
+        width: 8px !important;
+        height: 8px !important;
         border-radius: 50% !important;
-        background: #3B82F6 !important;
-        transform: translateY(-50%) !important;
+        background: transparent !important;
+        opacity: 0 !important;
+        transform: translateY(-50%) scale(1) !important;
+        transition: opacity 120ms ease, background 120ms ease, transform 120ms ease !important;
         pointer-events: none !important;
+        z-index: 3 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen > .wrapper::before {
+        background: #3B82F6 !important;
+        opacity: 1 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen):hover > .wrapper::before {
+        background: var(--ady-muted, #8C8E94) !important;
+        opacity: 0.72 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem.unseen[data-ady-dot-hover="1"] > .wrapper::before {
+        background: #60A5FA !important;
+        opacity: 1 !important;
+        transform: translateY(-50%) scale(1.2) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen)[data-ady-dot-hover="1"] > .wrapper::before {
+        background: var(--ady-ink-soft, #B8BBC2) !important;
+        opacity: 1 !important;
+        transform: translateY(-50%) scale(1.2) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem[data-ady-dot-hover="1"] > .wrapper {
+        cursor: pointer !important;
+      }
+      html.ady-redesign #ady-read-dot-tip {
+        position: fixed !important;
+        z-index: 25000 !important;
+        padding: 6px 10px !important;
+        border-radius: 6px !important;
+        background: #2C2C2E !important;
+        color: #E7E8EA !important;
+        border: 1px solid #424348 !important;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, .4) !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        font-size: 12px !important;
+        font-weight: 500 !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        pointer-events: none !important;
+        opacity: 0 !important;
+        transition: opacity 100ms ease !important;
+      }
+      html.ady-redesign[data-ady-theme="light"] #ady-read-dot-tip {
+        background: #1E293B !important;
+        color: #F8FAFC !important;
+        border-color: rgba(255, 255, 255, .1) !important;
+      }
+      html.ady-redesign #ady-read-dot-tip.is-visible {
+        opacity: 1 !important;
       }
       /* Avatar <-> checkbox slot */
       html.ady-redesign #rl-sub-left .messageListItem .checkedParent {
@@ -10884,7 +10934,99 @@
   function installMailruStateWatchers() {
     if (window.__adyMailruWatchersInstalled) return;
     window.__adyMailruWatchersInstalled = true;
+
+    // Mail.ru clickable read/unread dot (left 0..32px of .messageListItem > .wrapper)
+    let activeDotRow = null;
+    const ensureDotTip = () => {
+      let tip = document.getElementById('ady-read-dot-tip');
+      if (!tip) {
+        tip = document.createElement('div');
+        tip.id = 'ady-read-dot-tip';
+        document.body.appendChild(tip);
+      }
+      return tip;
+    };
+    const clearDotHover = () => {
+      if (activeDotRow) {
+        activeDotRow.removeAttribute('data-ady-dot-hover');
+        activeDotRow = null;
+      }
+      const tip = document.getElementById('ady-read-dot-tip');
+      if (tip) tip.classList.remove('is-visible');
+    };
+    const isInReadDotZone = (e, wrapper) => {
+      if (!wrapper) return false;
+      const r = wrapper.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.left + 32 && e.clientY >= r.top && e.clientY <= r.bottom;
+    };
+    const toggleSingleMessageSeen = (item) => {
+      const ko = window.ko;
+      if (!ko || !item) return;
+      const vm = ko.dataFor(item);
+      const ctx = ko.contextFor(item);
+      const p = ctx && ctx.$parent;
+      if (!vm || !p || typeof vm.unseen !== 'function' || typeof vm.checked !== 'function') return;
+      const list = typeof p.messageList === 'function' ? p.messageList() : [];
+      const prevChecked = list.map((m) => [m, typeof m.checked === 'function' ? Boolean(m.checked()) : false]);
+      const wasUnseen = Boolean(vm.unseen());
+      try {
+        prevChecked.forEach(([m]) => {
+          if (typeof m.checked === 'function') m.checked(m === vm);
+        });
+        if (wasUnseen && typeof p.listSetSeen === 'function') {
+          p.listSetSeen();
+        } else if (!wasUnseen && typeof p.listUnsetSeen === 'function') {
+          p.listUnsetSeen();
+        }
+      } finally {
+        setTimeout(() => {
+          prevChecked.forEach(([m, c]) => {
+            if (typeof m.checked === 'function') m.checked(c);
+          });
+          syncMailruMessageOpenState();
+        }, 0);
+      }
+    };
+    document.addEventListener('scroll', clearDotHover, { capture: true, passive: true });
+    document.addEventListener('mouseleave', clearDotHover, { passive: true });
+    document.addEventListener('mousemove', (e) => {
+      const wrapper = e.target.closest?.('#rl-sub-left .messageListItem > .wrapper');
+      const item = wrapper?.parentElement;
+      if (!wrapper || !item || !isInReadDotZone(e, wrapper)) {
+        clearDotHover();
+        return;
+      }
+      if (activeDotRow !== item) {
+        if (activeDotRow) activeDotRow.removeAttribute('data-ady-dot-hover');
+        activeDotRow = item;
+        item.setAttribute('data-ady-dot-hover', '1');
+      }
+      const tip = ensureDotTip();
+      const isUnseen = item.classList.contains('unseen');
+      tip.textContent = isUnseen ? 'Пометить прочитанным' : 'Пометить непрочитанным';
+      const wr = wrapper.getBoundingClientRect();
+      tip.style.left = `${Math.max(8, Math.round(wr.left - 8))}px`;
+      tip.style.top = `${Math.round(wr.bottom + 4)}px`;
+      tip.classList.add('is-visible');
+    }, { passive: true });
+    document.addEventListener('mousedown', (e) => {
+      const wrapper = e.target.closest?.('#rl-sub-left .messageListItem > .wrapper');
+      if (wrapper && isInReadDotZone(e, wrapper)) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      }
+    }, true);
     document.addEventListener('click', (e) => {
+      const wrapper = e.target.closest?.('#rl-sub-left .messageListItem > .wrapper');
+      if (wrapper && isInReadDotZone(e, wrapper)) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        toggleSingleMessageSeen(wrapper.parentElement);
+        clearDotHover();
+        return;
+      }
       if (e.target.closest?.('#rl-left .e-link')) {
         if (document.documentElement.classList.contains('ady-mail-message-open')) {
           const closeBtn = document.querySelector('#rl-sub-right .messageItemHeader .subjectParent button.close');
