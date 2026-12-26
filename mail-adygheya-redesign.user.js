@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.86
+// @version      3.1.87
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.86] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.87] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3075,11 +3075,39 @@
     }).format(size) + ' ' + units[unit];
   }
 
+  const infiniteListState = {
+    folderKey: '',
+    baseLimit: 30,
+    extraLimit: 0,
+    maxLimit: 300,
+    lastTotal: 0,
+    lastCount: 0,
+    savedScrollTop: null,
+    pending: false
+  };
+
   function installQuotaHook() {
     if (quotaHookInstalled) return;
     const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     if (typeof page?.rl?.addHook !== 'function') return;
     page.rl.addHook('ajax-default-response', (action, data) => {
+      if (action === 'MessageList' && data?.Result) {
+        infiniteListState.lastTotal = Number(data.Result.MessageCount ?? 0);
+        infiniteListState.lastCount = Array.isArray(data.Result['@Collection']) ? data.Result['@Collection'].length : 0;
+        if (infiniteListState.pending) {
+          const restoreY = infiniteListState.savedScrollTop;
+          infiniteListState.pending = false;
+          infiniteListState.savedScrollTop = null;
+          if (restoreY !== null) {
+            requestAnimationFrame(() => {
+              const fresh = getMessageListScrollTarget();
+              if (fresh) fresh.scrollTop = restoreY;
+            });
+          }
+          window.setTimeout(() => { infiniteScrollBusy = false; }, 250);
+        }
+        return;
+      }
       if (action !== 'Quota') return;
       synchronizeQuotaAccount();
       const result = data?.Result;
@@ -3094,10 +3122,23 @@
       quotaWaitForAccount = false;
       requestAnimationFrame(updateQuotaPanel);
     });
-    page.rl.addHook('ajax-default-request', (_action, params) => {
+    page.rl.addHook('ajax-default-request', (action, params) => {
       if (params && typeof params === 'object') {
         if (params.Token) storageApiState.token = String(params.Token);
         if (params.XToken) storageApiState.xToken = String(params.XToken);
+        if (action === 'MessageList') {
+          const key = `${params.Folder || ''}|${params.Search || ''}|${params.UseThreads || 0}`;
+          if (key !== infiniteListState.folderKey) {
+            infiniteListState.folderKey = key;
+            infiniteListState.extraLimit = 0;
+            infiniteListState.baseLimit = Math.max(10, Number(params.Limit) || 30);
+            infiniteListState.pending = false;
+            infiniteListState.savedScrollTop = null;
+          }
+          if (Number(params.Offset || 0) === 0 && infiniteListState.extraLimit > 0) {
+            params.Limit = Math.min(infiniteListState.maxLimit, infiniteListState.baseLimit + infiniteListState.extraLimit);
+          }
+        }
       }
     });
     quotaHookInstalled = true;
@@ -6626,27 +6667,37 @@
     if (!target || target === infiniteScrollTarget) return;
     infiniteScrollTarget = target;
     target.addEventListener('scroll', () => {
-      if (!isRedesignRuntimeActive() || infiniteScrollBusy || target.scrollHeight <= target.clientHeight) return;
+      if (!isRedesignRuntimeActive() || infiniteScrollBusy || infiniteListState.pending || target.scrollHeight <= target.clientHeight) return;
       if (target.scrollTop + target.clientHeight < target.scrollHeight - 80) return;
+
       const pager = getPaginator();
-      if (!pager) return;
-      const current = pager.querySelector('.e-page.current');
-      const currentNumber = Number(current?.textContent.trim()) || 1;
-      const entries = pageEntries(pager);
-      const next = entries.find((entry) => entry.number === currentNumber + 1) || entries.find((entry) => entry.number > currentNumber);
-      if (!next?.el) return;
+      const currentNumber = Number(pager?.querySelector('.e-page.current')?.textContent.trim()) || 1;
+      // Only auto-expand when viewing page 1 (Offset = 0), so manual pagination keeps working.
+      if (currentNumber !== 1) return;
+
+      const nextLimit = infiniteListState.baseLimit + infiniteListState.extraLimit + infiniteListState.baseLimit;
+      const loadedAll = infiniteListState.lastTotal > 0 && infiniteListState.lastCount >= infiniteListState.lastTotal;
+      if (loadedAll || infiniteListState.baseLimit + infiniteListState.extraLimit >= infiniteListState.maxLimit) return;
+
+      const reloadBtn = document.querySelector('#rl-sub-left .buttonReload');
+      if (!reloadBtn) return;
+
       infiniteScrollBusy = true;
-      target.scrollTop = 0;
-      const outer = document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content');
-      if (outer && outer !== target) outer.scrollTop = 0;
-      next.el.click();
+      infiniteListState.pending = true;
+      infiniteListState.savedScrollTop = target.scrollTop;
+      infiniteListState.extraLimit = Math.min(
+        infiniteListState.maxLimit - infiniteListState.baseLimit,
+        nextLimit - infiniteListState.baseLimit
+      );
+      reloadBtn.click();
+
       window.setTimeout(() => {
+        if (infiniteListState.pending) {
+          infiniteListState.pending = false;
+          infiniteListState.savedScrollTop = null;
+        }
         infiniteScrollBusy = false;
-        const fresh = getMessageListScrollTarget();
-        if (fresh) fresh.scrollTop = 0;
-        const freshOuter = document.querySelector('#rl-sub-left .b-message-list-wrapper > .b-content');
-        if (freshOuter && freshOuter !== fresh) freshOuter.scrollTop = 0;
-      }, 1800);
+      }, 2500);
     }, { passive: true });
   }
 
