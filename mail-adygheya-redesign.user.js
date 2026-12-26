@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.4
+// @version      3.5.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.4] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4415,11 +4415,24 @@
         color: #0F172A !important;
       }
       /* Confirmation modal & storage cleaner dark mode */
+      html.ady-redesign[data-ady-theme="dark"] .modal,
+      html.ady-redesign[data-ady-theme="dark"] .modal .modal-header,
+      html.ady-redesign[data-ady-theme="dark"] .modal .modal-body,
       html.ady-redesign[data-ady-theme="dark"] .modal.b-ask-content,
       html.ady-redesign[data-ady-theme="dark"] .ady-storage-modal {
         background: var(--ady-paper-strong) !important;
         border-color: var(--ady-line-strong) !important;
         color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .modal .modal-header .close {
+        color: var(--ady-ink-soft) !important;
+        text-shadow: none !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .modal .modal-footer {
+        background: var(--ady-paper) !important;
+        border-color: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+        box-shadow: none !important;
       }
 
       /* Modern advanced search modal (.modal.b-advanced-search-content) */
