@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.8.1
+// @version      3.8.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.8.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.8.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2294,8 +2294,17 @@
         box-shadow: none !important;
       }
       html.ady-redesign #rl-sub-right .b-message-view-wrapper .messageItem {
-        max-width: 860px !important;
-        margin-inline: auto !important;
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign #rl-sub-right .b-message-view-wrapper .messageItem > .pane {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-right .b-message-view-wrapper .messageItem > .content.g-scrollbox {
+        right: 0 !important;
+        overflow-y: auto !important;
+        scrollbar-width: thin !important;
       }
       html.ady-redesign #rl-sub-right .b-message-view-backdrop,
       html.ady-redesign #rl-sub-right .b-message-view-iframe { background: var(--ady-paper-strong) !important; }
@@ -4852,7 +4861,8 @@
         border: 1px solid var(--ady-line) !important;
         border-radius: 10px !important;
         padding: 22px 26px !important;
-        margin: 18px 24px !important;
+        max-width: 860px !important;
+        margin: 20px auto !important;
         box-shadow: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-x-div-type="html"],
