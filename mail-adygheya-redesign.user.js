@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.88
+// @version      3.1.89
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.88] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.89] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -1134,6 +1134,46 @@
         justify-content: center !important;
         gap: 4px !important;
         margin: 0 !important;
+      }
+      html.ady-redesign:not(.ady-show-pager) #rl-sub-left .b-footer.thm-message-list-bottom-toolbar > .pull-right {
+        display: none !important;
+      }
+      html.ady-redesign .ady-list-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--ady-muted);
+        user-select: none;
+        transition: opacity 180ms ease;
+      }
+      html.ady-redesign.ady-show-pager .ady-list-status {
+        display: none !important;
+      }
+      html.ady-redesign .ady-list-spinner {
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--ady-line-strong);
+        border-top-color: var(--ady-navy);
+        border-radius: 50%;
+        animation: adySpin .7s linear infinite;
+      }
+      html.ady-redesign .ady-list-pager-btn {
+        padding: 3px 9px;
+        border: 1px solid var(--ady-line-strong);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ady-ink-soft);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+      }
+      html.ady-redesign .ady-list-pager-btn:hover {
+        border-color: var(--ady-navy);
+        background: var(--ady-blue-soft);
+        color: var(--ady-navy);
       }
       html.ady-redesign #rl-sub-left .e-pagenator .e-page,
       html.ady-redesign #rl-sub-left .e-pagenator .ady-page-arrow {
@@ -2932,6 +2972,55 @@
         color: var(--ady-muted);
         font-size: 13px;
       }
+
+      /* Smooth UI motion */
+      @keyframes adySpin {
+        to { transform: rotate(360deg); }
+      }
+      @keyframes adyItemIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes adyModalIn {
+        from { opacity: 0; transform: translateY(8px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes adyMenuIn {
+        from { opacity: 0; transform: translateY(-4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      html.ady-redesign #rl-sub-left .messageListItem {
+        animation: adyItemIn 180ms cubic-bezier(.22, 1, .36, 1) both;
+        transition: background 140ms ease, border-color 140ms ease, box-shadow 140ms ease !important;
+      }
+      html.ady-redesign .ady-storage-backdrop.is-open .ady-storage-modal,
+      html.ady-redesign .ady-recipient-editor-backdrop.is-open .ady-recipient-editor {
+        animation: adyModalIn 180ms cubic-bezier(.22, 1, .36, 1) both;
+      }
+      html.ady-redesign #rl-sub-left .dropdown.open > .dropdown-menu,
+      html.ady-redesign #rl-sub-right .dropdown.open > .dropdown-menu {
+        animation: adyMenuIn 140ms cubic-bezier(.22, 1, .36, 1) both;
+      }
+      html.ady-redesign #rl-left .e-link,
+      html.ady-redesign #rl-sub-left .btn,
+      html.ady-redesign .ady-storage-btn,
+      html.ady-redesign .ady-storage-chip {
+        transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease !important;
+      }
+      html.ady-redesign #rl-sub-left .btn:active:not(.disabled),
+      html.ady-redesign .ady-storage-btn:active:not(:disabled) {
+        transform: scale(.97);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html.ady-redesign #rl-sub-left .messageListItem,
+        html.ady-redesign .ady-storage-modal,
+        html.ady-redesign .ady-recipient-editor,
+        html.ady-redesign .dropdown-menu,
+        html.ady-redesign .ady-list-spinner {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
     }
   `;
   document.documentElement.appendChild(style);
@@ -3086,6 +3175,37 @@
     pending: false
   };
 
+  function updateListFooterStatus() {
+    if (!isRedesignRuntimeActive()) return;
+    const footer = document.querySelector('#rl-sub-left .b-footer.thm-message-list-bottom-toolbar');
+    if (!footer) return;
+    let status = footer.querySelector(':scope > .ady-list-status');
+    if (!status) {
+      status = document.createElement('div');
+      status.className = 'ady-list-status';
+      footer.appendChild(status);
+    }
+    if (infiniteListState.pending) {
+      status.innerHTML = '<span class="ady-list-spinner" aria-hidden="true"></span><span>Загрузка ещё писем…</span>';
+      return;
+    }
+    const domCount = document.querySelectorAll('#rl-sub-left .messageListItem').length;
+    const shown = infiniteListState.lastCount || domCount;
+    const total = infiniteListState.lastTotal;
+    if (total > 0 && shown >= total) {
+      status.textContent = `Показаны все ${total}`;
+      return;
+    }
+    if (shown >= infiniteListState.maxLimit && total > shown) {
+      status.innerHTML = `<span>Показано ${shown} из ${total}</span><button type="button" class="ady-list-pager-btn">Показать страницы</button>`;
+      status.querySelector('.ady-list-pager-btn')?.addEventListener('click', () => {
+        document.documentElement.classList.add('ady-show-pager');
+      }, { once: true });
+      return;
+    }
+    status.textContent = total > 0 ? `Показано ${shown} из ${total}` : (shown > 0 ? `Показано ${shown}` : '');
+  }
+
   function installQuotaHook() {
     if (quotaHookInstalled) return;
     const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
@@ -3108,6 +3228,7 @@
           }
           window.setTimeout(() => { infiniteScrollBusy = false; }, 250);
         }
+        requestAnimationFrame(updateListFooterStatus);
         return;
       }
       if (action !== 'Quota') return;
@@ -6687,11 +6808,13 @@
         nextLimit - infiniteListState.baseLimit
       );
       reloadBtn.click();
+      updateListFooterStatus();
 
       window.setTimeout(() => {
         if (infiniteListState.pending) {
           infiniteListState.pending = false;
           infiniteListState.savedScrollTop = null;
+          updateListFooterStatus();
         }
         infiniteScrollBusy = false;
       }, 2500);
@@ -6756,6 +6879,7 @@
       decorateAttachments();
       positionMessageButtons();
       decoratePaginator();
+      updateListFooterStatus();
       startInfiniteScroll();
       installRecipientMenu();
       startAutoRefresh();
