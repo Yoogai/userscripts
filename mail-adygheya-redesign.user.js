@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.87
+// @version      3.1.88
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.87] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.88] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3099,10 +3099,12 @@
           infiniteListState.pending = false;
           infiniteListState.savedScrollTop = null;
           if (restoreY !== null) {
-            requestAnimationFrame(() => {
+            const restoreScroll = () => {
               const fresh = getMessageListScrollTarget();
               if (fresh) fresh.scrollTop = restoreY;
-            });
+            };
+            requestAnimationFrame(restoreScroll);
+            window.setTimeout(restoreScroll, 120);
           }
           window.setTimeout(() => { infiniteScrollBusy = false; }, 250);
         }
@@ -3127,7 +3129,7 @@
         if (params.Token) storageApiState.token = String(params.Token);
         if (params.XToken) storageApiState.xToken = String(params.XToken);
         if (action === 'MessageList') {
-          const key = `${params.Folder || ''}|${params.Search || ''}|${params.UseThreads || 0}`;
+          const key = `${params.Folder || ''}|${params.Search || ''}|${params.UseThreads || 0}|${params.Offset || 0}`;
           if (key !== infiniteListState.folderKey) {
             infiniteListState.folderKey = key;
             infiniteListState.extraLimit = 0;
@@ -3135,7 +3137,7 @@
             infiniteListState.pending = false;
             infiniteListState.savedScrollTop = null;
           }
-          if (Number(params.Offset || 0) === 0 && infiniteListState.extraLimit > 0) {
+          if (infiniteListState.extraLimit > 0) {
             params.Limit = Math.min(infiniteListState.maxLimit, infiniteListState.baseLimit + infiniteListState.extraLimit);
           }
         }
@@ -6669,11 +6671,6 @@
     target.addEventListener('scroll', () => {
       if (!isRedesignRuntimeActive() || infiniteScrollBusy || infiniteListState.pending || target.scrollHeight <= target.clientHeight) return;
       if (target.scrollTop + target.clientHeight < target.scrollHeight - 80) return;
-
-      const pager = getPaginator();
-      const currentNumber = Number(pager?.querySelector('.e-page.current')?.textContent.trim()) || 1;
-      // Only auto-expand when viewing page 1 (Offset = 0), so manual pagination keeps working.
-      if (currentNumber !== 1) return;
 
       const nextLimit = infiniteListState.baseLimit + infiniteListState.extraLimit + infiniteListState.baseLimit;
       const loadedAll = infiniteListState.lastTotal > 0 && infiniteListState.lastCount >= infiniteListState.lastTotal;
