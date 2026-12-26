@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.5
+// @version      3.5.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.5] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4321,15 +4321,56 @@
         border-color: var(--ady-line-strong) !important;
         color: var(--ady-ink-soft) !important;
       }
+      /* Modern close button on open message header */
+      html.ady-redesign #rl-sub-right .messageItemHeader button.close,
+      html.ady-redesign #rl-sub-right .messageItemHeader button.close.command {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 30px !important;
+        height: 30px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: var(--ady-muted, #64748B) !important;
+        font-size: 0 !important;
+        line-height: 1 !important;
+        text-shadow: none !important;
+        opacity: 1 !important;
+        transition: background 140ms ease, color 140ms ease !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader button.close:hover {
+        background: rgba(15, 23, 42, .07) !important;
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageItemHeader button.close:hover {
+        background: rgba(148, 163, 184, .18) !important;
+        color: var(--ady-ink, #F1F5F9) !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader button.close svg {
+        width: 16px !important;
+        height: 16px !important;
+        stroke: currentColor !important;
+        stroke-width: 2 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+      }
       /* Approach A: email body sits on a soft muted light paper card for perfect HTML readability */
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent,
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part {
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent:not(.ady-empty-body),
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part:not(.ady-empty-body) {
         background: #EEF1F6 !important;
         color: #0F172A !important;
         border-radius: 12px !important;
         padding: 16px 20px !important;
         margin: 12px 16px !important;
         box-shadow: 0 2px 10px rgba(0, 0, 0, .24) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent.ady-empty-body,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part.ady-empty-body,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part:empty {
+        display: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView iframe {
         background: #EEF1F6 !important;
@@ -9206,6 +9247,19 @@
         icon.dataset.adySearchIcon = 'search';
         icon.innerHTML = getActionIcon('search');
       }
+    });
+    document.querySelectorAll('#rl-sub-right .messageItemHeader button.close').forEach((btn) => {
+      if (btn.dataset.adyCloseIcon !== 'closeX' || !btn.querySelector('svg')) {
+        btn.dataset.adyCloseIcon = 'closeX';
+        btn.innerHTML = getActionIcon('closeX');
+        btn.title = btn.title || 'Закрыть письмо';
+        btn.setAttribute('aria-label', 'Закрыть письмо');
+      }
+    });
+    document.querySelectorAll('#rl-sub-right .messageView .bodyParent, #rl-sub-right .messageView .b-text-part').forEach((el) => {
+      const hasMedia = Boolean(el.querySelector('img, table, iframe, video, svg'));
+      const text = (el.textContent || '').replace(/[\s\u00a0]+/g, '');
+      el.classList.toggle('ady-empty-body', !hasMedia && text.length === 0);
     });
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
