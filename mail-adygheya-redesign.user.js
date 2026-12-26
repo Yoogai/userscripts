@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.4.1
+// @version      3.4.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.4.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.4.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4507,6 +4507,94 @@
         font-size: 12.5px !important;
         color: var(--ady-ink-soft, #64748B) !important;
         text-align: center !important;
+      }
+
+      /* Floating bulk actions bar (#rl-sub-left) */
+      html.ady-redesign .ady-bulk-bar {
+        position: fixed !important;
+        bottom: 18px !important;
+        left: 50% !important;
+        transform: translate(-50%, 16px) !important;
+        z-index: 22000 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 7px 10px !important;
+        border: 1px solid rgba(15, 23, 42, .14) !important;
+        border-radius: 14px !important;
+        background: rgba(15, 23, 42, .94) !important;
+        color: #F8FAFC !important;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .28), 0 4px 12px rgba(15, 23, 42, .16) !important;
+        backdrop-filter: blur(10px) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+        transition: opacity 160ms ease, transform 180ms cubic-bezier(.16, 1, .3, 1) !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      }
+      html.ady-redesign .ady-bulk-bar.is-open {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: translate(-50%, 0) !important;
+      }
+      html.ady-redesign:has(.b-compose:not(.hide)) .ady-bulk-bar,
+      html.ady-redesign:has(.ady-storage-backdrop.is-open) .ady-bulk-bar {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+      html.ady-redesign .ady-bulk-count {
+        display: inline-flex !important;
+        align-items: center !important;
+        height: 28px !important;
+        padding: 0 10px !important;
+        margin-right: 4px !important;
+        border-radius: 8px !important;
+        background: rgba(59, 130, 246, .24) !important;
+        color: #BFDBFE !important;
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign .ady-bulk-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        height: 30px !important;
+        padding: 0 10px !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        color: #E2E8F0 !important;
+        font-size: 12.5px !important;
+        font-weight: 500 !important;
+        white-space: nowrap !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, color 140ms ease !important;
+      }
+      html.ady-redesign .ady-bulk-btn:hover {
+        background: rgba(255, 255, 255, .12) !important;
+        color: #FFFFFF !important;
+      }
+      html.ady-redesign .ady-bulk-btn.danger:hover {
+        background: rgba(239, 68, 68, .25) !important;
+        color: #FCA5A5 !important;
+      }
+      html.ady-redesign .ady-bulk-btn[hidden] {
+        display: none !important;
+      }
+      html.ady-redesign .ady-bulk-btn svg {
+        width: 15px !important;
+        height: 15px !important;
+        stroke: currentColor !important;
+        stroke-width: 1.9 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign .ady-bulk-sep {
+        width: 1px !important;
+        height: 18px !important;
+        margin: 0 2px !important;
+        background: rgba(148, 163, 184, .28) !important;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -9070,6 +9158,129 @@
     renderList();
     backdrop.classList.add('is-open');
   }
+
+  function isMessageItemChecked(item) {
+    if (!item) return false;
+    return item.classList.contains('checked')
+      || Boolean(item.querySelector('.checkedParent .icon-checkbox-checked, .checkedParent input[type="checkbox"]:checked'));
+  }
+
+  function isViewingTrashFolder() {
+    const hash = decodeURIComponent(location.hash || '').toLowerCase();
+    const trash = String(storageApiState?.trashFolder || 'Trash').toLowerCase();
+    return hash.includes('/mailbox/' + trash) || /\/mailbox\/(trash|deleted|корзин)/i.test(hash);
+  }
+
+  function getMessageListItems() {
+    return [...document.querySelectorAll('#rl-sub-left .messageListItem')];
+  }
+
+  let lastCheckedMessageIndex = -1;
+  let bulkBarRaf = 0;
+
+  function ensureBulkBar() {
+    let bar = document.querySelector('.ady-bulk-bar');
+    if (bar) return bar;
+    bar = document.createElement('div');
+    bar.className = 'ady-bulk-bar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Групповые действия с письмами');
+    bar.innerHTML = `
+      <span class="ady-bulk-count">Выбрано: 0</span>
+      <button type="button" class="ady-bulk-btn" data-bulk="seen" title="Отметить как прочитанные">${getActionIcon('mailOpen')}<span>Прочитано</span></button>
+      <button type="button" class="ady-bulk-btn" data-bulk="unseen" title="Отметить как непрочитанные">${getActionIcon('mail')}<span>Не прочитано</span></button>
+      <button type="button" class="ady-bulk-btn" data-bulk="move" title="Переместить в папку">${getActionIcon('folderMove')}<span>В папку</span></button>
+      <button type="button" class="ady-bulk-btn danger" data-bulk="delete" title="В корзину">${getActionIcon('trash')}<span data-bulk-delete-label>В корзину</span></button>
+      <span class="ady-bulk-sep" aria-hidden="true"></span>
+      <button type="button" class="ady-bulk-btn" data-bulk="clear" title="Снять выделение">${getActionIcon('closeX')}</button>
+    `;
+    bar.addEventListener('click', (event) => {
+      const btn = event.target.closest?.('.ady-bulk-btn');
+      if (!btn) return;
+      const action = btn.dataset.bulk;
+      if (action === 'seen') {
+        document.querySelector('#rl-sub-left .dropdown-menu a[data-bind*="listSetSeen"]')?.click();
+      } else if (action === 'unseen') {
+        document.querySelector('#rl-sub-left .dropdown-menu a[data-bind*="listUnsetSeen"]')?.click();
+      } else if (action === 'move') {
+        clickVisibleButton(['#rl-sub-left > div > div.toolbar .buttonMove:not(.disabled)']);
+      } else if (action === 'delete') {
+        clickVisibleButton([
+          '#rl-sub-left > div > div.toolbar .btn[data-bind*="deleteCommand"]:not(.disabled)',
+          '#rl-sub-left > div > div.toolbar .buttonDelete:not(.disabled)'
+        ]);
+      } else if (action === 'clear') {
+        getMessageListItems().forEach((item) => {
+          if (isMessageItemChecked(item)) {
+            item.querySelector('.checkedParent')?.click();
+          }
+        });
+        lastCheckedMessageIndex = -1;
+      }
+      scheduleBulkBarSync();
+    });
+    document.body.appendChild(bar);
+    return bar;
+  }
+
+  function syncBulkBar() {
+    bulkBarRaf = 0;
+    if (!isRedesignRuntimeActive()) {
+      document.querySelector('.ady-bulk-bar')?.classList.remove('is-open');
+      return;
+    }
+    const items = getMessageListItems();
+    const checkedCount = items.reduce((sum, item) => sum + (isMessageItemChecked(item) ? 1 : 0), 0);
+    if (checkedCount === 0) {
+      document.querySelector('.ady-bulk-bar')?.classList.remove('is-open');
+      return;
+    }
+    const bar = ensureBulkBar();
+    const countEl = bar.querySelector('.ady-bulk-count');
+    if (countEl) countEl.textContent = `Выбрано: ${checkedCount}`;
+    const deleteLabel = bar.querySelector('[data-bulk-delete-label]');
+    const deleteBtn = bar.querySelector('[data-bulk="delete"]');
+    const inTrash = isViewingTrashFolder();
+    if (deleteLabel) deleteLabel.textContent = inTrash ? 'Удалить' : 'В корзину';
+    if (deleteBtn) deleteBtn.title = inTrash ? 'Удалить навсегда' : 'Переместить в корзину';
+    bar.classList.add('is-open');
+  }
+
+  function scheduleBulkBarSync() {
+    if (bulkBarRaf) return;
+    bulkBarRaf = requestAnimationFrame(syncBulkBar);
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!isRedesignRuntimeActive()) return;
+    const checkboxArea = event.target.closest?.('#rl-sub-left .messageListItem .checkedParent');
+    if (!checkboxArea) return;
+    const item = checkboxArea.closest('.messageListItem');
+    const items = getMessageListItems();
+    const currentIndex = items.indexOf(item);
+    if (currentIndex < 0) return;
+
+    if (event.shiftKey && lastCheckedMessageIndex >= 0 && lastCheckedMessageIndex !== currentIndex && lastCheckedMessageIndex < items.length) {
+      event.preventDefault();
+      event.stopPropagation();
+      const targetChecked = !isMessageItemChecked(item);
+      const start = Math.min(lastCheckedMessageIndex, currentIndex);
+      const end = Math.max(lastCheckedMessageIndex, currentIndex);
+      for (let i = start; i <= end; i += 1) {
+        const row = items[i];
+        if (isMessageItemChecked(row) !== targetChecked) {
+          row.querySelector('.checkedParent')?.click();
+        }
+      }
+      lastCheckedMessageIndex = currentIndex;
+    } else {
+      lastCheckedMessageIndex = currentIndex;
+    }
+    scheduleBulkBarSync();
+  }, true);
+
+  window.addEventListener('hashchange', scheduleBulkBarSync);
+  window.setInterval(scheduleBulkBarSync, 600);
 
   function startAutoRefresh() {
     if (autoRefreshTimer) return;
