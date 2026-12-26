@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.5
+// @version      3.6.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.6.5] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4315,19 +4315,23 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:hover {
         background: rgba(148, 163, 184, .06) !important;
       }
-      /* Unread: crisp 7px blue dot + bold bright text, NO heavy left border box */
+      /* Unread: crisp 6px blue dot cleanly left of checkbox, NO overlap */
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem {
+        padding-left: 10px !important;
+      }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen::before {
         content: '' !important;
         position: absolute !important;
-        left: 7px !important;
+        left: 5px !important;
         top: 50% !important;
         transform: translateY(-50%) !important;
-        width: 7px !important;
-        height: 7px !important;
+        width: 6px !important;
+        height: 6px !important;
         border-radius: 50% !important;
         background: #3B82F6 !important;
         box-shadow: 0 0 6px rgba(59, 130, 246, .55) !important;
         pointer-events: none !important;
+        z-index: 2 !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .sender,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .subject {
