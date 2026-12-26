@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.3.0
+// @version      4.3.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.3.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.3.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6391,7 +6391,7 @@
           column-gap: 8px !important;
         }
       }
-      /* ===== v4.2.0 Mail.ru-style opened email reader (top bar + left-aligned header + collapsed details) ===== */
+      /* ===== v4.3.1 Mail.ru-style opened email reader (top bar + left-aligned header + collapsed details) ===== */
       html.ady-redesign.ady-mail-message-open #rl-sub-right .message-fixed-button-toolbar {
         display: none !important;
       }
@@ -6411,10 +6411,10 @@
         left: 0 !important;
         right: 0 !important;
         top: 0 !important;
-        z-index: 20 !important;
+        z-index: 26 !important;
         display: flex !important;
         align-items: center !important;
-        gap: 2px !important;
+        gap: 4px !important;
         height: 58px !important;
         padding: 0 270px 0 20px !important;
         background: var(--ady-paper) !important;
@@ -10543,6 +10543,7 @@
         return it;
       };
       moreMenu.append(
+        mkMenuItem('Ответить всем', '#rl-sub-right .message-fixed-button-toolbar a[data-bind*="replyAllCommand"]'),
         mkMenuItem('Распечатать', '#rl-sub-right .message-fixed-button-toolbar a[data-bind*="printMessage"]'),
         mkMenuItem('В отдельном окне', '#rl-sub-right .message-fixed-button-toolbar a[data-bind*="viewPopupMessage"]'),
         mkMenuItem('Показать оригинал', '#rl-sub-right .message-fixed-button-toolbar a[data-bind*="viewViewLink"]'),
@@ -10584,17 +10585,13 @@
           setTimeout(syncMailruMessageOpenState, 150);
         }),
         unsubBtn,
-        mkSep(),
+        moreWrap,
         mkBtn('Ответить', '<path d="m9 14-5-5 5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>', () => {
           triggerReaderCommand('#rl-sub-right .message-fixed-button-toolbar a[data-bind*="replyCommand"]');
         }),
-        mkBtn('Всем', '<path d="m7 14-5-5 5-5"/><path d="m13 14-5-5 5-5"/><path d="M22 20v-7a4 4 0 0 0-4-4H8"/>', () => {
-          triggerReaderCommand('#rl-sub-right .message-fixed-button-toolbar a[data-bind*="replyAllCommand"]');
-        }, { title: 'Ответить всем' }),
         mkBtn('Переслать', '<path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>', () => {
           triggerReaderCommand('#rl-sub-right .message-fixed-button-toolbar a[data-bind*="forwardCommand"]');
         }),
-        moreWrap,
         Object.assign(document.createElement('span'), { className: 'ady-reader-bar-spacer' }),
         mkBtn('Предыдущее', '<path d="m18 15-6-6-6 6"/>', () => openAdjacentMessage(-1), { iconOnly: true, title: 'Предыдущее письмо' }),
         mkBtn('Следующее', '<path d="m6 9 6 6 6-6"/>', () => openAdjacentMessage(1), { iconOnly: true, title: 'Следующее письмо' })
@@ -10684,11 +10681,22 @@
     if (window.__adyMailruWatchersInstalled) return;
     window.__adyMailruWatchersInstalled = true;
     document.addEventListener('click', (e) => {
+      if (e.target.closest?.('#rl-left .e-link')) {
+        if (document.documentElement.classList.contains('ady-mail-message-open')) {
+          const closeBtn = document.querySelector('#rl-sub-right .messageItemHeader .subjectParent button.close');
+          if (closeBtn) closeBtn.click();
+          document.documentElement.classList.remove('ady-mail-message-open', 'ady-reader-scrolled');
+          readerScrollTarget = null;
+        }
+        setTimeout(syncMailruMessageOpenState, 80);
+        setTimeout(syncMailruMessageOpenState, 250);
+        return;
+      }
       if (e.target.closest?.('#rl-sub-right .messageItemHeader .infoParent')) {
         const hdr = e.target.closest('.messageItemHeader');
         if (hdr) hdr.dataset.adyShowDetails = hdr.dataset.adyShowDetails === '1' ? '0' : '1';
       }
-      if (e.target.closest?.('#rl-sub-left .messageListItem, #rl-sub-right button.close, #rl-sub-left .checkboxMessage, #rl-sub-left .checkboxCkeckAll, #rl-left .e-link')) {
+      if (e.target.closest?.('#rl-sub-left .messageListItem, #rl-sub-right button.close, #rl-sub-left .checkboxMessage, #rl-sub-left .checkboxCkeckAll')) {
         setTimeout(syncMailruMessageOpenState, 60);
         setTimeout(syncMailruMessageOpenState, 220);
       }
