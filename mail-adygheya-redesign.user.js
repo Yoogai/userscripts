@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.0.1
+// @version      4.0.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.0.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.0.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6142,8 +6142,16 @@
         flex: 0 0 28px !important;
         margin-left: 0 !important;
       }
+      /* Edge-to-edge Mail.ru message list (no card margins or leftover 18px dot padding) */
+      html.ady-redesign #rl-sub-left .content.g-scrollbox,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .content.g-scrollbox {
+        padding: 0 !important;
+      }
       /* Single-row Mail.ru message items with date group headers via ::before */
-      html.ady-redesign #rl-sub-left .messageListItem {
+      html.ady-redesign #rl-sub-left .messageListItem,
+      html.ady-redesign #rl-sub-left .messageListItem.unseen,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen {
         position: relative !important;
         height: auto !important;
         max-height: none !important;
@@ -6169,17 +6177,24 @@
       }
       html.ady-redesign #rl-sub-left .messageListItem[data-ady-date-group],
       html.ady-redesign #rl-sub-left .messageListItem.unseen[data-ady-date-group] {
-        margin-top: 2px !important;
+        margin-top: 0 !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem[data-ady-date-group]::before,
-      html.ady-redesign #rl-sub-left .messageListItem.unseen[data-ady-date-group]::before {
+      html.ady-redesign #rl-sub-left .messageListItem.unseen[data-ady-date-group]::before,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen[data-ady-date-group]::before {
         content: attr(data-ady-date-group) !important;
         position: static !important;
+        left: auto !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
         display: block !important;
         width: auto !important;
         height: auto !important;
+        border: 0 !important;
         border-radius: 0 !important;
         transform: none !important;
+        box-shadow: none !important;
         padding: 14px 20px 6px !important;
         font-size: 12px !important;
         font-weight: 700 !important;
