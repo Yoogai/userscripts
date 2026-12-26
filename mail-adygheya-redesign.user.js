@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.93
+// @version      3.1.94
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.93] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.94] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3635,12 +3635,157 @@
       folder: String(msg.Folder || folderName || ''),
       size: Number(msg.Size || 0),
       subject: String(msg.Subject || '(без темы)'),
-      from: Array.isArray(msg.From) ? msg.From.map((a) => a?.DisplayName || a?.Email || '').filter(Boolean).join(', ') : '',
+      from: Array.isArray(msg.From) ? msg.From.map((a) => a?.Name || a?.DisplayName || a?.Email || '').filter(Boolean).join(', ') : '',
       timestamp: parseStorageTimestamp(msg),
       hasAttachments: Boolean(msg.HasAttachments),
+      requestHash: String(msg.RequestHash || ''),
       attachments: null,
       attExpanded: false
     })).filter((m) => m.uid);
+  }
+
+  function getRainLoopSessionToken() {
+    const ajax = storageApiState.ajaxUrl || '';
+    let match = ajax.match(/q\[\]=\/([^/]+)\//);
+    if (match?.[1]) return match[1];
+    try {
+      const entries = getRainLoopPage()?.performance?.getEntriesByType?.('resource') || [];
+      for (let i = entries.length - 1; i >= 0; i -= 1) {
+        const name = String(entries[i]?.name || '');
+        if (!/\?\/Ajax\//i.test(name)) continue;
+        match = name.match(/q\[\]=\/([^/]+)\//);
+        if (match?.[1]) return match[1];
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function buildStorageEmlUrl(msg) {
+    const sessionToken = getRainLoopSessionToken();
+    if (!sessionToken || !msg?.requestHash) return '';
+    return `${location.origin}/?/Raw/&q[]=/${sessionToken}/Download/&q[]=/${msg.requestHash}`;
+  }
+
+  function sanitizeFilenamePart(value, fallback = 'mail') {
+    const cleaned = String(value || '')
+      .replace(/[<>:"/\\|?*\x00-\x1F]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 80);
+    return cleaned || fallback;
+  }
+
+  function buildStorageEmlPath(msg, usedNames) {
+    const folderLabel = sanitizeFilenamePart(translateStorageFolder(msg.folder), 'mail');
+    const datePrefix = msg.timestamp > 0
+      ? new Date(msg.timestamp * 1000).toISOString().slice(0, 10) + '_'
+      : '';
+    const subj = sanitizeFilenamePart(msg.subject, 'bez-temy');
+    const baseName = `${datePrefix}${subj}_${sanitizeFilenamePart(msg.uid, 'id')}.eml`;
+    return `${folderLabel}/${uniqueFilename(baseName, usedNames)}`;
+  }
+
+  async function downloadSelectedStorageEml() {
+    const backdrop = storageCleanerState.backdrop;
+    const progressEl = backdrop?.querySelector('.ady-storage-progress');
+    const emlBtn = backdrop?.querySelector('[data-storage-action="download-eml"]');
+    const byKey = new Map(storageCleanerState.messages.map((m) => [getStorageMsgKey(m), m]));
+    const selected = [];
+    storageCleanerState.selectedKeys.forEach((key) => {
+      const msg = byKey.get(key);
+      if (msg && msg.requestHash) selected.push(msg);
+    });
+    if (!selected.length) {
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = 'Нет выбранных писем со ссылкой на оригинал (.eml).';
+      }
+      return;
+    }
+    const sessionToken = getRainLoopSessionToken();
+    if (!sessionToken) {
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = 'Не найден токен сессии для скачивания .eml. Нажмите «Сканировать» ещё раз.';
+      }
+      return;
+    }
+
+    const CHUNK_LIMIT = 200 * 1024 * 1024;
+    const totalEstimated = selected.reduce((sum, m) => sum + (m.size || 0), 0);
+    const multiPart = totalEstimated > CHUNK_LIMIT;
+    const stamp = new Date().toISOString().slice(0, 10);
+    const usedNames = new Set();
+    const controller = new AbortController();
+    storageCleanerState.abortController = controller;
+    if (emlBtn) emlBtn.disabled = true;
+
+    let partIndex = 1;
+    let partBytes = 0;
+    let partEntries = [];
+    let savedFiles = 0;
+
+    const flushPart = async () => {
+      if (!partEntries.length) return;
+      const entries = partEntries;
+      partEntries = [];
+      partBytes = 0;
+      const currentPart = partIndex;
+      partIndex += 1;
+      const zipBlob = await createStoredZip(entries, (idx, total, name) => {
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = `Упаковка ZIP${multiPart ? ` (часть ${currentPart})` : ''} ${idx + 1} / ${total}: ${name}`;
+        }
+      });
+      const filename = multiPart
+        ? `mail-eml-${stamp}-part${currentPart}.zip`
+        : `mail-eml-${stamp}.zip`;
+      downloadBlob(zipBlob, filename);
+      savedFiles += entries.length;
+    };
+
+    try {
+      for (let i = 0; i < selected.length; i += 1) {
+        if (controller.signal.aborted) break;
+        const msg = selected[i];
+        const url = buildStorageEmlUrl(msg);
+        if (!url) continue;
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = `Скачивание .eml ${i + 1} / ${selected.length}: ${msg.subject}`;
+        }
+        const blob = await fetchAttachment({ name: `${msg.subject}.eml`, url });
+        if (partEntries.length > 0 && partBytes + blob.size > CHUNK_LIMIT) {
+          await flushPart();
+        }
+        partEntries.push({
+          name: buildStorageEmlPath(msg, usedNames),
+          blob
+        });
+        partBytes += blob.size;
+      }
+      if (!controller.signal.aborted) {
+        await flushPart();
+        if (progressEl) {
+          progressEl.hidden = false;
+          progressEl.textContent = `Готово: скачано ${savedFiles} писем в .eml (${partIndex - 1} ZIP).`;
+        }
+        showCopyToast?.(`Скачано писем (.eml): ${savedFiles}`);
+      } else if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = `Скачивание остановлено. Сохранено писем: ${savedFiles}.`;
+      }
+    } catch (err) {
+      if (progressEl) {
+        progressEl.hidden = false;
+        progressEl.textContent = `Ошибка скачивания .eml: ${err?.message || err}`;
+      }
+    } finally {
+      storageCleanerState.abortController = null;
+      if (emlBtn) emlBtn.disabled = false;
+      renderStorageModal();
+    }
   }
 
   async function scanFolderMessages(folderName, options = {}) {
@@ -4043,6 +4188,11 @@
       const hasAttSelected = [...storageCleanerState.selectedKeys].some((key) => byKey.get(key)?.hasAttachments);
       zipBtn.disabled = !hasAttSelected;
     }
+    const emlBtn = backdrop.querySelector('[data-storage-action="download-eml"]');
+    if (emlBtn) {
+      const hasEmlSelected = [...storageCleanerState.selectedKeys].some((key) => Boolean(byKey.get(key)?.requestHash));
+      emlBtn.disabled = !hasEmlSelected;
+    }
     const moveBtn = backdrop.querySelector('[data-storage-action="move-trash"]');
     const delBtn = backdrop.querySelector('[data-storage-action="delete-forever"]');
     if (moveBtn) moveBtn.disabled = selCount === 0;
@@ -4172,6 +4322,7 @@
           <span class="ady-storage-summary">Ничего не выбрано</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;" class="ady-storage-footer-actions">
             <button type="button" class="ady-storage-btn is-primary" data-storage-action="download-zip" disabled>Скачать вложения (ZIP)</button>
+            <button type="button" class="ady-storage-btn" data-storage-action="download-eml" disabled>Скачать письма (.eml)</button>
             <button type="button" class="ady-storage-btn" data-storage-action="move-trash" disabled>В корзину</button>
             <button type="button" class="ady-storage-btn is-danger" data-storage-action="delete-forever" disabled>Удалить навсегда</button>
             <button type="button" class="ady-storage-btn" data-storage-action="close">Закрыть</button>
@@ -4192,6 +4343,7 @@
         if (action === 'scan') runStorageScan();
         if (action === 'stop') storageCleanerState.abortController?.abort();
         if (action === 'download-zip') downloadSelectedStorageAttachments();
+        if (action === 'download-eml') downloadSelectedStorageEml();
         if (action === 'move-trash') deleteSelectedStorageMessages(false);
         if (action === 'delete-forever') deleteSelectedStorageMessages(true);
         return;
