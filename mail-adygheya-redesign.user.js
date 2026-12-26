@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.5
+// @version      3.2.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.5] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -221,6 +221,9 @@
       ,download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'
       ,folderMove: '<path d="M3 6h6l2 2h10v11H3Z"/><path d="M13 13h6"/><path d="m16 10 3 3-3 3"/>'
       ,fire: '<path d="M12 3c2 3 5 4 5 9a5 5 0 0 1-10 0c0-2 1-4 3-6 0 3 2 3 2 5 1-2 1-4 0-8Z"/>'
+      ,send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'
+      ,save: '<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/>'
+      ,paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
   }
@@ -3137,33 +3140,45 @@
         box-shadow: none !important;
         padding: 10px 14px !important;
       }
+      html.ady-redesign .b-compose .b-header-toolbar .button-send,
+      html.ady-redesign .b-compose .b-header-toolbar .button-save,
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 7px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        border-radius: 9px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-sizing: border-box !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        vertical-align: middle !important;
+        transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease !important;
+      }
       html.ady-redesign .b-compose .b-header-toolbar .button-send {
         background: #2563EB !important;
         border: 1px solid #2563EB !important;
-        border-radius: 8px !important;
         color: #FFFFFF !important;
-        font-weight: 600 !important;
-        text-shadow: none !important;
-        box-shadow: none !important;
-        padding: 6px 16px !important;
-        transition: background 140ms ease, transform 120ms ease !important;
+        padding: 0 16px !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-send:hover:not(.disabled) {
         background: #1D4ED8 !important;
         border-color: #1D4ED8 !important;
       }
-      html.ady-redesign .b-compose .b-header-toolbar .button-send:active:not(.disabled) {
+      html.ady-redesign .b-compose .b-header-toolbar .button-send:active:not(.disabled),
+      html.ady-redesign .b-compose .b-header-toolbar .button-save:active:not(.disabled),
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete:active:not(.disabled) {
         transform: scale(.97) !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-save {
         background: var(--ady-panel) !important;
         border: 1px solid var(--ady-line-strong) !important;
-        border-radius: 8px !important;
         color: var(--ady-ink) !important;
-        font-weight: 600 !important;
-        text-shadow: none !important;
-        box-shadow: none !important;
-        padding: 6px 14px !important;
+        padding: 0 14px !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-save:hover:not(.disabled) {
         border-color: var(--ady-navy) !important;
@@ -3171,19 +3186,37 @@
         color: var(--ady-navy) !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-delete {
+        width: 36px !important;
+        min-width: 36px !important;
+        padding: 0 !important;
         background: transparent !important;
         border: 1px solid var(--ady-line-strong) !important;
         color: #DC2626 !important;
-        box-shadow: none !important;
-        text-shadow: none !important;
-        border-radius: 8px !important;
       }
-      html.ady-redesign .b-compose .b-header-toolbar .button-delete i,
+      html.ady-redesign .b-compose .b-header-toolbar .button-send i,
+      html.ady-redesign .b-compose .b-header-toolbar .button-save i,
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-send svg,
+      html.ady-redesign .b-compose .b-header-toolbar .button-save svg,
       html.ady-redesign .b-compose .b-header-toolbar .button-delete svg,
       html.ady-redesign .b-compose .b-header-toolbar .button-delete .ady-inline-icon {
+        width: 16px !important;
+        height: 16px !important;
         color: currentColor !important;
         stroke: currentColor !important;
+        stroke-width: 1.9 !important;
         fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-delete.disabled {
         color: var(--ady-muted) !important;
@@ -3243,7 +3276,7 @@
         gap: 5px !important;
         height: 26px !important;
         margin: 0 !important;
-        padding: 0 6px 0 10px !important;
+        padding: 0 10px 0 5px !important;
         border: 1px solid color-mix(in srgb, var(--ady-navy) 22%, transparent) !important;
         border-radius: 999px !important;
         background: var(--ady-blue-soft) !important;
@@ -3257,6 +3290,7 @@
         border-color: var(--ady-navy) !important;
       }
       html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li:not(.inputosaurus-input) a {
+        order: -1 !important;
         position: static !important;
         top: auto !important;
         right: auto !important;
@@ -3266,7 +3300,7 @@
         flex: 0 0 16px !important;
         width: 16px !important;
         height: 16px !important;
-        margin: 0 0 0 2px !important;
+        margin: 0 2px 0 0 !important;
         border-radius: 50% !important;
         color: var(--ady-muted) !important;
         text-decoration: none !important;
@@ -3278,12 +3312,15 @@
         color: #DC2626 !important;
       }
       /* Mail.ru-style left-aligned "Прикрепить файл" button */
-      html.ady-redesign .b-compose .b-header .btn-group.pull-right:has(> a > i.icon-attachment) {
-        float: none !important;
+      html.ady-redesign .b-compose .b-header .btn-group.pull-right:has(> a > i.icon-attachment),
+      html.ady-redesign .b-compose .b-header .btn-group.pull-right:has(> a > i.ady-paperclip-icon) {
+        float: left !important;
+        clear: left !important;
         display: inline-flex !important;
-        margin: 2px 0 0 !important;
+        margin: 4px 0 0 !important;
       }
-      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment) {
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment),
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.ady-paperclip-icon) {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -3299,7 +3336,27 @@
         cursor: pointer !important;
         transition: border-color 140ms ease, background 140ms ease, color 140ms ease !important;
       }
-      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment)::after {
+      html.ady-redesign .b-compose .b-header a.btn i.ady-paperclip-icon {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 15px !important;
+        height: 15px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+      }
+      html.ady-redesign .b-compose .b-header a.btn i.ady-paperclip-icon svg {
+        width: 15px !important;
+        height: 15px !important;
+        stroke: currentColor !important;
+        stroke-width: 1.9 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment)::after,
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.ady-paperclip-icon)::after {
         content: "Прикрепить файл" !important;
         font-size: 12.5px !important;
         font-weight: 600 !important;
@@ -3307,7 +3364,8 @@
         color: inherit !important;
         white-space: nowrap !important;
       }
-      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment):hover {
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.icon-attachment):hover,
+      html.ady-redesign .b-compose .b-header a.btn:has(> i.ady-paperclip-icon):hover {
         border-color: var(--ady-navy) !important;
         background: var(--ady-blue-soft) !important;
         color: var(--ady-navy) !important;
@@ -7287,7 +7345,14 @@
       ['#rl-sub-left > div > div.toolbar .button-delete i', 'trash'],
       ['#rl-sub-left > div > div.toolbar .buttonMore i', 'more'],
       ['#rl-right .system-dropdown > i', 'user'],
+      ['.b-compose .b-header-toolbar .button-send i', 'send'],
+      ['.b-compose .b-header-toolbar .button-save i', 'save'],
+      ['.b-compose .b-header-toolbar .button-delete i', 'trash'],
+      ['.b-compose .b-header a.btn > i.icon-attachment', 'paperclip'],
     ];
+    document.querySelectorAll('.b-compose .b-header a.btn > i.icon-attachment').forEach((icon) => {
+      icon.classList.add('ady-paperclip-icon');
+    });
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
       if (!icon) continue;
