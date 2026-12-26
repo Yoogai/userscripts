@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.6
+// @version      3.5.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.6] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -211,9 +211,11 @@
       ,mobile: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'
       ,logout: '<path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>'
       ,mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
-      ,mailOpen: '<path d="M3 10V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><path d="m3 10 9 6 9-6"/><path d="M3 10v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>'
-      ,flag: '<path d="M5 22V4"/><path d="M5 4c5-3 9 3 14 0v10c-5 3-9-3-14 0"/>'
-      ,forward: '<path d="m15 17 5-5-5-5"/><path d="M20 12H4"/>'
+      ,mailOpen: '<path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>'
+      ,checkCheck: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>'
+      ,flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>'
+      ,flagOff: '<path d="M8 2c3 0 5 2 8 2s4-1 4-1v11"/><path d="M4 22V4"/><path d="M4 15s1-1 4-1 5 2 8 2"/><line x1="2" x2="22" y1="2" y2="22"/>'
+      ,forward: '<polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>'
       ,reply: '<path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6v1"/>'
       ,replyAll: '<path d="m11 17-5-5 5-5"/><path d="M6 12h9a5 5 0 0 1 5 5v2"/><path d="m6 7-5 5 5 5"/>'
       ,edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
@@ -1835,8 +1837,24 @@
       }
       html.ady-redesign #rl-sub-left .btn-group.dropdown ul .ady-menu-icon .ady-inline-icon {
         display: block !important;
-        width: 18px !important;
-        height: 18px !important;
+        width: 16px !important;
+        height: 16px !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.85 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-sub-left > div > div.toolbar .btn svg.ady-inline-icon,
+      html.ady-redesign #rl-sub-left .messageList > .toolbar .btn svg.ady-inline-icon {
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.85 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-sub-left .buttonMore svg.ady-inline-icon circle {
+        fill: currentColor !important;
       }
       /* Open message: its action menu is separate from the message-list menu. */
       html.ady-redesign ul[aria-labelledby="more-view-dropdown-id"] .e-link.menuitem {
@@ -9364,8 +9382,10 @@
 
       let iconName = 'more';
       if (/listunsetseen/.test(bind) || text.includes('непрочитан')) iconName = 'mail';
-      else if (/listsetseen|listsetallseen/.test(bind) || text.includes('прочитан')) iconName = 'mailOpen';
-      else if (/listsetflags|listunsetflags/.test(bind) || text.includes('флаг')) iconName = 'flag';
+      else if (/listsetallseen/.test(bind) || text.includes('все как прочитан')) iconName = 'checkCheck';
+      else if (/listsetseen/.test(bind) || text.includes('прочитан')) iconName = 'mailOpen';
+      else if (/listunsetflags/.test(bind) || text.includes('снять флаг')) iconName = 'flagOff';
+      else if (/listsetflags/.test(bind) || text.includes('флаг')) iconName = 'flag';
       else if (/forward/.test(bind) || text.includes('пересла')) iconName = 'forward';
       else if (/delete/.test(bind) || text.includes('удал')) iconName = 'trash';
       else if (/clear/.test(bind) || text.includes('очист')) iconName = 'fire';
