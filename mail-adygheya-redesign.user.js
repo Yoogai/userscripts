@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.1
+// @version      3.5.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.5.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4344,6 +4344,212 @@
         background: var(--ady-paper-strong) !important;
         border-color: var(--ady-line-strong) !important;
         color: var(--ady-ink) !important;
+      }
+
+      /* Modern advanced search modal (.modal.b-advanced-search-content) */
+      html.ady-redesign .modal.b-advanced-search-content {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: translate(-50%, -50%) !important;
+        width: min(620px, calc(100vw - 32px)) !important;
+        max-width: calc(100vw - 32px) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid var(--ady-line-strong, #CBD5E1) !important;
+        border-radius: 16px !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, .22), 0 4px 16px rgba(15, 23, 42, .08) !important;
+        overflow: hidden !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .modal.b-advanced-search-content {
+        box-shadow: 0 24px 64px rgba(0, 0, 0, .55) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 16px 20px !important;
+        border-bottom: 1px solid var(--ady-line, #E5E7EB) !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-header h3 {
+        margin: 0 !important;
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-header .close {
+        order: 2 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 30px !important;
+        height: 30px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        font-size: 20px !important;
+        line-height: 1 !important;
+        color: var(--ady-muted, #64748B) !important;
+        text-shadow: none !important;
+        opacity: 1 !important;
+        transition: background 140ms ease, color 140ms ease !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-header .close:hover {
+        background: rgba(148, 163, 184, .16) !important;
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-body {
+        padding: 20px !important;
+        max-height: calc(100vh - 180px) !important;
+        overflow-y: auto !important;
+        background: var(--ady-paper-strong, #FFFFFF) !important;
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-body > br {
+        display: none !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .form-horizontal {
+        margin: 0 !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .form-horizontal > .row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px 24px !important;
+        margin: 0 !important;
+      }
+      @media (max-width: 580px) {
+        html.ady-redesign .modal.b-advanced-search-content .form-horizontal > .row {
+          grid-template-columns: 1fr !important;
+        }
+      }
+      html.ady-redesign .modal.b-advanced-search-content .form-horizontal .span4 {
+        width: auto !important;
+        float: none !important;
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .control-group {
+        margin: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 5px !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .control-label {
+        float: none !important;
+        width: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        text-align: left !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: var(--ady-ink-soft, #475569) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .control-label:empty {
+        display: none !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .controls {
+        margin: 0 !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content input.uiInput,
+      html.ady-redesign .modal.b-advanced-search-content .e-select,
+      html.ady-redesign .modal.b-advanced-search-content .e-select select {
+        width: 100% !important;
+        height: 36px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content input.uiInput,
+      html.ady-redesign .modal.b-advanced-search-content .e-select select {
+        padding: 0 11px !important;
+        border: 1px solid var(--ady-line-strong, #CBD5E1) !important;
+        border-radius: 9px !important;
+        background: var(--ady-panel, #F8FAFC) !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-size: 13px !important;
+        box-shadow: none !important;
+        outline: none !important;
+        transition: border-color 140ms ease, box-shadow 140ms ease !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content input.uiInput:focus,
+      html.ady-redesign .modal.b-advanced-search-content .e-select select:focus {
+        border-color: var(--ady-navy, #2563EB) !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, .18) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .e-checkbox {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        color: var(--ady-ink, #0F172A) !important;
+        font-size: 13px !important;
+        cursor: pointer !important;
+        margin: 2px 0 !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .e-checkbox .i18n,
+      html.ady-redesign .modal.b-advanced-search-content .e-checkbox span {
+        color: var(--ady-ink, #0F172A) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .modal.b-advanced-search-content .e-checkbox .sub-checkbox.unchecked {
+        border-color: var(--ady-line-strong, #475569) !important;
+        background: var(--ady-panel) !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-footer {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        padding: 13px 20px !important;
+        border-top: 1px solid var(--ady-line, #E5E7EB) !important;
+        background: var(--ady-paper, #F8FAFC) !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-footer .btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 7px !important;
+        height: 36px !important;
+        padding: 0 18px !important;
+        border: 1px solid #2563EB !important;
+        border-radius: 9px !important;
+        background: #2563EB !important;
+        background-image: none !important;
+        color: #FFFFFF !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        text-shadow: none !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, .28) !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, transform 120ms ease !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-footer .btn:hover {
+        background: #1D4ED8 !important;
+        border-color: #1D4ED8 !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-footer .btn i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 15px !important;
+        height: 15px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+      }
+      html.ady-redesign .modal.b-advanced-search-content .modal-footer .btn svg {
+        width: 15px !important;
+        height: 15px !important;
+        stroke: currentColor !important;
+        stroke-width: 2.1 !important;
+        fill: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] .modal.b-ask-content .modal-footer,
       html.ady-redesign[data-ady-theme="dark"] .ady-storage-head,
@@ -8904,6 +9110,12 @@
       if (icon.dataset.adyAskIcon !== 'closeX' || !icon.querySelector('svg')) {
         icon.dataset.adyAskIcon = 'closeX';
         icon.innerHTML = getActionIcon('closeX');
+      }
+    });
+    document.querySelectorAll('.modal.b-advanced-search-content .modal-footer .btn i').forEach((icon) => {
+      if (icon.dataset.adySearchIcon !== 'search' || !icon.querySelector('svg')) {
+        icon.dataset.adySearchIcon = 'search';
+        icon.innerHTML = getActionIcon('search');
       }
     });
     for (const [selector, iconName] of buttons) {
