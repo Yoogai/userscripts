@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.2
+// @version      3.6.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.6.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2237,7 +2237,10 @@
         background: var(--ady-paper-strong) !important;
         color: var(--ady-ink) !important;
       }
-      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar {
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar[style*="display: none"] {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar:not([style*="display: none"]) {
         border-color: var(--ady-line) !important;
         background: color-mix(in srgb, var(--ady-paper-strong) 94%, transparent) !important;
       }
@@ -4572,7 +4575,10 @@
         color: var(--ady-muted) !important;
         font-size: 12.5px !important;
       }
-      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar {
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar[style*="display: none"] {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar:not([style*="display: none"]) {
         position: absolute !important;
         top: 62px !important;
         right: 28px !important;
