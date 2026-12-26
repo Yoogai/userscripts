@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.92
+// @version      3.1.93
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.92] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.93] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4272,13 +4272,31 @@
       if (!resizer) return;
       event.preventDefault();
       const th = resizer.closest('th');
-      if (!th) return;
+      const tr = th?.parentElement;
+      if (!th || !tr) return;
+      const ths = [...tr.children];
+      const idx = ths.indexOf(th);
+      const nextTh = ths[idx + 1];
+      if (idx < 0 || !nextTh) return;
+      // Freeze all columns to their current pixel widths so dragging only
+      // redistributes space between the two adjacent columns (1:1 with cursor).
+      const widths = ths.map((cell) => cell.getBoundingClientRect().width);
+      ths.forEach((cell, i) => {
+        cell.style.width = `${Math.round(widths[i])}px`;
+      });
       const startX = event.clientX;
-      const startWidth = th.getBoundingClientRect().width;
+      const startLeft = widths[idx];
+      const startRight = widths[idx + 1];
+      const minLeft = idx === 1 ? 140 : 80;
+      const minRight = 72;
+      const maxDelta = startRight - minRight;
+      const minDelta = minLeft - startLeft;
       resizer.classList.add('is-dragging');
       const onMove = (moveEvent) => {
-        const nextWidth = Math.max(80, Math.round(startWidth + moveEvent.clientX - startX));
-        th.style.width = `${nextWidth}px`;
+        const rawDelta = moveEvent.clientX - startX;
+        const delta = Math.max(minDelta, Math.min(maxDelta, rawDelta));
+        th.style.width = `${Math.round(startLeft + delta)}px`;
+        nextTh.style.width = `${Math.round(startRight - delta)}px`;
       };
       const onUp = () => {
         resizer.classList.remove('is-dragging');
