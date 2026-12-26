@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.99
+// @version      3.2.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.99] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2612,6 +2612,7 @@
       }
       html.ady-redesign #rl-left .content-wrapper {
         padding: 4px 10px 4px !important;
+        box-sizing: border-box !important;
       }
       html.ady-redesign #rl-left .ady-sidebar-create-folder {
         margin-top: 2px !important;
