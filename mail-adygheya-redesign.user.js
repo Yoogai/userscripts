@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.0
+// @version      3.6.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.6.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -242,6 +242,9 @@
       ,sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
       ,moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
       ,monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>'
+      ,info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+      ,star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'
+      ,chevronDown: '<path d="m6 9 6 6 6-6"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
   }
@@ -4475,15 +4478,192 @@
         fill: none !important;
         stroke-linecap: round !important;
       }
+      /* ===== Mail.ru-inspired unified reader pane (#rl-sub-right .messageView) ===== */
+      html.ady-redesign #rl-sub-right .b-message-view-wrapper {
+        background: var(--ady-paper-strong) !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader {
+        padding: 20px 28px 16px !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+        background: var(--ady-paper-strong) !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .subjectParent {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        margin: 0 0 12px !important;
+        padding: 0 !important;
+        line-height: 1.3 !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .subjectParent .subject {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        font-size: 19px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.015em !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .subjectParent button.close {
+        order: 10 !important;
+        flex: 0 0 32px !important;
+        width: 32px !important;
+        height: 32px !important;
+        margin: 0 0 0 auto !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .infoParent,
+      html.ady-redesign #rl-sub-right .messageItemHeader .flagParent {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 28px !important;
+        height: 28px !important;
+        flex: 0 0 28px !important;
+        border-radius: 8px !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, color 140ms ease !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .infoParent:hover,
+      html.ady-redesign #rl-sub-right .messageItemHeader .flagParent:hover {
+        background: rgba(148, 163, 184, .14) !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .infoParent i,
+      html.ady-redesign #rl-sub-right .messageItemHeader .flagParent i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 17px !important;
+        height: 17px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .infoParent svg,
+      html.ady-redesign #rl-sub-right .messageItemHeader .flagParent svg {
+        width: 17px !important;
+        height: 17px !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.85 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .flagParent i.flagOn {
+        color: #F59E0B !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .flagParent i.flagOn svg {
+        fill: #F59E0B !important;
+        stroke: #F59E0B !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .informationShort a {
+        text-decoration: none !important;
+        color: var(--ady-navy) !important;
+        font-weight: 500 !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .informationShort a:hover {
+        text-decoration: underline !important;
+      }
+      html.ady-redesign #rl-sub-right .messageItemHeader .date.moment {
+        color: var(--ady-muted) !important;
+        font-size: 12.5px !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 4px 6px !important;
+        border: 0 !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn:not(.buttonEdit) {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 34px !important;
+        height: 32px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 1px solid var(--ady-line) !important;
+        border-radius: 8px !important;
+        background: var(--ady-panel) !important;
+        color: var(--ady-ink-soft) !important;
+        box-shadow: none !important;
+        transition: background 140ms ease, color 140ms ease, border-color 140ms ease !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn:not(.buttonEdit):hover {
+        background: var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn.disabled {
+        opacity: .42 !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn svg {
+        width: 16px !important;
+        height: 16px !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.85 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .buttonMore .caret {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-right .attachmentsPlace {
+        width: auto !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 14px 28px !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+        background: var(--ady-paper-strong) !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign #rl-sub-right .attachmentsPlace .attachmentItem,
+      html.ady-redesign #rl-sub-right .attachmentsPlace .attachmentNameParent {
+        border-radius: 10px !important;
+        transition: border-color 140ms ease, background 140ms ease !important;
+      }
+      /* Seamless spacious reading body (light & dark) */
+      html.ady-redesign #rl-sub-right .messageView .bodyParent:not(.ady-empty-body),
+      html.ady-redesign #rl-sub-right .messageView .b-text-part:not(.ady-empty-body) {
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 22px 28px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        font-size: 14.5px !important;
+        line-height: 1.65 !important;
+      }
       /* Dark reading surface for email body (.bodyParent / .b-text-part / data-x-div-type) */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent:not(.ady-empty-body),
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part:not(.ady-empty-body) {
         background: var(--ady-paper-strong) !important;
         color: var(--ady-ink) !important;
-        border: 1px solid var(--ady-line) !important;
-        border-radius: 12px !important;
-        padding: 16px 20px !important;
-        margin: 12px 16px !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 22px 28px !important;
+        margin: 0 !important;
         box-shadow: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-x-div-type="html"],
@@ -9399,6 +9579,38 @@
         icon.dataset.adyEditIcon = 'edit';
         icon.innerHTML = getActionIcon('edit');
         icon.classList.add('ady-icon-replaced');
+      }
+    });
+    document.querySelectorAll('#rl-sub-right .messageItemHeader .infoParent i').forEach((icon) => {
+      if (icon.dataset.adyInfoIcon !== 'info' || !icon.querySelector('svg')) {
+        icon.dataset.adyInfoIcon = 'info';
+        icon.innerHTML = getActionIcon('info');
+        icon.classList.add('ady-icon-replaced');
+      }
+    });
+    document.querySelectorAll('#rl-sub-right .messageItemHeader .flagParent i').forEach((icon) => {
+      if (icon.dataset.adyStarIcon !== 'star' || !icon.querySelector('svg')) {
+        icon.dataset.adyStarIcon = 'star';
+        icon.innerHTML = getActionIcon('star');
+        icon.classList.add('ady-icon-replaced');
+      }
+    });
+    [
+      ['#rl-sub-right .message-fixed-button-toolbar a.buttonReply i', 'reply'],
+      ['#rl-sub-right .message-fixed-button-toolbar a.buttonReplyAll i', 'replyAll'],
+      ['#rl-sub-right .message-fixed-button-toolbar a.buttonForward i', 'forward']
+    ].forEach(([sel, name]) => {
+      document.querySelectorAll(sel).forEach((icon) => {
+        if (icon.dataset.adyActionIcon !== name || !icon.querySelector('svg')) {
+          icon.dataset.adyActionIcon = name;
+          icon.innerHTML = getActionIcon(name);
+          icon.classList.add('ady-icon-replaced');
+        }
+      });
+    });
+    document.querySelectorAll('#rl-sub-right .message-fixed-button-toolbar a.buttonMore').forEach((btn) => {
+      if (!btn.querySelector('svg.ady-more-chevron')) {
+        btn.insertAdjacentHTML('beforeend', getActionIcon('chevronDown').replace('ady-inline-icon', 'ady-inline-icon ady-more-chevron'));
       }
     });
     document.querySelectorAll('#rl-sub-left .second-toolbar .close-input-wrp a.close').forEach((btn) => {
