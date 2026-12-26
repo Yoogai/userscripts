@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.5.9
+// @version      3.6.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.5.9] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4475,15 +4475,29 @@
         fill: none !important;
         stroke-linecap: round !important;
       }
-      /* Approach A: email body sits on a soft muted light paper card for perfect HTML readability */
+      /* Dark reading surface for email body (.bodyParent / .b-text-part / data-x-div-type) */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent:not(.ady-empty-body),
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part:not(.ady-empty-body) {
-        background: #EEF1F6 !important;
-        color: #0F172A !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        border: 1px solid var(--ady-line) !important;
         border-radius: 12px !important;
         padding: 16px 20px !important;
         margin: 12px 16px !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, .24) !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-x-div-type="html"],
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-x-div-type="body"],
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-html-editor-font-wrapper="true"] {
+        background: transparent !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part a {
+        color: #60A5FA !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part blockquote {
+        border-left-color: var(--ady-line-strong) !important;
+        color: var(--ady-ink-soft) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent.ady-empty-body,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part.ady-empty-body,
@@ -4491,7 +4505,7 @@
         display: none !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView iframe {
-        background: #EEF1F6 !important;
+        background: var(--ady-paper-strong) !important;
         border-radius: 10px !important;
       }
       /* Generic RainLoop dropdown menus */
