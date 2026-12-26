@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.85
+// @version      3.1.86
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.85] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.86] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -825,6 +825,9 @@
       }
       html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact.ady-search-expanded .form-inline > .input-append {
         width: calc(100% - 44px) !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact .checkboxCkeckAll {
+        order: -1 !important;
       }
       html.ady-redesign #rl-sub-left .second-toolbar.ady-search-compact .form-inline {
         display: flex !important;
@@ -6315,17 +6318,18 @@
     if (divider) divider.style.display = count ? '' : 'none';
 
     const size = subLeft.getBoundingClientRect().width;
-    subLeft.classList.toggle('ady-narrow-message-list', size < 345);
+    const compactSearch = size < 250;
+    subLeft.classList.toggle('ady-narrow-message-list', compactSearch);
     const second = subLeft.querySelector('.second-toolbar');
     const search = second?.querySelector('input.inputSearch');
     const wasCompact = second?.classList.contains('ady-search-compact');
-    second?.classList.toggle('ady-search-compact', size < 345);
+    second?.classList.toggle('ady-search-compact', compactSearch);
     // Expand once when entering compact mode with an active query, but permit
     // the user to close the field explicitly with the search toggle.
-    if (second && !wasCompact && size < 345 && search?.value.trim()) {
+    if (second && !wasCompact && compactSearch && search?.value.trim()) {
       second.classList.add('ady-search-expanded');
     }
-    if (second && size >= 345) second.classList.remove('ady-search-expanded');
+    if (second && !compactSearch) second.classList.remove('ady-search-expanded');
   }
 
   function scheduleAdaptiveToolbar() {
