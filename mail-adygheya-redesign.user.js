@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.6
+// @version      3.3.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.6] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3201,17 +3201,24 @@
         border-bottom-color: var(--ady-navy) !important;
       }
       html.ady-redesign .b-compose .b-header .g-ui-table .e-cell.e-value > input[data-bind*="subject"] {
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-        width: auto !important;
+        flex: 1 1 0% !important;
+        min-width: 80px !important;
+        width: 0 !important;
         border-bottom: 0 !important;
       }
       html.ady-redesign .ady-compose-subject-links {
         flex: 0 0 auto !important;
         display: inline-flex !important;
         align-items: center !important;
-        gap: 12px !important;
+        gap: 10px !important;
+        margin-left: 8px !important;
         white-space: nowrap !important;
+      }
+      html.ady-redesign:not(:has(.b-compose:not(.hide))) .cke_float {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
       }
       html.ady-redesign .ady-compose-subject-link {
         padding: 0 !important;
@@ -7843,9 +7850,9 @@
       const firstRow = compose.querySelector('.b-header .g-ui-table > .e-row:first-child');
       if (subjectCell && firstRow) {
         const linkDefs = [
-          { label: 'Копия', rowSel: '.cc-row', matcher: /копия|cc/i },
-          { label: 'Скрытая', rowSel: '.bcc-row', matcher: /скрыт|bcc/i },
-          { label: 'Отвечать на', rowSel: '.reply-to-row', matcher: /отвеча|reply/i }
+          { label: 'Копия', rowSel: '.cc-row', bindKey: 'showCc' },
+          { label: 'Скрытая', rowSel: '.bcc-row', bindKey: 'showBcc' },
+          { label: 'Отвечать на', rowSel: '.reply-to-row', bindKey: 'showReplyTo' }
         ];
         let linksGroup = subjectCell.querySelector(':scope > .ady-compose-subject-links');
         if (!linksGroup) {
@@ -7860,8 +7867,9 @@
             btn.addEventListener('click', (event) => {
               event.preventDefault();
               event.stopPropagation();
-              const nativeLink = [...firstRow.querySelectorAll('a')].find((a) => def.matcher.test(a.textContent.trim()));
-              nativeLink?.click();
+              const nativeToggle = firstRow.querySelector(`[data-bind*="${def.bindKey}(true)"]`)
+                || [...firstRow.querySelectorAll('span.g-ui-link, a')].find((el) => (el.getAttribute('data-bind') || '').includes(def.bindKey));
+              nativeToggle?.click();
               requestAnimationFrame(() => syncComposeOptionToggles());
             });
             linksGroup.appendChild(btn);
