@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.7.0
+// @version      3.7.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.7.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.7.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -813,7 +813,7 @@
         border-bottom: 1px solid var(--ady-line) !important;
         background: var(--ady-paper-strong) !important;
         box-sizing: border-box !important;
-        border-radius: 0 0 0 12px !important;
+        border-radius: 0 !important;
         overflow: visible !important;
       }
       html.ady-redesign #rl-sub-left > div > div.toolbar > .btn-toolbar {
@@ -1090,7 +1090,7 @@
         border-bottom: 1px solid var(--ady-line) !important;
         background: var(--ady-paper-strong) !important;
         box-sizing: border-box !important;
-        border-radius: 0 0 0 12px !important;
+        border-radius: 0 !important;
         overflow: visible !important;
       }
       html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.b-toolbar {
@@ -1302,7 +1302,7 @@
       }
       html.ady-redesign #rl-sub-left .b-message-list-wrapper > .b-content {
         top: 54px !important;
-        bottom: 50px !important;
+        bottom: 54px !important;
         background: var(--ady-paper) !important;
       }
       html.ady-redesign #rl-sub-left > div > div.b-message-list-wrapper > div.mainDelimiter.footerDelimiter {
@@ -1312,12 +1312,13 @@
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        height: 50px !important;
-        min-height: 50px !important;
+        height: 54px !important;
+        min-height: 54px !important;
         bottom: 0 !important;
         padding: 6px 12px !important;
         box-sizing: border-box !important;
         border-top: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
         background: var(--ady-paper-strong) !important;
       }
       html.ady-redesign #rl-sub-left .b-footer.thm-message-list-bottom-toolbar .e-quota { display:none !important; }
@@ -4335,13 +4336,20 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .buttonMoreSearch .caret {
         border-top-color: var(--ady-muted) !important;
       }
+      html.ady-redesign[data-ady-theme="dark"] #rl-left .b-toolbar {
+        background: var(--ady-paper-strong) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+      }
       html.ady-redesign[data-ady-theme="dark"] #rl-left .b-footer {
-        background: var(--ady-navy-deep) !important;
+        background: var(--ady-paper-strong) !important;
         border-top: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left > div > div.b-message-list-wrapper > div.b-footer.thm-message-list-bottom-toolbar {
-        background: var(--ady-paper) !important;
+        background: var(--ady-paper-strong) !important;
         border-top: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
         color: var(--ady-muted) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left input.inputSearch::placeholder {
