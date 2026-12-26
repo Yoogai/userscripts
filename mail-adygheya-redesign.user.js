@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.91
+// @version      3.1.92
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.91] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.92] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -605,6 +605,24 @@
         bottom: 54px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .content-wrapper { padding: 4px 8px 18px !important; }
+      html.ady-redesign.ady-collapsed #rl-left .content-wrapper {
+        width: 56px !important;
+        min-width: 0 !important;
+        max-width: 56px !important;
+        padding: 4px 8px 18px !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .b-folders,
+      html.ady-redesign.ady-collapsed #rl-left .b-folders-system,
+      html.ady-redesign.ady-collapsed #rl-left .b-folders-user {
+        width: 40px !important;
+        min-width: 0 !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .e-item {
+        width: 40px !important;
+        margin: 2px 0 !important;
+        padding: 0 !important;
+      }
       html.ady-redesign.ady-collapsed #rl-left .b-list-delimiter {
         width: 32px !important;
         margin: 14px 4px !important;
@@ -616,10 +634,11 @@
         justify-content: center !important;
         width: 40px !important;
         height: 40px !important;
-        margin: 0 auto !important;
+        margin: 0 !important;
         padding: 0 !important;
         border-radius: 10px !important;
         overflow: visible !important;
+        box-sizing: border-box !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .e-link.selected,
       html.ady-redesign.ady-collapsed #rl-left .b-folders-user > .e-item > .e-link.ady-descendant-selected {
@@ -629,11 +648,14 @@
         font-weight: 600 !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .e-link > :not(.ady-folder-icon):not(.badge) { display: none !important; }
+      html.ady-redesign.ady-collapsed #rl-left .e-link.ady-folder-decorated > .badge,
       html.ady-redesign.ady-collapsed #rl-left .e-link > .badge,
       html.ady-redesign.ady-collapsed #rl-left .e-item > .badge {
         position: absolute !important;
-        top: -2px !important;
-        right: -2px !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: auto !important;
+        bottom: auto !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -645,7 +667,7 @@
         border-radius: 999px !important;
         background: #2563EB !important;
         color: #FFFFFF !important;
-        font-size: 10px !important;
+        font-size: 9.5px !important;
         font-weight: 700 !important;
         line-height: 1 !important;
         box-sizing: border-box !important;
