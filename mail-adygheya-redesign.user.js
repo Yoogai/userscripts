@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.4.2
+// @version      3.4.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.4.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.4.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -40,7 +40,9 @@
     pinnedRecipients: 'ady-pinned-recipients',
     libraryPinOrderMigrated: 'ady-library-pin-order-migrated-v1',
     availableRecipients: 'ady-available-recipients',
-    templates: 'ady-mail-templates'
+    templates: 'ady-mail-templates',
+    notifyEnabled: 'ady-notify-enabled',
+    notifySound: 'ady-notify-sound'
   };
   const DENSITIES = ['compact', 'normal', 'spacious'];
   const DENSITY_LABELS = { compact: 'плотно', normal: 'обычно', spacious: 'свободно' };
@@ -233,6 +235,8 @@
       ,minimize2: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>'
       ,closeX: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
       ,fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'
+      ,volume2: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+      ,volumeX: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>'
     };
     return `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${paths[name] || paths.more}</svg>`;
   }
@@ -4078,6 +4082,24 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:hover i,
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu > li.e-item > a[data-bind*="logoutClick"]:focus i {
         color: #FCA5A5 !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu .ady-notify-pill {
+        margin-left: auto !important;
+        padding: 2px 7px !important;
+        border-radius: 999px !important;
+        font-size: 11px !important;
+        font-weight: 600 !important;
+        line-height: 1.3 !important;
+        background: rgba(100, 116, 139, .14) !important;
+        color: var(--ady-ink-soft, #64748B) !important;
+      }
+      html.ady-redesign #rl-right .RL-SystemDropDown .g-ui-menu .ady-notify-pill.is-on {
+        background: rgba(37, 99, 235, .14) !important;
+        color: #2563EB !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SystemDropDown .g-ui-menu .ady-notify-pill.is-on {
+        background: rgba(59, 130, 246, .25) !important;
+        color: #93C5FD !important;
       }
 
       /* Hotkeys cheat-sheet modal (?) */
@@ -9281,6 +9303,170 @@
 
   window.addEventListener('hashchange', scheduleBulkBarSync);
   window.setInterval(scheduleBulkBarSync, 600);
+
+  // Desktop notifications + soft Web Audio chime for new unread emails
+  const notifyState = {
+    enabled: Boolean(GM_getValue(KEYS.notifyEnabled, false)),
+    sound: Boolean(GM_getValue(KEYS.notifySound, true)),
+    lastUnread: null,
+    audioCtx: null
+  };
+
+  function playGentleNotificationChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!notifyState.audioCtx) notifyState.audioCtx = new AudioCtx();
+      const ctx = notifyState.audioCtx;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+      const now = ctx.currentTime;
+      // Soft two-note warm bell (E5 -> B5), subtle and unobtrusive
+      const notes = [
+        { freq: 659.25, start: 0, dur: 0.28, gain: 0.055 },
+        { freq: 987.77, start: 0.11, dur: 0.36, gain: 0.045 }
+      ];
+      notes.forEach(({ freq, start, dur, gain }) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + start);
+        g.gain.setValueAtTime(0.0001, now + start);
+        g.gain.exponentialRampToValueAtTime(gain, now + start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.02);
+      });
+    } catch {
+      // Audio playback blocked or unavailable — fail silently
+    }
+  }
+
+  function readInboxUnreadCount() {
+    const inboxItem = document.querySelector('#rl-left .b-folders a[href*="/INBOX"], #rl-left .b-folders a[data-bind*="INBOX"]');
+    const badge = inboxItem?.querySelector('.badge, .count, b');
+    if (badge) {
+      const n = parseInt((badge.textContent || '').replace(/\D+/g, ''), 10);
+      if (Number.isFinite(n)) return n;
+      if (!(badge.textContent || '').trim()) return 0;
+    }
+    const titleMatch = (document.title || '').match(/^\s*\((\d+)\)/);
+    if (titleMatch) return parseInt(titleMatch[1], 10);
+    return null;
+  }
+
+  function getLatestUnseenSnippet() {
+    const row = document.querySelector('#rl-sub-left .messageListItem.unseen');
+    if (!row) return '';
+    const sender = (row.querySelector('.sender')?.textContent || '').trim();
+    const subject = (row.querySelector('.subject')?.textContent || '').trim();
+    return [sender, subject].filter(Boolean).join(' — ');
+  }
+
+  function showNewMailNotification(delta, totalUnread) {
+    if (notifyState.sound) playGentleNotificationChime();
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    try {
+      const title = delta === 1 ? 'Новое письмо' : `Новых писем: ${delta}`;
+      const snippet = getLatestUnseenSnippet();
+      const body = snippet || `Непрочитанных во «Входящих»: ${totalUnread}`;
+      const note = new Notification(title, {
+        body,
+        tag: 'adygmail-new-mail',
+        renotify: true,
+        silent: true
+      });
+      note.onclick = () => {
+        try { window.focus(); } catch {}
+        if (!/\/mailbox\/INBOX/i.test(location.hash)) {
+          location.hash = '#/mailbox/INBOX';
+        }
+        note.close();
+      };
+    } catch {
+      // Ignore notification errors in restricted contexts
+    }
+  }
+
+  function pollUnreadNotifications() {
+    if (!isRedesignRuntimeActive()) return;
+    const count = readInboxUnreadCount();
+    if (count === null) return;
+    if (notifyState.lastUnread === null) {
+      notifyState.lastUnread = count;
+      return;
+    }
+    if (count > notifyState.lastUnread && notifyState.enabled) {
+      showNewMailNotification(count - notifyState.lastUnread, count);
+    }
+    notifyState.lastUnread = count;
+  }
+
+  function syncNotifyMenuItems() {
+    const menu = document.querySelector('#rl-right .RL-SystemDropDown .g-ui-menu');
+    if (!menu) return;
+    let notifyLi = menu.querySelector('li.ady-notify-toggle-item');
+    let soundLi = menu.querySelector('li.ady-notify-sound-item');
+
+    if (!notifyLi) {
+      const divider = document.createElement('li');
+      divider.className = 'divider ady-notify-divider';
+      divider.setAttribute('role', 'presentation');
+
+      notifyLi = document.createElement('li');
+      notifyLi.className = 'e-item ady-notify-toggle-item';
+      notifyLi.setAttribute('role', 'presentation');
+      notifyLi.innerHTML = `<a class="e-link menuitem" href="#" tabindex="-1"><i class="ady-icon-replaced" data-ady-action-icon="bell">${getActionIcon('bell')}</i><span>Уведомления</span><span class="ady-notify-pill" data-notify-state>Выкл</span></a>`;
+      notifyLi.querySelector('a').addEventListener('click', async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!notifyState.enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          try { await Notification.requestPermission(); } catch {}
+        }
+        notifyState.enabled = !notifyState.enabled;
+        GM_setValue(KEYS.notifyEnabled, notifyState.enabled);
+        if (notifyState.enabled && notifyState.sound) playGentleNotificationChime();
+        syncNotifyMenuItems();
+      });
+
+      soundLi = document.createElement('li');
+      soundLi.className = 'e-item ady-notify-sound-item';
+      soundLi.setAttribute('role', 'presentation');
+      soundLi.innerHTML = `<a class="e-link menuitem" href="#" tabindex="-1"><i class="ady-icon-replaced" data-ady-sound-icon>${getActionIcon(notifyState.sound ? 'volume2' : 'volumeX')}</i><span>Звук писем</span><span class="ady-notify-pill" data-sound-state>Вкл</span></a>`;
+      soundLi.querySelector('a').addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        notifyState.sound = !notifyState.sound;
+        GM_setValue(KEYS.notifySound, notifyState.sound);
+        if (notifyState.sound) playGentleNotificationChime();
+        syncNotifyMenuItems();
+      });
+
+      menu.append(divider, notifyLi, soundLi);
+    }
+
+    const nPill = notifyLi.querySelector('[data-notify-state]');
+    if (nPill) {
+      nPill.textContent = notifyState.enabled ? 'Вкл' : 'Выкл';
+      nPill.classList.toggle('is-on', notifyState.enabled);
+    }
+    const sPill = soundLi?.querySelector('[data-sound-state]');
+    if (sPill) {
+      sPill.textContent = notifyState.sound ? 'Вкл' : 'Выкл';
+      sPill.classList.toggle('is-on', notifyState.sound);
+    }
+    const sIcon = soundLi?.querySelector('[data-ady-sound-icon]');
+    if (sIcon) {
+      sIcon.innerHTML = getActionIcon(notifyState.sound ? 'volume2' : 'volumeX');
+    }
+  }
+
+  window.setInterval(() => {
+    pollUnreadNotifications();
+    syncNotifyMenuItems();
+  }, 3000);
 
   function startAutoRefresh() {
     if (autoRefreshTimer) return;
