@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.7.1
+// @version      3.7.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.7.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.7.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4337,6 +4337,8 @@
         border-top-color: var(--ady-muted) !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-left .b-toolbar {
+        height: 58px !important;
+        padding: 9px 12px !important;
         background: var(--ady-paper-strong) !important;
         border-bottom: 1px solid var(--ady-line) !important;
         border-radius: 0 !important;
@@ -9981,8 +9983,13 @@
 
     updateFolderFooterIcons();
     document.querySelectorAll('#rl-sub-left > div > div.toolbar .btn').forEach((button) => {
-      const icons = button.querySelectorAll('svg.ady-inline-icon');
-      icons.forEach((svg, index) => { if (index > 0) svg.remove(); });
+      // Deduplicate only within each <i> wrapper so dual-icon buttons (.buttonMove)
+      // keep both their visible icon-folder SVG and hidden icon-copy SVG.
+      button.querySelectorAll('i').forEach((iconEl) => {
+        iconEl.querySelectorAll('svg.ady-inline-icon').forEach((svg, index) => {
+          if (index > 0) svg.remove();
+        });
+      });
     });
 
     document.querySelectorAll('#rl-right .g-ui-menu a.e-link.menuitem').forEach((link) => {
