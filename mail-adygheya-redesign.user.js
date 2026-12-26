@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.8
+// @version      3.6.9
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v3.6.8] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.9] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2162,13 +2162,13 @@
         position: relative !important;
         padding-left: 13px !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem.unseen {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen {
         background: var(--ady-paper) !important;
         background-image: none !important;
         box-shadow: none !important;
         border-bottom: 1px solid var(--ady-line) !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem.unseen::before {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen::before {
         content: '' !important;
         position: absolute !important;
         left: 4px !important;
@@ -2181,46 +2181,46 @@
         pointer-events: none !important;
         z-index: 2 !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem.unseen > .sidebarParent,
-      html.ady-redesign #rl-sub-left .messageListItem.unseen > .wrapper {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen > .sidebarParent,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen > .wrapper {
         background: transparent !important;
         box-shadow: none !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem.unseen .sender,
-      html.ady-redesign #rl-sub-left .messageListItem.unseen .subject,
-      html.ady-redesign #rl-sub-left .messageListItem.unseen .subject-prefix,
-      html.ady-redesign #rl-sub-left .messageListItem.unseen .subject-suffix {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen .sender,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen .subject,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen .subject-prefix,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen .subject-suffix {
         color: #0F172A !important;
         font-weight: 700 !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem.unseen .date {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen .date {
         color: #1D4ED8 !important;
         font-weight: 600 !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject,
-      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-prefix,
-      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-suffix {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-prefix,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-suffix {
         color: #334155 !important;
         font-weight: 400 !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen) .sender,
-      html.ady-redesign #rl-sub-left .messageListItem:not(.unseen) .date {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem:not(.unseen) .sender,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem:not(.unseen) .date {
         color: #4B5563 !important;
         font-weight: 400 !important;
       }
 
       /* Open/selected: soft blue tint, no heavy stripe. */
-      html.ady-redesign #rl-sub-left .messageListItem.selected,
-      html.ady-redesign #rl-sub-left .messageListItem.focused {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.selected,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.focused {
         background: rgba(37, 99, 235, .08) !important;
         background-image: none !important;
         box-shadow: none !important;
         border-bottom-color: rgba(37, 99, 235, .18) !important;
       }
-      html.ady-redesign #rl-sub-left .messageListItem.selected .sender,
-      html.ady-redesign #rl-sub-left .messageListItem.selected .date,
-      html.ady-redesign #rl-sub-left .messageListItem.focused .sender,
-      html.ady-redesign #rl-sub-left .messageListItem.focused .date {
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.selected .sender,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.selected .date,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.focused .sender,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.focused .date {
         color: #4B5563 !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem.selected > .sidebarParent,
@@ -4399,7 +4399,9 @@
         z-index: 2 !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .sender,
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .subject {
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .subject,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .subject-prefix,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen .subject-suffix {
         color: #F8FAFC !important;
         font-weight: 700 !important;
       }
@@ -4409,7 +4411,9 @@
       }
       /* Read & unselected: calm muted hierarchy */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .sender,
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject {
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-prefix,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem:not(.unseen):not(.selected) .subject-suffix {
         color: #CBD5E1 !important;
         font-weight: 400 !important;
       }
