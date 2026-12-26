@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.0
+// @version      3.3.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.0] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2430,7 +2430,11 @@
       html.ady-redesign.ady-focus #ady-folder-resizer,
       html.ady-redesign.ady-focus #ady-list-resizer { display: none !important; }
       html.ady-redesign:has(#rl-sub-right .messageView.message-focused) #ady-folder-resizer,
-      html.ady-redesign:has(#rl-sub-right .messageView.message-focused) #ady-list-resizer {
+      html.ady-redesign:has(#rl-sub-right .messageView.message-focused) #ady-list-resizer,
+      html.ady-redesign:has(.b-compose) #ady-folder-resizer,
+      html.ady-redesign:has(.b-compose) #ady-list-resizer,
+      html.ady-redesign:has(.ady-storage-backdrop.is-open) #ady-folder-resizer,
+      html.ady-redesign:has(.ady-storage-backdrop.is-open) #ady-list-resizer {
         display: none !important;
         pointer-events: none !important;
       }
@@ -3130,11 +3134,15 @@
       /* Mail.ru-inspired Compose Redesign (v3.2.8) */
       html.ady-redesign .b-compose {
         position: fixed !important;
+        top: 50% !important;
         left: 50% !important;
         right: auto !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        transform: translateX(-50%) !important;
+        bottom: auto !important;
+        width: min(820px, calc(100vw - 48px)) !important;
+        height: min(680px, calc(100vh - 56px)) !important;
+        max-height: calc(100vh - 56px) !important;
+        margin: 0 !important;
+        transform: translate(-50%, -50%) !important;
         display: flex !important;
         flex-direction: column !important;
         border: 1px solid var(--ady-line-strong) !important;
