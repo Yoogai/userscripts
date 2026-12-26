@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.90
+// @version      3.1.91
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.90] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.91] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -610,15 +610,52 @@
         margin: 14px 4px !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .e-link {
+        position: relative !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
         width: 40px !important;
         height: 40px !important;
+        margin: 0 auto !important;
         padding: 0 !important;
-        overflow: hidden !important;
+        border-radius: 10px !important;
+        overflow: visible !important;
       }
-      html.ady-redesign.ady-collapsed #rl-left .e-link > :not(.ady-folder-icon) { display: none !important; }
+      html.ady-redesign.ady-collapsed #rl-left .e-link.selected,
+      html.ady-redesign.ady-collapsed #rl-left .b-folders-user > .e-item > .e-link.ady-descendant-selected {
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.16) !important;
+        background: rgba(255,255,255,.14) !important;
+        color: #fff !important;
+        font-weight: 600 !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .e-link > :not(.ady-folder-icon):not(.badge) { display: none !important; }
+      html.ady-redesign.ady-collapsed #rl-left .e-link > .badge,
+      html.ady-redesign.ady-collapsed #rl-left .e-item > .badge {
+        position: absolute !important;
+        top: -2px !important;
+        right: -2px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 17px !important;
+        height: 17px !important;
+        margin: 0 !important;
+        padding: 0 4px !important;
+        border: 2px solid var(--ady-navy-deep) !important;
+        border-radius: 999px !important;
+        background: #2563EB !important;
+        color: #FFFFFF !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        line-height: 1 !important;
+        box-sizing: border-box !important;
+        pointer-events: none !important;
+        z-index: 2 !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .e-link > .badge:empty,
+      html.ady-redesign.ady-collapsed #rl-left .e-item > .badge:empty {
+        display: none !important;
+      }
       /* Keep RainLoop-hidden/service folders hidden when collapsed.
          The generic display:flex above would otherwise resurrect .e-link.hidden. */
       html.ady-redesign.ady-collapsed #rl-left .e-link.hidden {
@@ -631,12 +668,6 @@
       /* One icon per top-level user-folder branch in the collapsed rail. */
       html.ady-redesign.ady-collapsed #rl-left .b-folders-user .b-sub-folders {
         display: none !important;
-      }
-      html.ady-redesign.ady-collapsed #rl-left .b-folders-user > .e-item > .e-link.ady-descendant-selected {
-        box-shadow: inset 3px 0 var(--ady-accent) !important;
-        background: rgba(255,255,255,.12) !important;
-        color: #fff !important;
-        font-weight: 600 !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .ady-folder-icon {
         margin: 0 !important;
