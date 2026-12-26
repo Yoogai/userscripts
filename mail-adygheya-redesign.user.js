@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.6.1
+// @version      3.6.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[AdygMail Renew v3.6.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v3.6.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4573,16 +4573,35 @@
         font-size: 12.5px !important;
       }
       html.ady-redesign #rl-sub-right .message-fixed-button-toolbar {
+        position: absolute !important;
+        top: 62px !important;
+        right: 28px !important;
         display: inline-flex !important;
         align-items: center !important;
-        gap: 6px !important;
-        padding: 4px 6px !important;
+        gap: 8px !important;
+        padding: 0 !important;
+        margin: 0 !important;
         border: 0 !important;
         border-radius: 10px !important;
         background: transparent !important;
         box-shadow: none !important;
+        z-index: 5 !important;
       }
-      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn:not(.buttonEdit) {
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar nobr,
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn-group {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        float: none !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn-group[style*="display: none"],
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn[style*="display: none"] {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn:not(.buttonEdit):not([style*="display: none"]) {
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -4595,7 +4614,13 @@
         background: var(--ady-panel) !important;
         color: var(--ady-ink-soft) !important;
         box-shadow: none !important;
+        float: none !important;
         transition: background 140ms ease, color 140ms ease, border-color 140ms ease !important;
+      }
+      html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .dropdown-menu {
+        margin-top: 8px !important;
+        right: 0 !important;
+        left: auto !important;
       }
       html.ady-redesign #rl-sub-right .message-fixed-button-toolbar .btn:not(.buttonEdit):hover {
         background: var(--ady-line) !important;
