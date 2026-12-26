@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.1.96
+// @version      3.1.97
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.1.96] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.1.97] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -616,12 +616,11 @@
         top: 104px !important;
         bottom: 54px !important;
       }
-      html.ady-redesign.ady-collapsed #rl-left .content-wrapper { padding: 4px 8px 18px !important; }
       html.ady-redesign.ady-collapsed #rl-left .content-wrapper {
         width: 56px !important;
         min-width: 0 !important;
         max-width: 56px !important;
-        padding: 4px 8px 18px !important;
+        padding: 4px 8px 4px !important;
         box-sizing: border-box !important;
       }
       html.ady-redesign.ady-collapsed #rl-left .b-folders,
@@ -2612,10 +2611,10 @@
         bottom: 250px !important;
       }
       html.ady-redesign #rl-left .content-wrapper {
-        padding: 4px 10px 18px !important;
+        padding: 4px 10px 4px !important;
       }
       html.ady-redesign #rl-left .ady-sidebar-create-folder {
-        margin-top: 8px !important;
+        margin-top: 2px !important;
         color: var(--ady-side-muted) !important;
       }
 
