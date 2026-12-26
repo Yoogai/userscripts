@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.3
+// @version      3.2.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.3] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3173,30 +3173,105 @@
       html.ady-redesign .b-compose .b-header-toolbar .button-delete {
         background: transparent !important;
         border: 1px solid var(--ady-line-strong) !important;
-        color: var(--ady-muted) !important;
+        color: #DC2626 !important;
         box-shadow: none !important;
         text-shadow: none !important;
         border-radius: 8px !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete i,
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete svg,
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete .ady-inline-icon {
+        color: currentColor !important;
+        stroke: currentColor !important;
+        fill: none !important;
+      }
+      html.ady-redesign .b-compose .b-header-toolbar .button-delete.disabled {
+        color: var(--ady-muted) !important;
+        border-color: var(--ady-line) !important;
+        opacity: .75 !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-delete:hover {
         background: #FEE2E2 !important;
         border-color: #FCA5A5 !important;
         color: #DC2626 !important;
+        opacity: 1 !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .saving-info,
       html.ady-redesign .b-compose .b-header-toolbar .saved-info,
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom,
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom,
       html.ady-redesign .b-compose .b-header-toolbar .e-close,
       html.ady-redesign .b-compose .b-header-toolbar .close,
       html.ady-redesign .b-compose .b-header-toolbar .icon-minus,
       html.ady-redesign .b-compose .b-header-toolbar .icon-remove {
-        color: var(--ady-muted) !important;
+        color: var(--ady-ink-soft) !important;
         text-shadow: none !important;
-        opacity: .8 !important;
+        opacity: .75 !important;
       }
+      html.ady-redesign .b-compose .b-header-toolbar .close-custom:hover,
+      html.ady-redesign .b-compose .b-header-toolbar .minimize-custom:hover,
       html.ady-redesign .b-compose .b-header-toolbar .close:hover,
       html.ady-redesign .b-compose .b-header-toolbar .e-close:hover {
         color: var(--ady-ink) !important;
         opacity: 1 !important;
+      }
+      /* Modern Mail.ru-style recipient chips (inputosaurus) */
+      html.ady-redesign .b-compose .b-header ul.inputosaurus-container {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 5px !important;
+        border: 0 !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 4px 2px 6px !important;
+      }
+      html.ady-redesign .b-compose .b-header ul.inputosaurus-container:focus-within {
+        border-bottom-color: var(--ady-navy) !important;
+      }
+      html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li.inputosaurus-input input {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li:not(.inputosaurus-input):not(.inputosaurus-input-hidden) {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        height: 26px !important;
+        margin: 0 !important;
+        padding: 0 6px 0 10px !important;
+        border: 1px solid color-mix(in srgb, var(--ady-navy) 22%, transparent) !important;
+        border-radius: 999px !important;
+        background: var(--ady-blue-soft) !important;
+        color: var(--ady-ink) !important;
+        font-size: 12.5px !important;
+        line-height: 1 !important;
+        box-shadow: none !important;
+        transition: border-color 120ms ease, background 120ms ease !important;
+      }
+      html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li:not(.inputosaurus-input):not(.inputosaurus-input-hidden):hover {
+        border-color: var(--ady-navy) !important;
+      }
+      html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li:not(.inputosaurus-input) a {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 16px !important;
+        height: 16px !important;
+        margin: 0 !important;
+        border-radius: 50% !important;
+        color: var(--ady-muted) !important;
+        text-decoration: none !important;
+        font-size: 13px !important;
+        line-height: 1 !important;
+      }
+      html.ady-redesign .b-compose .b-header ul.inputosaurus-container > li:not(.inputosaurus-input) a:hover {
+        background: rgba(220, 38, 38, .14) !important;
+        color: #DC2626 !important;
       }
       /* Clean Mail.ru-style header rows */
       html.ady-redesign .b-compose .b-header {
