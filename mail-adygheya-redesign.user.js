@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.0.0
+// @version      4.0.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.0.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.0.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6074,13 +6074,28 @@
         border-right: 0 !important;
         z-index: 2 !important;
       }
-      html.ady-redesign #rl-right > .RL-SystemDropDown {
-        z-index: 12 !important;
+      /* Keep right system dropdown floating cleanly without blocking list toolbar buttons */
+      html.ady-redesign #rl-right > .RL-SystemDropDown,
+      html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown,
+      html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.btn-toolbar,
+      html.ady-redesign #rl-right > div.rl-view-model.RL-SystemDropDown > div > div.b-toolbar {
+        background: transparent !important;
+        border-bottom-color: transparent !important;
+        pointer-events: none !important;
+        z-index: 30 !important;
+      }
+      html.ady-redesign #rl-right > .RL-SystemDropDown .pull-right,
+      html.ady-redesign #rl-right > .RL-SystemDropDown .accountPlace,
+      html.ady-redesign #rl-right > .RL-SystemDropDown .system-dropdown,
+      html.ady-redesign #rl-right > .RL-SystemDropDown .g-ui-menu {
+        pointer-events: auto !important;
       }
       html.ady-redesign #rl-sub-left > div > div.toolbar,
       html.ady-redesign #rl-sub-left .messageList > .toolbar {
         position: relative !important;
         z-index: 14 !important;
+        background: var(--ady-paper) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
       }
       html.ady-redesign #rl-sub-right {
         left: 0 !important;
@@ -6102,24 +6117,38 @@
         display: none !important;
         pointer-events: none !important;
       }
-      /* Keep the search bar compact & balanced at full width */
+      /* Keep the search bar compact, joined cleanly with dropdown arrow */
       html.ady-redesign #rl-sub-left .second-toolbar .form-inline {
         max-width: 520px !important;
       }
       html.ady-redesign #rl-sub-left .second-toolbar .form-inline > .input-append {
+        display: flex !important;
+        align-items: center !important;
         max-width: 440px !important;
         width: 100% !important;
       }
+      html.ady-redesign #rl-sub-left .second-toolbar .close-input-wrp {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        position: relative !important;
+      }
       html.ady-redesign #rl-sub-left .second-toolbar input.inputSearch {
         width: 100% !important;
-        max-width: 400px !important;
+        max-width: none !important;
         padding-right: 30px !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .buttonMoreSearch {
+        flex: 0 0 28px !important;
+        margin-left: 0 !important;
       }
       /* Single-row Mail.ru message items with date group headers via ::before */
       html.ady-redesign #rl-sub-left .messageListItem {
         position: relative !important;
         height: auto !important;
+        max-height: none !important;
         min-height: 48px !important;
+        overflow: visible !important;
         margin: 0 !important;
         padding: 0 !important;
         border: 0 !important;
@@ -6128,6 +6157,11 @@
         background: transparent !important;
         box-shadow: none !important;
         box-sizing: border-box !important;
+      }
+      /* Hide hidden single-message thread badges (do not override KO inline display:none) */
+      html.ady-redesign #rl-sub-left .messageListItem .threadsParent[style*="display: none"],
+      html.ady-redesign #rl-sub-left .messageListItem .threadsParent[style*="display:none"] {
+        display: none !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem.unseen:not([data-ady-date-group])::before {
         display: none !important;
@@ -6274,8 +6308,10 @@
         position: static !important;
         height: auto !important;
         margin: 0 !important;
-        display: flex !important;
         align-items: center !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .threadsParent:not([style*="display: none"]):not([style*="display:none"]) {
+        display: inline-flex !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem .subjectParent {
         grid-column: 4 !important;
@@ -6342,11 +6378,11 @@
       }
       /* Fullscreen message header "← Назад" button (reuses native close button) */
       html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close {
-        order: -1 !important;
+        order: -2 !important;
         flex: 0 0 auto !important;
         width: auto !important;
         height: 32px !important;
-        margin: 0 10px 0 0 !important;
+        margin: 0 12px 0 0 !important;
         padding: 0 12px !important;
         border-radius: 8px !important;
         border: 1px solid var(--ady-line-strong) !important;
@@ -6359,6 +6395,17 @@
         gap: 6px !important;
         opacity: 1 !important;
         text-shadow: none !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent .subject {
+        order: -1 !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent .infoParent {
+        order: 8 !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent .flagParent {
+        order: 9 !important;
       }
       html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close::before {
         content: '←' !important;
@@ -6377,12 +6424,27 @@
       html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .subjectParent button.close > i {
         display: none !important;
       }
-      /* Keep opened message comfortably readable in fullscreen reader */
-      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader,
+      /* Keep opened message header unified with workspace & comfortably readable */
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader {
+        max-width: 960px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        background: var(--ady-paper) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+      }
       html.ady-redesign.ady-mail-message-open #rl-sub-right .b-message-view-content-wrapper {
         max-width: 960px !important;
         margin-left: auto !important;
         margin-right: auto !important;
+      }
+      /* Top header bar visible behind transparent RL-SystemDropDown when message is open */
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageView > .top-toolbar,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .b-message-view-wrapper {
+        background: var(--ady-paper) !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .message-fixed-button-toolbar,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .message-fixed-button-toolbar {
+        right: max(24px, calc((100% - 960px) / 2)) !important;
       }
 
       @media (prefers-reduced-motion: reduce) {
