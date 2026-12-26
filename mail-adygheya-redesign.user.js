@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.2.1
+// @version      3.2.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.2.1] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.2.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -1075,12 +1075,47 @@
         pointer-events: auto !important;
       }
       html.ady-redesign #rl-right .accountPlace {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
         background: var(--ady-paper-strong) !important;
         text-shadow: none !important;
-        cursor: copy !important;
+        cursor: pointer !important;
         user-select: none !important;
         pointer-events: auto !important;
         transition: border-color 160ms ease, background 160ms ease, color 160ms ease !important;
+      }
+      html.ady-redesign #rl-right .accountPlace .ady-account-copy-icon {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 14px !important;
+        height: 14px !important;
+        opacity: .55 !important;
+        flex: 0 0 14px !important;
+        transition: opacity 150ms ease, color 150ms ease, transform 150ms ease !important;
+      }
+      html.ady-redesign #rl-right .accountPlace .ady-account-copy-icon svg {
+        width: 13px !important;
+        height: 13px !important;
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.9 !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+      }
+      html.ady-redesign #rl-right .accountPlace:hover .ady-account-copy-icon {
+        opacity: 1 !important;
+      }
+      html.ady-redesign #rl-right .accountPlace.is-copied {
+        border-color: #16a34a !important;
+        background: color-mix(in srgb, #16a34a 12%, var(--ady-paper-strong)) !important;
+        color: #15803d !important;
+      }
+      html.ady-redesign #rl-right .accountPlace.is-copied .ady-account-copy-icon {
+        opacity: 1 !important;
+        color: #16a34a !important;
+        transform: scale(1.08) !important;
       }
       html.ady-redesign #rl-right .accountPlace::before,
       html.ady-redesign #rl-right .accountPlace::after {
@@ -6417,6 +6452,13 @@
     accountPlace.setAttribute('tabindex', '0');
     accountPlace.setAttribute('aria-label', email ? `Скопировать адрес ${email}` : 'Скопировать адрес электронной почты');
     accountPlace.title = 'Нажмите, чтобы скопировать адрес';
+    if (!accountPlace.querySelector('.ady-account-copy-icon')) {
+      const copyIcon = document.createElement('span');
+      copyIcon.className = 'ady-account-copy-icon';
+      copyIcon.setAttribute('aria-hidden', 'true');
+      copyIcon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      accountPlace.appendChild(copyIcon);
+    }
     if (!accountPlace.dataset.adyCopyBound) {
       accountPlace.dataset.adyCopyBound = 'true';
       accountPlace.addEventListener('click', (event) => {
@@ -6475,6 +6517,19 @@
     if (!email) return;
     try {
       await copyTextToClipboard(email);
+      accountPlace.classList.add('is-copied');
+      const icon = accountPlace.querySelector('.ady-account-copy-icon');
+      if (icon) {
+        icon.innerHTML = '<svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>';
+      }
+      window.clearTimeout(accountPlace.__adyCopiedTimer);
+      accountPlace.__adyCopiedTimer = window.setTimeout(() => {
+        accountPlace.classList.remove('is-copied');
+        const currentIcon = accountPlace.querySelector('.ady-account-copy-icon');
+        if (currentIcon) {
+          currentIcon.innerHTML = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        }
+      }, 1600);
       showCopyToast(`Скопировано: ${email}`);
     } catch (_) {
       showCopyToast('Не удалось скопировать адрес');
