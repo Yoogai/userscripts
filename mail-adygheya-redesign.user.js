@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.4
+// @version      3.3.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.4] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3756,6 +3756,109 @@
         background: var(--ady-blue-soft) !important;
         border: 1px solid transparent !important;
         box-shadow: none !important;
+      }
+
+      /* Modern centered confirmation dialog (.b-ask-content) */
+      html.ady-redesign .modal.b-ask-content {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: auto !important;
+        width: min(390px, calc(100vw - 32px)) !important;
+        margin: 0 !important;
+        transform: translate(-50%, -50%) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 14px !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        box-shadow: 0 24px 64px rgba(15, 23, 42, .26) !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-body {
+        padding: 24px 22px 20px !important;
+        text-align: center !important;
+        font-size: 14.5px !important;
+        line-height: 1.45 !important;
+        font-weight: 500 !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-body br {
+        display: none !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 10px !important;
+        padding: 14px 22px 16px !important;
+        border-top: 1px solid var(--ady-line) !important;
+        background: var(--ady-paper) !important;
+        box-shadow: none !important;
+        text-align: center !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        height: 36px !important;
+        min-width: 96px !important;
+        margin: 0 !important;
+        padding: 0 18px !important;
+        border-radius: 9px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+        cursor: pointer !important;
+        transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn:active {
+        transform: scale(.97) !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn.buttonYes {
+        border: 1px solid #2563EB !important;
+        background: #2563EB !important;
+        color: #FFFFFF !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn.buttonYes:hover {
+        border-color: #1D4ED8 !important;
+        background: #1D4ED8 !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn.buttonYes:focus-visible {
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .28) !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn.buttonNo {
+        border: 1px solid var(--ady-line-strong) !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn.buttonNo:hover {
+        border-color: var(--ady-navy) !important;
+        background: var(--ady-blue-soft) !important;
+        color: var(--ady-navy) !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 15px !important;
+        height: 15px !important;
+        margin: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+      }
+      html.ady-redesign .modal.b-ask-content .modal-footer .btn svg {
+        width: 15px !important;
+        height: 15px !important;
+        stroke: currentColor !important;
+        stroke-width: 2.1 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -7573,6 +7676,18 @@
     ];
     document.querySelectorAll('.b-compose .b-header a.btn > i.icon-attachment').forEach((icon) => {
       icon.classList.add('ady-paperclip-icon');
+    });
+    document.querySelectorAll('.modal.b-ask-content .modal-footer .btn.buttonYes i').forEach((icon) => {
+      if (icon.dataset.adyAskIcon !== 'check' || !icon.querySelector('svg')) {
+        icon.dataset.adyAskIcon = 'check';
+        icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      }
+    });
+    document.querySelectorAll('.modal.b-ask-content .modal-footer .btn.buttonNo i').forEach((icon) => {
+      if (icon.dataset.adyAskIcon !== 'closeX' || !icon.querySelector('svg')) {
+        icon.dataset.adyAskIcon = 'closeX';
+        icon.innerHTML = getActionIcon('closeX');
+      }
     });
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
