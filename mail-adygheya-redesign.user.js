@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Почта Адыгеи — ПК-редизайн
 // @namespace    local.mail.adygheya.gov.ru
-// @version      3.3.7
+// @version      3.3.8
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -21,7 +21,7 @@
     return;
   }
 
-  console.log('[Почта Адыгеи Redesign v3.3.7] Скрипт инициализирован');
+  console.log('[Почта Адыгеи Redesign v3.3.8] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3353,7 +3353,7 @@
         background: #2563EB !important;
         border: 1px solid #2563EB !important;
         color: #FFFFFF !important;
-        padding: 0 16px !important;
+        padding: 0 18px !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-send:hover:not(.disabled) {
         background: #1D4ED8 !important;
@@ -3368,7 +3368,7 @@
         background: var(--ady-panel) !important;
         border: 1px solid var(--ady-line-strong) !important;
         color: var(--ady-ink) !important;
-        padding: 0 14px !important;
+        padding: 0 18px !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-save:hover:not(.disabled) {
         border-color: var(--ady-navy) !important;
@@ -3412,9 +3412,12 @@
         stroke-linejoin: round !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-delete.disabled {
-        color: var(--ady-muted) !important;
-        border-color: var(--ady-line) !important;
-        opacity: .75 !important;
+        color: var(--ady-ink) !important;
+        border-color: var(--ady-line-strong) !important;
+        background: var(--ady-panel) !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
       }
       html.ady-redesign .b-compose .b-header-toolbar .button-delete:hover {
         background: #FEE2E2 !important;
@@ -7844,6 +7847,15 @@
     document.querySelectorAll('.b-compose').forEach((compose) => {
       const footer = compose.querySelector(':scope > .modal-header.b-header-toolbar');
       if (!footer) return;
+
+      // Remove RainLoop's leading NBSP nodes inside text-only Send/Save buttons.
+      footer.querySelectorAll('.button-send, .button-save').forEach((btn) => {
+        btn.childNodes.forEach((node) => {
+          if (node.nodeType === Node.TEXT_NODE && !node.textContent.replace(/\u00a0/g, '').trim()) {
+            node.remove();
+          }
+        });
+      });
 
       // Mirror "Копия", "Скрытая", "Отвечать на" right inside the Subject row like Mail.ru.
       const subjectCell = compose.querySelector('.b-header .g-ui-table .e-cell.e-value:has(> input[data-bind*="subject"])');
