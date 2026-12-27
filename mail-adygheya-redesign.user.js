@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.8
+// @version      4.4.9
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.8] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.9] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6616,7 +6616,7 @@
         align-items: center !important;
         gap: 4px !important;
         height: 58px !important;
-        padding: 0 270px 0 20px !important;
+        padding: 0 318px 0 20px !important;
         background: var(--ady-paper) !important;
         border-bottom: 1px solid var(--ady-line) !important;
         box-sizing: border-box !important;
@@ -10689,11 +10689,26 @@
   function openAdjacentMessage(delta) {
     const items = [...document.querySelectorAll('#rl-sub-left .messageListItem')];
     if (!items.length) return;
-    const idx = items.findIndex((it) => it.classList.contains('selected'));
+    let idx = items.findIndex((it) => it.classList.contains('selected'));
+    if (idx === -1) idx = items.findIndex((it) => it.classList.contains('focused'));
     const nextIdx = idx === -1 ? 0 : idx + delta;
     if (nextIdx < 0 || nextIdx >= items.length) return;
-    const target = items[nextIdx].querySelector('.subjectParent') || items[nextIdx];
-    ['mousedown', 'mouseup', 'click'].forEach((ev) => target.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window })));
+    const target = items[nextIdx].querySelector('.subjectParent') || items[nextIdx].querySelector('.wrapper') || items[nextIdx];
+    const pageWin = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+    ['mousedown', 'mouseup'].forEach((ev) => {
+      try {
+        target.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true }));
+      } catch (_) {
+        try {
+          target.dispatchEvent(new pageWin.MouseEvent(ev, { bubbles: true, cancelable: true }));
+        } catch (__) { /* ignore */ }
+      }
+    });
+    if (typeof target.click === 'function') {
+      target.click();
+    } else {
+      target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }
     items[nextIdx].scrollIntoView({ block: 'nearest' });
     setTimeout(syncMailruMessageOpenState, 120);
   }
