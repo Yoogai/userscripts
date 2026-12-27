@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.15
+// @version      4.4.16
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.15] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.16] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6112,7 +6112,9 @@
       }
 
       /* ===== v4.4.0 Mail.ru single top search bar + contextual bulk action bar ===== */
-      html.ady-redesign #rl-sub-left {
+      html.ady-redesign #rl-sub-left,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left {
         left: 0 !important;
         right: 0 !important;
         width: auto !important;
@@ -6329,9 +6331,10 @@
         opacity: 0 !important;
         pointer-events: none !important;
       }
-      /* Edge-to-edge Mail.ru message list (no card margins or leftover 18px dot padding) */
+      /* Edge-to-edge Mail.ru message list (no card margins or leftover padding in either theme) */
       html.ady-redesign #rl-sub-left .content.g-scrollbox,
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .content.g-scrollbox {
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .content.g-scrollbox,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .content.g-scrollbox {
         padding: 0 !important;
       }
       /* Single-row Mail.ru message items with date group headers via ::before */
