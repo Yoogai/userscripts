@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.5
+// @version      4.4.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.5] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6134,6 +6134,11 @@
       /* Keep native hidden buttons clickable by proxy JS even when toolbar visually hidden */
       html.ady-redesign #rl-sub-left .b-message-list-wrapper {
         top: 0 !important;
+      }
+      /* Hide leftover RainLoop toolbarDelimiter (1px line at y:49 above second-toolbar border) */
+      html.ady-redesign #rl-sub-left .mainDelimiter.toolbarDelimiter,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .mainDelimiter.toolbarDelimiter {
+        display: none !important;
       }
       /* Row 1 (58px): full-width stretched search bar sharing top row with email pill & profile */
       html.ady-redesign #rl-sub-left .second-toolbar,
