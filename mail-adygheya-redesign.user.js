@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.13
+// @version      4.4.14
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.13] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.14] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6405,7 +6405,7 @@
       html.ady-redesign[data-ady-density="spacious"] #rl-sub-left .messageListItem > .wrapper,
       html.ady-redesign[data-ady-density="compact"] #rl-sub-left .messageListItem > .wrapper {
         display: grid !important;
-        grid-template-columns: 44px 220px auto minmax(0, 1fr) 28px 28px 96px !important;
+        grid-template-columns: 44px 250px auto minmax(0, 1fr) 28px 28px 96px !important;
         grid-template-rows: 48px !important;
         align-items: center !important;
         align-content: center !important;
@@ -6547,7 +6547,7 @@
       }
       html.ady-redesign #rl-sub-left .messageListItem.unseen .senderParent .sender {
         color: var(--ady-ink) !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem .threadsParent {
         grid-column: 3 !important;
