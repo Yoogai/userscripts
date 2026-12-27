@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.4
+// @version      4.4.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.4] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -10966,27 +10966,34 @@
       const vm = ko.dataFor(item);
       const ctx = ko.contextFor(item);
       const p = ctx && ctx.$parent;
-      if (!vm || !p || typeof vm.unseen !== 'function' || typeof vm.checked !== 'function') return;
+      if (!vm || !p || typeof vm.unseen !== 'function') return;
+      const wasUnseen = Boolean(vm.unseen());
+      const folder = vm.folderFullNameRaw || '';
+      if (typeof p.setAction === 'function') {
+        // RainLoop 1.17.0: MessageSetAction.SetSeen = 0, MessageSetAction.UnsetSeen = 1
+        // (calling listSetSeen/listUnsetSeen synchronously fails because messageListCheckedOrSelected is throttled)
+        const arr = typeof pageWin.Array === 'function' ? new pageWin.Array(vm) : [vm];
+        p.setAction(folder, wasUnseen ? 0 : 1, arr);
+        setTimeout(syncMailruMessageOpenState, 60);
+        return;
+      }
+      if (typeof vm.checked !== 'function') return;
       const list = typeof p.messageList === 'function' ? p.messageList() : [];
       const prevChecked = list.map((m) => [m, typeof m.checked === 'function' ? Boolean(m.checked()) : false]);
-      const wasUnseen = Boolean(vm.unseen());
-      try {
-        prevChecked.forEach(([m]) => {
-          if (typeof m.checked === 'function') m.checked(m === vm);
-        });
-        if (wasUnseen && typeof p.listSetSeen === 'function') {
-          p.listSetSeen();
-        } else if (!wasUnseen && typeof p.listUnsetSeen === 'function') {
-          p.listUnsetSeen();
-        }
-      } finally {
-        setTimeout(() => {
+      prevChecked.forEach(([m]) => {
+        if (typeof m.checked === 'function') m.checked(m === vm);
+      });
+      setTimeout(() => {
+        try {
+          if (wasUnseen && typeof p.listSetSeen === 'function') p.listSetSeen();
+          else if (!wasUnseen && typeof p.listUnsetSeen === 'function') p.listUnsetSeen();
+        } finally {
           prevChecked.forEach(([m, c]) => {
             if (typeof m.checked === 'function') m.checked(c);
           });
           syncMailruMessageOpenState();
-        }, 0);
-      }
+        }
+      }, 20);
     };
     document.addEventListener('scroll', clearDotHover, { capture: true, passive: true });
     document.addEventListener('mouseleave', clearDotHover, { passive: true });
