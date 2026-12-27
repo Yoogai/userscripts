@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.11
+// @version      4.4.12
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.11] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.12] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2157,7 +2157,7 @@
         background: color-mix(in srgb, var(--ady-navy) 4%, var(--ady-paper-strong)) !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem:hover {
-        transform: translateY(-1px) !important;
+        transform: none !important;
       }
 
       /* Unread: clean dot indicator (parity with dark theme, no blue card or thick bar). */
@@ -6315,6 +6315,24 @@
         background: transparent !important;
         box-shadow: none !important;
         box-sizing: border-box !important;
+        transform: none !important;
+        animation: none !important;
+        transition: background 120ms ease !important;
+      }
+      /* Zero layout transitions inside rows so toggling read/unread never shifts or wobbles */
+      html.ady-redesign #rl-sub-left .messageListItem > .wrapper,
+      html.ady-redesign #rl-sub-left .messageListItem .checkedParent,
+      html.ady-redesign #rl-sub-left .messageListItem .senderParent,
+      html.ady-redesign #rl-sub-left .messageListItem .subjectParent,
+      html.ady-redesign #rl-sub-left .messageListItem .dateParent {
+        transition: none !important;
+        transform: none !important;
+      }
+      /* Disable legacy duplicate unseen::before dot in light & dark themes (we use .wrapper::before) */
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen:not([data-ady-date-group])::before,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen:not([data-ady-date-group])::before {
+        display: none !important;
+        content: none !important;
       }
       /* Hide hidden single-message thread badges (do not override KO inline display:none) */
       html.ady-redesign #rl-sub-left .messageListItem .threadsParent[style*="display: none"],
