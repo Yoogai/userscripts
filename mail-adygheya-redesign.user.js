@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.14
+// @version      4.4.15
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.14] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.15] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -5970,9 +5970,32 @@
         padding: 0 12px !important;
         display: flex !important;
         align-items: center !important;
-        border-bottom: 1px solid var(--ady-line) !important;
+        border-bottom: 0 !important;
         border-radius: 0 !important;
         box-sizing: border-box !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .b-toolbar,
+      html.ady-redesign.ady-collapsed[data-ady-theme="dark"] #rl-left .b-toolbar {
+        height: 58px !important;
+        min-height: 58px !important;
+        padding: 0 8px !important;
+        justify-content: center !important;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .b-toolbar .buttonCompose,
+      html.ady-redesign.ady-collapsed[data-ady-theme="dark"] #rl-left .b-toolbar .buttonCompose {
+        width: 40px !important;
+        min-width: 40px !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      html.ady-redesign #rl-left .b-list-delimiter,
+      html.ady-redesign[data-ady-theme="dark"] #rl-left .b-list-delimiter {
+        border: 0 !important;
+        background: transparent !important;
+        height: 0 !important;
+        margin: 6px 0 !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-left .b-toolbar {
         background: var(--ady-navy-deep) !important;
@@ -5987,7 +6010,7 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-left > .ady-sidebar-services,
       html.ady-redesign[data-ady-theme="dark"] #rl-left > .ady-quota-panel {
         background: transparent !important;
-        border-top: 1px solid var(--ady-line) !important;
+        border-top: 0 !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-left .e-link.selected {
         background: rgba(255, 255, 255, 0.12) !important;
@@ -5998,7 +6021,7 @@
         height: 54px !important;
         min-height: 54px !important;
         padding: 9px 12px !important;
-        border-top: 1px solid var(--ady-line) !important;
+        border-top: 0 !important;
         border-radius: 0 !important;
         box-sizing: border-box !important;
       }
