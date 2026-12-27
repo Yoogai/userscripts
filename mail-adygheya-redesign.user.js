@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.6
+// @version      4.4.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.6] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -294,7 +294,7 @@
       display: none !important;
     }
 
-    @media (min-width: 800px) {
+    @media (min-width: 320px) {
       html.ady-redesign {
         --ady-ink: #111827;
         --ady-ink-soft: #374151;
@@ -2661,7 +2661,7 @@
       display: none !important;
     }
 
-    @media (min-width: 800px) {
+    @media (min-width: 320px) {
       html.ady-redesign #rl-left {
         --ady-side-text: #CBD5E1;
         --ady-side-muted: #AEBBD0;
@@ -6583,8 +6583,8 @@
       }
       @media (max-width: 1100px) {
         html.ady-redesign #rl-sub-left .messageListItem > .wrapper {
-          grid-template-columns: 40px 160px auto minmax(0, 1fr) 24px 24px minmax(70px, auto) !important;
-          padding: 0 12px 0 10px !important;
+          grid-template-columns: 40px minmax(110px, 160px) auto minmax(0, 1fr) 24px 24px minmax(64px, auto) !important;
+          padding: 0 12px 0 36px !important;
           column-gap: 8px !important;
         }
       }
@@ -6932,7 +6932,7 @@
 
   function applyLayout(persist = false) {
     if (!isRedesignRuntimeActive()) return;
-    if (window.innerWidth < 800 || !center || !left || !right || !subLeft || !subRight) return;
+    if (window.innerWidth < 320 || !center || !left || !right || !subLeft || !subRight) return;
     const total = center.getBoundingClientRect().width;
     if (!Number.isFinite(total) || total < 400) return;
     const clampedFolder = clamp(state.folderWidth, MIN_FOLDER, Math.min(340, total - MIN_LIST - MIN_READER));
