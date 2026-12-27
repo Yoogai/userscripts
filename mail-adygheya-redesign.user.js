@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.10
+// @version      4.4.11
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.10] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.11] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6373,7 +6373,7 @@
       html.ady-redesign[data-ady-density="spacious"] #rl-sub-left .messageListItem > .wrapper,
       html.ady-redesign[data-ady-density="compact"] #rl-sub-left .messageListItem > .wrapper {
         display: grid !important;
-        grid-template-columns: 44px 220px auto minmax(0, 1fr) 28px 28px minmax(82px, auto) !important;
+        grid-template-columns: 44px 220px auto minmax(0, 1fr) 28px 28px 96px !important;
         grid-template-rows: 48px !important;
         align-items: center !important;
         align-content: center !important;
@@ -6586,7 +6586,7 @@
       }
       @media (max-width: 1100px) {
         html.ady-redesign #rl-sub-left .messageListItem > .wrapper {
-          grid-template-columns: 40px minmax(110px, 160px) auto minmax(0, 1fr) 24px 24px minmax(64px, auto) !important;
+          grid-template-columns: 40px minmax(110px, 160px) auto minmax(0, 1fr) 24px 24px 86px !important;
           padding: 0 12px 0 36px !important;
           column-gap: 8px !important;
         }
@@ -10991,6 +10991,7 @@
       const p = ctx && ctx.$parent;
       if (!vm || !p || typeof vm.unseen !== 'function') return;
       const wasUnseen = Boolean(vm.unseen());
+      if (!wasUnseen) suppressNewMailNotifications(8000);
       const folder = vm.folderFullNameRaw || '';
       if (typeof p.setAction === 'function') {
         // RainLoop 1.17.0: MessageSetAction.SetSeen = 0, MessageSetAction.UnsetSeen = 1
@@ -12124,6 +12125,12 @@
     scheduleBulkBarSync();
   }, true);
 
+  document.addEventListener('click', (event) => {
+    if (event.target.closest?.('a[data-bind*="listUnsetSeen"], [data-bulk="unseen"]')) {
+      suppressNewMailNotifications(8000);
+    }
+  }, true);
+
   window.addEventListener('hashchange', scheduleBulkBarSync);
   window.setInterval(scheduleBulkBarSync, 600);
 
@@ -12132,8 +12139,13 @@
     enabled: Boolean(GM_getValue(KEYS.notifyEnabled, false)),
     sound: Boolean(GM_getValue(KEYS.notifySound, true)),
     lastUnread: null,
+    suppressUntil: 0,
     audioCtx: null
   };
+
+  function suppressNewMailNotifications(ms = 8000) {
+    notifyState.suppressUntil = Math.max(notifyState.suppressUntil || 0, Date.now() + ms);
+  }
 
   function playGentleNotificationChime() {
     try {
@@ -12222,7 +12234,9 @@
       return;
     }
     if (count > notifyState.lastUnread && notifyState.enabled) {
-      showNewMailNotification(count - notifyState.lastUnread, count);
+      if (Date.now() >= (notifyState.suppressUntil || 0)) {
+        showNewMailNotification(count - notifyState.lastUnread, count);
+      }
     }
     notifyState.lastUnread = count;
   }
