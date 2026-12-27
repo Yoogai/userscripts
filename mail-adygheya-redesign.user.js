@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.16
+// @version      4.4.17
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.16] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.4.17] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -1988,7 +1988,7 @@
         transition: background 160ms ease, box-shadow 160ms ease, transform 120ms ease !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem + .messageListItem {
-        margin-top: 5px !important;
+        margin-top: 0 !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem > .sidebarParent,
       html.ady-redesign #rl-sub-left .messageListItem > .wrapper {
@@ -6339,9 +6339,13 @@
       }
       /* Single-row Mail.ru message items with date group headers via ::before */
       html.ady-redesign #rl-sub-left .messageListItem,
+      html.ady-redesign #rl-sub-left .messageListItem + .messageListItem,
       html.ady-redesign #rl-sub-left .messageListItem.unseen,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem,
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen {
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .messageListItem.unseen,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem + .messageListItem,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .messageListItem.unseen {
         position: relative !important;
         height: auto !important;
         max-height: none !important;
