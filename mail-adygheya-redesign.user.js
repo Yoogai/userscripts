@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.5
+// @version      4.5.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.5] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3303,6 +3303,11 @@
       }
       html.ady-redesign.ady-list-refreshing #rl-sub-left .messageListItem {
         animation: none !important;
+      }
+      /* Prevent browser scroll-anchoring from double-shifting scrollTop when Knockout replaces rows or date headers re-render */
+      html.ady-redesign #rl-sub-left .b-message-list-wrapper > .b-content > .content.g-scrollbox,
+      html.ady-redesign #rl-sub-left .b-message-list-wrapper .messageListPlace {
+        overflow-anchor: none !important;
       }
       html.ady-redesign .ady-storage-backdrop.is-open .ady-storage-modal,
       html.ady-redesign .ady-recipient-editor-backdrop.is-open .ady-recipient-editor {
@@ -7405,8 +7410,70 @@
     lastTotal: 0,
     lastCount: 0,
     savedScrollTop: null,
+    savedAnchor: null,
     pending: false
   };
+
+  function getRowAnchorKey(row) {
+    if (!row) return '';
+    try {
+      const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+      const d = page?.ko?.dataFor ? page.ko.dataFor(row) : null;
+      if (d) {
+        const hash = typeof d.hash === 'function' ? d.hash() : d.hash;
+        if (hash) return `h:${hash}`;
+        const uid = typeof d.uid === 'function' ? d.uid() : d.uid;
+        if (uid) return `u:${uid}`;
+      }
+    } catch (_) { /* ignore */ }
+    return '';
+  }
+
+  function captureScrollAnchor(scroller) {
+    const sc = scroller || getMessageListScrollTarget();
+    if (!sc || sc.scrollTop <= 0) return null;
+    const scRect = sc.getBoundingClientRect();
+    const rows = sc.querySelectorAll('.messageListItem');
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const rr = r.getBoundingClientRect();
+      if (rr.bottom > scRect.top + 2) {
+        const key = getRowAnchorKey(r);
+        if (key) {
+          return { key, offset: rr.top - scRect.top, fallbackY: sc.scrollTop };
+        }
+        break;
+      }
+    }
+    return { key: '', offset: 0, fallbackY: sc.scrollTop };
+  }
+
+  function restoreScrollAnchor(sc, anchor) {
+    if (!sc || !anchor) return false;
+    if (anchor.key) {
+      const scRect = sc.getBoundingClientRect();
+      const rows = sc.querySelectorAll('.messageListItem');
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        if (getRowAnchorKey(r) === anchor.key) {
+          const rr = r.getBoundingClientRect();
+          const delta = (rr.top - scRect.top) - anchor.offset;
+          if (Math.abs(delta) > 1) {
+            const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
+            sc.scrollTop = Math.min(maxScroll, Math.max(0, sc.scrollTop + delta));
+          }
+          return true;
+        }
+      }
+    }
+    const maxScroll = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    const targetY = Math.min(anchor.fallbackY, maxScroll);
+    if (sc.scrollTop < Math.max(0, targetY - 120)) {
+      sc.scrollTop = targetY;
+      return true;
+    }
+    return false;
+  }
 
   function updateListFooterStatus() {
     if (!isRedesignRuntimeActive()) return;
@@ -7447,26 +7514,30 @@
       if (action === 'MessageList' && data?.Result) {
         infiniteListState.lastTotal = Number(data.Result.MessageCount ?? 0);
         infiniteListState.lastCount = Array.isArray(data.Result['@Collection']) ? data.Result['@Collection'].length : 0;
+        const restoreAnchor = infiniteListState.savedAnchor;
         const restoreY = infiniteListState.savedScrollTop;
         const wasPending = infiniteListState.pending;
         infiniteListState.pending = false;
         infiniteListState.savedScrollTop = null;
-        if (restoreY !== null) {
-          const restoreScroll = () => {
+        infiniteListState.savedAnchor = null;
+        if (restoreAnchor || restoreY !== null) {
+          const anchor = restoreAnchor || { key: '', offset: 0, fallbackY: restoreY };
+          const restoreScroll = (isFollowup) => {
             const fresh = getMessageListScrollTarget();
             if (!fresh) return;
-            // Only restore when RainLoop/Knockout reset scroll to top; never yank the user backwards while scrolling.
-            if (fresh.scrollTop < Math.max(0, restoreY - 120)) {
-              const maxScroll = Math.max(0, fresh.scrollHeight - fresh.clientHeight);
-              fresh.scrollTop = Math.min(restoreY, maxScroll);
-            }
+            // Re-apply date group headers BEFORE measuring so row offsets already include headers.
+            try { normalizeMessageListLayout(); } catch (_) { /* ignore */ }
+            const userScrollingNow = Date.now() - adyLastUserScrollAt < 180;
+            if (isFollowup && userScrollingNow) return;
+            if (userScrollingNow && fresh.scrollTop >= 40) return;
+            restoreScrollAnchor(fresh, anchor);
           };
-          requestAnimationFrame(restoreScroll);
-          window.setTimeout(restoreScroll, 120);
+          requestAnimationFrame(() => restoreScroll(false));
+          window.setTimeout(() => restoreScroll(true), 80);
           window.setTimeout(() => {
-            restoreScroll();
+            restoreScroll(true);
             document.documentElement.classList.remove('ady-list-refreshing');
-          }, 280);
+          }, 220);
         } else {
           document.documentElement.classList.remove('ady-list-refreshing');
         }
@@ -7498,6 +7569,7 @@
           const scroller = getMessageListScrollTarget();
           if (scroller && scroller.scrollTop > 0) {
             infiniteListState.savedScrollTop = scroller.scrollTop;
+            infiniteListState.savedAnchor = captureScrollAnchor(scroller);
             document.documentElement.classList.add('ady-list-refreshing');
           }
         }
@@ -7509,6 +7581,7 @@
             infiniteListState.baseLimit = Math.max(10, Number(params.Limit) || 30);
             infiniteListState.pending = false;
             infiniteListState.savedScrollTop = null;
+            infiniteListState.savedAnchor = null;
             document.documentElement.classList.remove('ady-list-refreshing');
           }
           if (infiniteListState.extraLimit > 0) {
@@ -11481,21 +11554,13 @@
     const sc = document.querySelector('#rl-sub-left .content.g-scrollbox');
     if (!sc || sc.__adyScrollPreserveBound) return;
     sc.__adyScrollPreserveBound = true;
-    sc.addEventListener('wheel', () => { adyLastUserScrollAt = Date.now(); }, { passive: true });
-    sc.addEventListener('touchmove', () => { adyLastUserScrollAt = Date.now(); }, { passive: true });
-    sc.addEventListener('scroll', () => {
-      const items = sc.querySelectorAll('.messageListItem').length;
-      const lineLoad = document.querySelector('#rl-sub-left .line-loading');
-      const isLoading = Boolean(lineLoad && getComputedStyle(lineLoad).display !== 'none');
-      if (isLoading && items > 0 && adySavedScroll === null) {
-        adySavedScroll = sc.scrollTop;
-        adyLastScrollItemsCount = items;
-      } else if (adySavedScroll !== null && items > adyLastScrollItemsCount) {
-        const userMoved = Date.now() - adyLastUserScrollAt < 180;
-        if (!userMoved && sc.scrollTop + 20 < adySavedScroll) {
-          sc.scrollTop = adySavedScroll;
-        }
-        adySavedScroll = null;
+    // Track explicit user scroll intent; actual anchor restoration is handled centrally in installQuotaHook().
+    const markUserScroll = () => { adyLastUserScrollAt = Date.now(); };
+    sc.addEventListener('wheel', markUserScroll, { passive: true });
+    sc.addEventListener('touchmove', markUserScroll, { passive: true });
+    sc.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(e.key)) {
+        markUserScroll();
       }
     }, { passive: true });
   }
@@ -13013,6 +13078,7 @@
       if (!isRedesignRuntimeActive()) return;
       if (infiniteListState.pending && target.scrollTop > 0) {
         infiniteListState.savedScrollTop = target.scrollTop;
+        infiniteListState.savedAnchor = captureScrollAnchor(target);
       }
       if (infiniteScrollBusy || infiniteListState.pending || target.scrollHeight <= target.clientHeight) return;
       if (target.scrollTop + target.clientHeight < target.scrollHeight - 600) return;
@@ -13028,6 +13094,7 @@
       infiniteScrollBusy = true;
       infiniteListState.pending = true;
       infiniteListState.savedScrollTop = target.scrollTop;
+      infiniteListState.savedAnchor = captureScrollAnchor(target);
       document.documentElement.classList.add('ady-list-refreshing');
       infiniteListState.extraLimit = Math.min(
         infiniteListState.maxLimit - infiniteListState.baseLimit,
@@ -13040,6 +13107,7 @@
         if (infiniteListState.pending) {
           infiniteListState.pending = false;
           infiniteListState.savedScrollTop = null;
+          infiniteListState.savedAnchor = null;
           document.documentElement.classList.remove('ady-list-refreshing');
           updateListFooterStatus();
         }
