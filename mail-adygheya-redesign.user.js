@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.15
+// @version      4.6.16
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.15] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.16] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6031,6 +6031,297 @@
         background: var(--ady-paper) !important;
         border-color: var(--ady-line) !important;
         color: var(--ady-ink) !important;
+      }
+      /* ===== Modern Address Book Modal (.b-contacts-content) ===== */
+      html.ady-redesign .modal.b-contacts-content {
+        width: min(980px, 94vw) !important;
+        height: min(680px, 86vh) !important;
+        left: 50% !important;
+        margin-left: 0 !important;
+        transform: translateX(-50%) !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header.b-header-toolbar {
+        height: 56px !important;
+        min-height: 56px !important;
+        padding: 0 16px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-direction: row-reverse !important;
+        justify-content: space-between !important;
+        background: var(--ady-paper) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .close {
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 32px !important;
+        height: 32px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border-radius: 8px !important;
+        color: var(--ady-ink-soft) !important;
+        opacity: 1 !important;
+        text-shadow: none !important;
+        background: transparent !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .close:hover {
+        background: color-mix(in srgb, var(--ady-ink) 10%, transparent) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn-toolbar {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        width: auto !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn-group {
+        margin: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn {
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 12px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        border-radius: 8px !important;
+        background: var(--ady-panel) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        background-image: none !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn:hover:not(.disabled):not(.command-disabled) {
+        background: color-mix(in srgb, var(--ady-ink) 10%, var(--ady-panel)) !important;
+        border-color: var(--ady-line-strong) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-create-contact {
+        background: #2563EB !important;
+        border-color: #2563EB !important;
+        color: #FFFFFF !important;
+        padding: 0 14px !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-create-contact:hover {
+        background: #1D4ED8 !important;
+        border-color: #1D4ED8 !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-new-message,
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-delete,
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn.buttonMore {
+        width: 34px !important;
+        padding: 0 !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn.disabled,
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn.command-disabled {
+        opacity: 0.45 !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn svg {
+        width: 16px !important;
+        height: 16px !important;
+        stroke: currentColor !important;
+        fill: none !important;
+        stroke-width: 1.85 !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-body {
+        height: calc(100% - 56px) !important;
+        max-height: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: var(--ady-paper-strong) !important;
+        position: relative !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-list-toolbar {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 320px !important;
+        height: 52px !important;
+        padding: 10px 12px !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        background: var(--ady-paper) !important;
+        border-right: 1px solid var(--ady-line) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-list-toolbar input.e-search {
+        width: 100% !important;
+        height: 32px !important;
+        margin: 0 !important;
+        padding: 0 10px !important;
+        box-sizing: border-box !important;
+        border-radius: 8px !important;
+        background: var(--ady-panel) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+        box-shadow: none !important;
+        font-size: 13px !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-list-toolbar input.e-search::placeholder {
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-list-toolbar input.e-search:focus {
+        border-color: #3B82F6 !important;
+        outline: none !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-list-content {
+        position: absolute !important;
+        top: 52px !important;
+        bottom: 48px !important;
+        left: 0 !important;
+        width: 320px !important;
+        height: auto !important;
+        background: var(--ady-paper) !important;
+        border-right: 1px solid var(--ady-line) !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-contact-item {
+        background: transparent !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        color: var(--ady-ink) !important;
+        transition: background-color 0.12s ease !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-contact-item:hover {
+        background: color-mix(in srgb, var(--ady-ink) 6%, transparent) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-contact-item.selected,
+      html.ady-redesign .modal.b-contacts-content .e-contact-item.focused {
+        background: var(--ady-blue-soft) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-contact-item .wrapper {
+        padding-right: 12px !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-contact-item .sidebarParent {
+        display: none !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-list-footer-toolbar {
+        position: absolute !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 320px !important;
+        height: 48px !important;
+        padding: 0 10px !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: var(--ady-paper) !important;
+        border-right: 1px solid var(--ady-line) !important;
+        border-top: 1px solid var(--ady-line) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-list-footer-toolbar .footer-pager {
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        background: transparent !important;
+        border: 0 !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-pagenator {
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-pagenator .e-page {
+        min-width: 26px !important;
+        height: 26px !important;
+        padding: 0 6px !important;
+        border-radius: 6px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        border: 0 !important;
+        background: transparent !important;
+        text-decoration: none !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-pagenator .e-page:hover {
+        background: color-mix(in srgb, var(--ady-ink) 8%, transparent) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-pagenator .e-page.current {
+        background: var(--ady-blue-soft) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .e-pagenator .e-page.current .e-page-number {
+        color: var(--ady-navy) !important;
+        font-weight: 600 !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-view-content-toolbar {
+        position: absolute !important;
+        top: 0 !important;
+        left: 320px !important;
+        right: 0 !important;
+        width: auto !important;
+        height: 52px !important;
+        margin: 0 !important;
+        padding: 0 16px !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 8px !important;
+        background: var(--ady-paper-strong) !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-view-content-toolbar .btn {
+        height: 32px !important;
+        padding: 0 12px !important;
+        border-radius: 8px !important;
+        background: var(--ady-panel) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+        background-image: none !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-view-content {
+        position: absolute !important;
+        top: 52px !important;
+        bottom: 0 !important;
+        left: 320px !important;
+        right: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        border: 0 !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-view-content .content-wrapper {
+        padding: 24px !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-view-content input[type="text"],
+      html.ady-redesign .modal.b-contacts-content .b-view-content input[type="email"],
+      html.ady-redesign .modal.b-contacts-content .b-view-content textarea,
+      html.ady-redesign .modal.b-contacts-content .b-view-content select {
+        background: var(--ady-panel) !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        color: var(--ady-ink) !important;
+        border-radius: 8px !important;
+        box-shadow: none !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .b-view-content .content-wrapper > div > span.i18n {
+        color: var(--ady-muted) !important;
+        font-size: 15px !important;
       }
       /* Settings pane dark mode surface parity */
       html.ady-redesign[data-ady-theme="dark"] #rl-right .RL-SettingsPane .b-content,
@@ -13542,6 +13833,29 @@
         btn.innerHTML = '<svg class="ady-bq-ellipsis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg>';
       }
     });
+    // Modern Lucide icons for Address Book modal toolbar
+    document.querySelectorAll('.modal.b-contacts-content .modal-header .close').forEach((btn) => {
+      if (btn.dataset.adyContactsClose !== '1' || !btn.querySelector('svg')) {
+        btn.dataset.adyContactsClose = '1';
+        btn.innerHTML = getActionIcon('closeX');
+        btn.title = 'Закрыть';
+        btn.setAttribute('aria-label', 'Закрыть');
+      }
+    });
+    const contactsIconMap = [
+      ['.modal.b-contacts-content .modal-header .button-create-contact i', 'plus', '<path d="M12 5v14"/><path d="M5 12h14"/>'],
+      ['.modal.b-contacts-content .modal-header .button-new-message i', 'mail', '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'],
+      ['.modal.b-contacts-content .modal-header .button-delete i', 'trash', '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>'],
+      ['.modal.b-contacts-content .modal-header .buttonMore i', 'more', '<circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/>']
+    ];
+    for (const [sel, key, path] of contactsIconMap) {
+      document.querySelectorAll(sel).forEach((icon) => {
+        if (icon.dataset.adyContactsIcon !== key || !icon.querySelector('svg')) {
+          icon.dataset.adyContactsIcon = key;
+          icon.innerHTML = `<svg class="ady-inline-icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+        }
+      });
+    }
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
       if (!icon) continue;
