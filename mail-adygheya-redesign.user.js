@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.5
+// @version      4.6.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.5] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -12458,7 +12458,7 @@
   // ---------- Mail.ru-style safe message list snippets (IndexedDB + IntersectionObserver) ----------
   const SNIPPET_DB_NAME = 'AdygMailSnippets';
   const SNIPPET_STORE_NAME = 'snippets';
-  const SNIPPET_CACHE_VERSION = 2;
+  const SNIPPET_CACHE_VERSION = 3;
   const SNIPPET_MAX_LEN = 160;
   const SNIPPET_CONCURRENCY = 2;
   const SNIPPET_DELAY_MS = 160;
@@ -12570,6 +12570,35 @@
     }
   }
 
+  function looksLikeQuotedPrintable(str) {
+    const s = String(str || '');
+    const matches = s.match(/=[0-9A-F]{2}/gi);
+    return Boolean(matches && matches.length >= 4 && (matches.length * 3) / Math.max(1, s.length) >= 0.12);
+  }
+
+  function tryDecodeQuotedPrintableUtf8(str) {
+    try {
+      const normalized = String(str || '').replace(/=\r?\n/g, '');
+      const bytes = [];
+      for (let i = 0; i < normalized.length; i += 1) {
+        if (normalized[i] === '=' && i + 2 < normalized.length && /^[0-9A-F]{2}$/i.test(normalized.slice(i + 1, i + 3))) {
+          bytes.push(parseInt(normalized.slice(i + 1, i + 3), 16));
+          i += 2;
+        } else {
+          const code = normalized.charCodeAt(i);
+          if (code < 128) bytes.push(code);
+          else {
+            const enc = new TextEncoder().encode(normalized[i]);
+            enc.forEach((b) => bytes.push(b));
+          }
+        }
+      }
+      return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(bytes));
+    } catch (_) {
+      return '';
+    }
+  }
+
   function looksLikeMimeDump(str) {
     const s = String(str || '');
     return /(?:^|\s)--{1,}[A-Za-z0-9_=.-]{8,}/.test(s) && /content-type\s*:/i.test(s);
@@ -12622,6 +12651,10 @@
     if (looksLikeMimeDump(source)) {
       source = stripMimeBoilerplate(source);
     }
+    if (looksLikeQuotedPrintable(source)) {
+      const decodedQp = tryDecodeQuotedPrintableUtf8(source);
+      if (decodedQp) source = decodedQp;
+    }
     if (looksLikeBase64Text(source)) {
       const decoded = tryDecodeBase64Utf8(source);
       if (!decoded) return '';
@@ -12653,7 +12686,7 @@
     if (!result || typeof result !== 'object') return '';
     if (typeof result.Plain === 'string' && result.Plain.trim()) {
       const rawPlain = result.Plain;
-      if (!looksLikeMimeDump(rawPlain) && !looksLikeBase64Text(rawPlain)) {
+      if (!looksLikeMimeDump(rawPlain) && !looksLikeBase64Text(rawPlain) && !looksLikeQuotedPrintable(rawPlain)) {
         const plain = cleanSnippetText(rawPlain);
         if (plain) return plain;
       }
@@ -15367,7 +15400,10 @@
     backdrop.querySelector('[data-ady-ls-warn-gb]').value = String(cfg.warnGb);
     const meter = backdrop.querySelector('[data-ady-ls-meter]');
     if (meter) {
-      meter.textContent = `Занято: ${formatQuotaBytes(ws.usage)} из ${ws.warnGb} ГБ · Писем: ${localArchiveState.stats.count} (закреплено: ${localArchiveState.stats.pinnedCount}, нет на сервере: ${localArchiveState.stats.deletedCount}).`;
+      meter.innerHTML = `
+        <div>Занято: <strong>${escapeStorageHtml(formatQuotaBytes(ws.usage))}</strong> из ${ws.warnGb} ГБ</div>
+        <div style="opacity:.82;margin-top:2px">Писем: ${localArchiveState.stats.count} · закреплено: ${localArchiveState.stats.pinnedCount} · нет на сервере: ${localArchiveState.stats.deletedCount}</div>
+      `;
     }
     const pStatus = backdrop.querySelector('[data-ady-ls-persist-status]');
     const pBtn = backdrop.querySelector('[data-ady-ls-persist-btn]');
