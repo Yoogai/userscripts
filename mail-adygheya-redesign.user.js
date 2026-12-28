@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.1
+// @version      4.5.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3201,6 +3201,22 @@
         vertical-align: top;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      html.ady-redesign .ady-storage-table th:first-child,
+      html.ady-redesign .ady-storage-table td:first-child {
+        padding-left: 18px !important;
+        padding-right: 6px !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+      }
+      html.ady-redesign .ady-storage-table th:first-child input[type="checkbox"],
+      html.ady-redesign .ady-storage-table td:first-child input[type="checkbox"] {
+        margin: 0 !important;
+        vertical-align: middle !important;
+      }
+      html.ady-redesign .ady-storage-table th:last-child,
+      html.ady-redesign .ady-storage-table td:last-child {
+        padding-right: 18px !important;
       }
       html.ady-redesign .ady-storage-table tbody tr:hover {
         background: var(--ady-blue-soft);
@@ -8334,7 +8350,7 @@
           <td><input type="checkbox" data-storage-check="${escapeStorageHtml(key)}"${checked}></td>
           <td>
             <div>${escapeStorageHtml(msg.subject)}${attToggle}</div>
-            <div class="ady-storage-subtitle">${escapeStorageHtml(msg.from || '—')}</div>
+            <div class="ady-storage-subtitle">${escapeStorageHtml(sanitizeDisplaySenderText(msg.from || '—'))}</div>
             ${attList}
           </td>
           <td>${escapeStorageHtml(translateStorageFolder(msg.folder))}</td>
@@ -8423,7 +8439,7 @@
           signal: controller.signal,
           onProgress: ({ loaded, total }) => {
             if (progressEl) {
-              progressEl.textContent = `Сканирование «${folder.name}»: ${loaded}${total !== null ? ` / ${total}` : ''}…`;
+              progressEl.textContent = `Сканирование «${translateStorageFolder(folder.name)}»: ${loaded}${total !== null ? ` / ${total}` : ''}…`;
             }
           }
         });
@@ -8497,11 +8513,11 @@
           <table class="ady-storage-table">
             <thead>
               <tr>
-                <th style="width:44px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
+                <th style="width:48px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
                 <th style="width:auto;">Тема / отправитель<span class="ady-storage-col-resizer" data-col-resize="1" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
-                <th style="width:180px;">Папка<span class="ady-storage-col-resizer" data-col-resize="2" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
+                <th style="width:170px;">Папка<span class="ady-storage-col-resizer" data-col-resize="2" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
                 <th style="width:120px;">Дата<span class="ady-storage-col-resizer" data-col-resize="3" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
-                <th style="width:110px;text-align:right;">Размер</th>
+                <th style="width:116px;text-align:right;">Размер</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -8614,7 +8630,7 @@
       if (!resizer) return;
       const tr = resizer.closest('tr');
       if (!tr) return;
-      const defaults = ['44px', 'auto', '180px', '120px', '110px'];
+      const defaults = ['48px', 'auto', '170px', '120px', '116px'];
       [...tr.children].forEach((cell, i) => {
         if (defaults[i]) cell.style.width = defaults[i];
       });
@@ -8640,8 +8656,8 @@
       const startX = event.clientX;
       const startLeft = widths[idx];
       const startRight = widths[idx + 1];
-      const minLeft = idx === 1 ? 140 : 80;
-      const minRight = 72;
+      const minLeft = idx === 1 ? 160 : 84;
+      const minRight = idx === 3 ? 92 : 76;
       const maxDelta = startRight - minRight;
       const minDelta = minLeft - startLeft;
       resizer.classList.add('is-dragging');
