@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.7.1
+// @version      4.7.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.7.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.7.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6872,7 +6872,7 @@
       html.ady-redesign[data-ady-density="spacious"] #rl-sub-left .messageListItem > .wrapper,
       html.ady-redesign[data-ady-density="compact"] #rl-sub-left .messageListItem > .wrapper {
         display: grid !important;
-        grid-template-columns: 44px 250px auto minmax(0, 1fr) 28px 28px 96px !important;
+        grid-template-columns: 44px 250px auto minmax(0, 1fr) 28px 28px minmax(96px, max-content) !important;
         grid-template-rows: 48px !important;
         align-items: center !important;
         align-content: center !important;
@@ -7098,6 +7098,10 @@
         position: static !important;
         height: auto !important;
         margin: 0 !important;
+        max-width: 190px !important;
+        justify-self: end !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
         text-align: right !important;
         white-space: nowrap !important;
         font-size: 12.5px !important;
@@ -7110,7 +7114,7 @@
       }
       @media (max-width: 1100px) {
         html.ady-redesign #rl-sub-left .messageListItem > .wrapper {
-          grid-template-columns: 40px minmax(110px, 160px) auto minmax(0, 1fr) 24px 24px 86px !important;
+          grid-template-columns: 40px minmax(110px, 160px) auto minmax(0, 1fr) 24px 24px minmax(86px, max-content) !important;
           padding: 0 12px 0 36px !important;
           column-gap: 8px !important;
         }
@@ -17766,6 +17770,9 @@
           try {
             const koApi = typeof unsafeWindow !== 'undefined' ? unsafeWindow.ko : window.ko;
             const ctx = koApi?.contextFor?.(item);
+            const vm = ctx?.$parent || ctx?.$parents?.[1];
+            const inProcess = typeof vm?.attachmentsInProcessCount === 'function' ? Number(vm.attachmentsInProcessCount()) : 0;
+            if (inProcess > 0) return;
             const candidates = [
               ctx?.$parent?.attachments,
               ctx?.$parent?.files,
@@ -17798,10 +17805,23 @@
   const draftGuardState = {
     lastSavedSnap: '',
     lastSavedStatusText: '',
+    lastDraftUid: null,
+    lastSavedTime: 0,
+    openedAt: 0,
     lastComposeOpen: false,
     allowCloseOnce: false,
     bound: false
   };
+
+  function getComposeKoData(compose) {
+    if (!compose) return null;
+    try {
+      const koApi = typeof unsafeWindow !== 'undefined' ? unsafeWindow.ko : window.ko;
+      return koApi?.dataFor?.(compose) || null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   function getComposeSnapshot(compose) {
     if (!compose) return '';
@@ -17852,18 +17872,56 @@
       }
     });
     backdrop.querySelector('[data-dc-save]').addEventListener('click', () => {
-      backdrop.classList.remove('is-open');
+      const saveModalBtn = backdrop.querySelector('[data-dc-save]');
       const compose = document.querySelector('.b-compose');
       const saveBtn = compose?.querySelector('.button-save');
-      if (saveBtn) saveBtn.click();
-      setTimeout(() => {
-        if (compose) draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
-        const closeBtn = document.querySelector('.b-compose .close-custom');
-        if (closeBtn) {
-          draftGuardState.allowCloseOnce = true;
-          closeBtn.click();
+      if (!compose || !saveBtn) {
+        backdrop.classList.remove('is-open');
+        return;
+      }
+      const vm = getComposeKoData(compose);
+      const prevSavedTime = typeof vm?.savedTime === 'function' ? Number(vm.savedTime() || 0) : 0;
+      const prevStatus = (compose.querySelector('.b-footer, .saved-time, [data-bind*="savedTime"]')?.textContent || '').trim();
+      saveModalBtn.disabled = true;
+      saveModalBtn.textContent = 'Сохранение…';
+      saveBtn.click();
+
+      const startedAt = Date.now();
+      const poll = setInterval(() => {
+        const curVm = getComposeKoData(compose);
+        const curSavedTime = typeof curVm?.savedTime === 'function' ? Number(curVm.savedTime() || 0) : 0;
+        const curSavedErr = typeof curVm?.savedError === 'function' ? Boolean(curVm.savedError()) : false;
+        const curInProc = typeof curVm?.attachmentsInProcessCount === 'function' ? Number(curVm.attachmentsInProcessCount() || 0) : 0;
+        const curStatus = (compose.querySelector('.b-footer, .saved-time, [data-bind*="savedTime"]')?.textContent || '').trim();
+        const done = (curSavedTime > prevSavedTime) || (curStatus && curStatus !== prevStatus && /Сохранено\s+в\s+\d{1,2}:\d{2}/i.test(curStatus));
+        const timedOut = Date.now() - startedAt > 8000;
+
+        if (curSavedErr) {
+          clearInterval(poll);
+          saveModalBtn.disabled = false;
+          saveModalBtn.textContent = 'Сохранить и закрыть';
+          backdrop.classList.remove('is-open');
+          showLocalToast('Не удалось сохранить черновик — окно оставлено открытым');
+          return;
         }
-      }, 650);
+        if ((done && curInProc === 0) || timedOut) {
+          clearInterval(poll);
+          saveModalBtn.disabled = false;
+          saveModalBtn.textContent = 'Сохранить и закрыть';
+          backdrop.classList.remove('is-open');
+          if (!done && timedOut) {
+            showLocalToast('Сохранение ещё не подтверждено — проверьте черновик перед закрытием');
+            return;
+          }
+          draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
+          draftGuardState.lastSavedTime = curSavedTime;
+          const closeBtn = compose.querySelector('.close-custom');
+          if (closeBtn) {
+            draftGuardState.allowCloseOnce = true;
+            closeBtn.click();
+          }
+        }
+      }, 200);
     });
     return backdrop;
   }
@@ -17872,11 +17930,26 @@
     const compose = [...document.querySelectorAll('.b-compose')].find((el) => el.getClientRects().length > 0);
     const isOpen = Boolean(compose);
     if (isOpen && !draftGuardState.lastComposeOpen) {
+      draftGuardState.openedAt = Date.now();
       draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
       draftGuardState.lastSavedStatusText = '';
+      const vm = getComposeKoData(compose);
+      draftGuardState.lastDraftUid = typeof vm?.draftUid === 'function' ? vm.draftUid() : null;
+      draftGuardState.lastSavedTime = typeof vm?.savedTime === 'function' ? Number(vm.savedTime() || 0) : 0;
     }
     draftGuardState.lastComposeOpen = isOpen;
     if (isOpen && compose) {
+      const vm = getComposeKoData(compose);
+      const curUid = typeof vm?.draftUid === 'function' ? vm.draftUid() : null;
+      const curSavedTime = typeof vm?.savedTime === 'function' ? Number(vm.savedTime() || 0) : 0;
+      // When opening an existing draft, RainLoop populates subject/body/attachments asynchronously
+      if (curUid !== draftGuardState.lastDraftUid || curSavedTime > draftGuardState.lastSavedTime) {
+        draftGuardState.lastDraftUid = curUid;
+        draftGuardState.lastSavedTime = curSavedTime;
+        draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
+      } else if (Date.now() - draftGuardState.openedAt < 1800 && curUid) {
+        draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
+      }
       const statusText = (compose.querySelector('.b-footer, .saved-time, [data-bind*="savedTime"]')?.textContent || '').trim();
       const match = statusText.match(/Сохранено\s+в\s+\d{1,2}:\d{2}/i)?.[0] || '';
       if (match && match !== draftGuardState.lastSavedStatusText) {
@@ -17892,7 +17965,7 @@
           const c = saveBtn.closest('.b-compose');
           setTimeout(() => {
             if (c) draftGuardState.lastSavedSnap = getComposeSnapshot(c);
-          }, 250);
+          }, 400);
           return;
         }
         const closeBtn = e.target.closest?.('.b-compose .close-custom');
