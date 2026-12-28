@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.9.0
+// @version      4.9.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.9.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.9.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9197,10 +9197,34 @@
       color: var(--ady-ink) !important;
     }
     html.ady-settings-redesign .b-settins-left,
-    html.ady-settings-redesign .b-settins-left > .b-content {
+    html.ady-settings-redesign .b-settins-left > .b-content,
+    html.ady-settings-redesign .b-settins-left .thm-settings-menu {
       background: var(--ady-paper) !important;
       box-shadow: none !important;
       border: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      box-sizing: border-box !important;
+    }
+    html.ady-settings-redesign #rl-left .buttonResize {
+      display: none !important;
+    }
+    html.ady-settings-redesign #rl-right .b-toolbar .button-back {
+      display: none !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings > .b-content,
+    html.ady-settings-redesign #rl-right .b-content.nano,
+    html.ady-settings-redesign #rl-right .content-wrapper,
+    html.ady-settings-redesign #rl-right .rl-settings-view-model {
+      background: var(--ady-bg) !important;
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-toolbar .b-toolbar,
+    html.ady-settings-redesign #rl-right .b-system-drop-down .b-toolbar {
+      background: transparent !important;
+      border: 0 !important;
+      padding: 0 !important;
     }
     html.ady-settings-redesign .ady-settings-back-btn {
       display: flex !important;
@@ -9224,16 +9248,18 @@
       border-color: var(--ady-accent) !important;
       background: var(--ady-accent-bg) !important;
     }
-    html.ady-settings-redesign .b-settins-left .b-menu {
+    html.ady-settings-redesign .b-settins-left .b-settings-menu {
       display: flex !important;
       flex-direction: column !important;
       padding: 6px 10px 16px !important;
       gap: 2px !important;
       border: 0 !important;
       background: transparent !important;
+      flex: 1 1 auto !important;
+      overflow-y: auto !important;
     }
     /* Logical visual grouping via CSS order (preserves Knockout bindings) */
-    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl {
+    html.ady-settings-redesign .b-settins-left .b-settings-menu > .ady-settings-group-lbl {
       font-size: 11px !important;
       font-weight: 700 !important;
       letter-spacing: 0.06em !important;
@@ -9243,14 +9269,14 @@
       pointer-events: none !important;
       user-select: none !important;
     }
-    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl[data-g="core"] { order: 0 !important; padding-top: 4px !important; }
+    html.ady-settings-redesign .b-settins-left .b-settings-menu > .ady-settings-group-lbl[data-g="core"] { order: 0 !important; padding-top: 4px !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/general"] { order: 1 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/themes"] { order: 2 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/folders"] { order: 3 !important; }
-    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl[data-g="mail"] { order: 10 !important; }
+    html.ady-settings-redesign .b-settins-left .b-settings-menu > .ady-settings-group-lbl[data-g="mail"] { order: 10 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/contacts"] { order: 11 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/accounts"] { order: 12 !important; }
-    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl[data-g="sec"] { order: 20 !important; }
+    html.ady-settings-redesign .b-settins-left .b-settings-menu > .ady-settings-group-lbl[data-g="sec"] { order: 20 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/security"] { order: 21 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/change-password"] { order: 22 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item {
@@ -9270,6 +9296,14 @@
       text-shadow: none !important;
       box-shadow: none !important;
       transition: background 120ms ease, color 120ms ease !important;
+    }
+    html.ady-settings-redesign .b-settins-left a.e-item .e-link,
+    html.ady-settings-redesign .b-settins-left a.e-item span {
+      color: inherit !important;
+      background: transparent !important;
+      text-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
     }
     html.ady-settings-redesign .b-settins-left a.e-item:hover {
       background: color-mix(in srgb, var(--ady-ink) 6%, transparent) !important;
@@ -9294,7 +9328,7 @@
       align-items: center !important;
       justify-content: space-between !important;
       width: calc(100% - 24px) !important;
-      margin: 10px 12px 14px !important;
+      margin: auto 12px 14px !important;
       padding: 9px 12px !important;
       border-radius: 9px !important;
       border: 1px solid var(--ady-line) !important;
@@ -9304,6 +9338,7 @@
       font-weight: 500 !important;
       cursor: pointer !important;
       box-sizing: border-box !important;
+      flex: 0 0 auto !important;
     }
     html.ady-settings-redesign .ady-settings-theme-toggle:hover {
       color: var(--ady-ink) !important;
@@ -9357,6 +9392,9 @@
     }
     html.ady-settings-redesign #rl-right .b-settings-content .legend,
     html.ady-settings-redesign #rl-right .b-settings-content legend {
+      display: block !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
       font-size: 16px !important;
       font-weight: 650 !important;
       color: var(--ady-ink) !important;
@@ -11259,7 +11297,7 @@
       leftContent.insertBefore(backBtn, leftContent.firstChild);
     }
 
-    const menu = document.querySelector('#rl-left .b-settins-left .b-menu');
+    const menu = document.querySelector('#rl-left .b-settins-left .b-settings-menu, #rl-left .b-settins-left .b-menu');
     if (menu) {
       const groups = [
         ['core', 'Основные'],
