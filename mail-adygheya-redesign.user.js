@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.4
+// @version      4.5.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.4] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3189,19 +3189,8 @@
         z-index: 3;
       }
       html.ady-redesign .ady-storage-col-resizer::after {
-        content: "";
-        position: absolute;
-        top: 20%;
-        bottom: 20%;
-        right: 2px;
-        width: 2px;
-        border-radius: 1px;
-        background: transparent;
-        transition: background .12s ease;
-      }
-      html.ady-redesign .ady-storage-table thead th:hover .ady-storage-col-resizer::after,
-      html.ady-redesign .ady-storage-col-resizer.is-dragging::after {
-        background: var(--ady-navy);
+        display: none;
+        content: none;
       }
       html.ady-redesign .ady-storage-table tbody td {
         box-sizing: border-box !important;
