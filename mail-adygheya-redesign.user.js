@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.9.1
+// @version      4.9.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.9.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.9.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9480,33 +9480,107 @@
       padding: 9px 10px !important;
     }
     /* Themes grid */
+    html.ady-settings-redesign #rl-right .b-settings-themes .e-item,
     html.ady-settings-redesign #rl-right .b-settings-themes .e-theme,
     html.ady-settings-redesign #rl-right .b-settings-themes .b-themes-list > * {
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
       border-radius: 10px !important;
-      border-color: var(--ady-line-strong) !important;
       overflow: hidden !important;
-      transition: transform 120ms ease, border-color 120ms ease !important;
+      box-shadow: none !important;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease !important;
     }
+    html.ady-settings-redesign #rl-right .b-settings-themes .e-item .e-name {
+      color: var(--ady-ink) !important;
+      background: transparent !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-themes .e-item:hover,
     html.ady-settings-redesign #rl-right .b-settings-themes .e-theme:hover {
       border-color: var(--ady-accent) !important;
       transform: translateY(-1px) !important;
     }
-    /* Settings modals (Create Folder, Identity, etc.) */
+    html.ady-settings-redesign #rl-right .b-settings-themes .e-item.selected {
+      background: var(--ady-accent-bg) !important;
+      border-color: var(--ady-accent) !important;
+    }
+    /* Settings modals (2FA, Create Folder, Identity, etc.) */
     html.ady-settings-redesign .modal {
       background: var(--ady-paper-strong) !important;
       color: var(--ady-ink) !important;
       border: 1px solid var(--ady-line-strong) !important;
       border-radius: 14px !important;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+      overflow: hidden !important;
+    }
+    html.ady-settings-redesign .modal .modal-header,
+    html.ady-settings-redesign .modal .modal-body {
+      background: var(--ady-paper-strong) !important;
+      color: var(--ady-ink) !important;
     }
     html.ady-settings-redesign .modal .modal-header {
       border-bottom: 1px solid var(--ady-line) !important;
+    }
+    html.ady-settings-redesign .modal .modal-header h3,
+    html.ady-settings-redesign .modal .modal-header .i18n,
+    html.ady-settings-redesign .modal .modal-body label,
+    html.ady-settings-redesign .modal .modal-body .control-label,
+    html.ady-settings-redesign .modal .modal-body .i18n,
+    html.ady-settings-redesign .modal .modal-body p,
+    html.ady-settings-redesign .modal .modal-body div {
+      color: var(--ady-ink-soft) !important;
+    }
+    html.ady-settings-redesign .modal .modal-header h3,
+    html.ady-settings-redesign .modal .modal-header .i18n {
       color: var(--ady-ink) !important;
     }
+    html.ady-settings-redesign .modal .modal-header .close {
+      color: var(--ady-muted) !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+    html.ady-settings-redesign .modal .modal-header .close:hover {
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign .modal pre,
+    html.ady-settings-redesign .modal code {
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 8px !important;
+    }
+    /* Keep QR code scannable on white pad */
+    html.ady-settings-redesign .b-two-factor-content img {
+      background: #ffffff !important;
+      padding: 8px !important;
+      border-radius: 10px !important;
+    }
     html.ady-settings-redesign .modal .modal-footer {
-      background: transparent !important;
+      background: var(--ady-paper) !important;
       border-top: 1px solid var(--ady-line) !important;
       box-shadow: none !important;
+    }
+    html.ady-settings-redesign .modal .btn,
+    html.ady-settings-redesign .modal a.btn,
+    html.ady-settings-redesign .modal button.btn {
+      background: var(--ady-surface) !important;
+      background-image: none !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 8px !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+    html.ady-settings-redesign .modal .btn-danger {
+      background: #dc2626 !important;
+      border-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+    html.ady-settings-redesign .modal .btn-success,
+    html.ady-settings-redesign .modal .btn-primary {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
     }
     html.ady-settings-redesign .modal input,
     html.ady-settings-redesign .modal select,
@@ -9515,6 +9589,12 @@
       color: var(--ady-ink) !important;
       border: 1px solid var(--ady-line-strong) !important;
       border-radius: 8px !important;
+      box-shadow: none !important;
+    }
+    /* Clean full-width sidebar pills */
+    html.ady-settings-redesign .b-settins-left a.e-item {
+      width: 100% !important;
+      box-sizing: border-box !important;
     }
   `;
   document.documentElement.appendChild(style);
