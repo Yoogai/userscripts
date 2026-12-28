@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.5
+// @version      4.10.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.5] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9191,6 +9191,10 @@
       border-right: 1px solid var(--ady-line) !important;
       box-sizing: border-box !important;
     }
+    html.ady-settings-redesign #rl-left .ui-resizable-handle,
+    html.ady-settings-redesign #rl-right .ui-resizable-handle {
+      display: none !important;
+    }
     html.ady-settings-redesign #rl-right {
       left: 248px !important;
       background: var(--ady-bg) !important;
@@ -9296,6 +9300,9 @@
     html.ady-settings-redesign #rl-right .rl-settings-view-model {
       background: var(--ady-bg) !important;
       color: var(--ady-ink) !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
     }
     html.ady-settings-redesign #rl-right .b-toolbar .b-toolbar,
     html.ady-settings-redesign #rl-right .b-system-drop-down .b-toolbar {
@@ -9405,6 +9412,10 @@
       background: var(--ady-accent-bg) !important;
       color: var(--ady-ink) !important;
       font-weight: 600 !important;
+    }
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item[href$="/settings/themes"],
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item[href*="/themes"] {
+      display: none !important;
     }
     html.ady-settings-redesign .b-settins-left a.e-item .ady-settings-ico {
       display: inline-flex !important;
