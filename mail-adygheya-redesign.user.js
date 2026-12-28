@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.14
+// @version      4.6.15
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.14] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.15] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4968,6 +4968,44 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent.ady-empty-body,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part.ady-empty-body,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part:empty {
+        display: none !important;
+      }
+      /* Clean Gmail/Mail.ru-style quote expander pill */
+      html.ady-redesign #rl-sub-right .messageView .rlBlockquoteSwitcher {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 32px !important;
+        height: 18px !important;
+        padding: 0 !important;
+        margin: 10px 0 8px !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: #E5E7EB !important;
+        color: #475569 !important;
+        cursor: pointer !important;
+        vertical-align: middle !important;
+        transition: background-color 0.15s ease, color 0.15s ease !important;
+      }
+      html.ady-redesign #rl-sub-right .messageView .rlBlockquoteSwitcher:hover {
+        background: #D1D5DB !important;
+        color: #1E293B !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView .rlBlockquoteSwitcher {
+        background: #323336 !important;
+        color: #B8BBC2 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView .rlBlockquoteSwitcher:hover {
+        background: #424348 !important;
+        color: #F3F4F6 !important;
+      }
+      html.ady-redesign #rl-sub-right .messageView .rlBlockquoteSwitcher svg {
+        width: 16px !important;
+        height: 16px !important;
+        display: block !important;
+        pointer-events: none !important;
+      }
+      html.ady-redesign #rl-sub-right .messageView .rlBlockquoteSwitcher i {
         display: none !important;
       }
       /* Generic RainLoop dropdown menus */
@@ -13496,6 +13534,14 @@
     });
     updateReaderBodyThemeButton();
     adaptMessageBodiesForDarkTheme();
+    document.querySelectorAll('#rl-sub-right .messageView .rlBlockquoteSwitcher').forEach((btn) => {
+      if (btn.dataset.adyBqIcon !== '1' || !btn.querySelector('svg.ady-bq-ellipsis')) {
+        btn.dataset.adyBqIcon = '1';
+        btn.title = 'Показать / скрыть цитату';
+        btn.setAttribute('aria-label', 'Показать / скрыть цитату');
+        btn.innerHTML = '<svg class="ady-bq-ellipsis" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg>';
+      }
+    });
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
       if (!icon) continue;
