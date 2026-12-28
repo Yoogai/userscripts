@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.6
+// @version      4.6.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.6] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6344,6 +6344,8 @@
         bottom: auto !important;
         left: 0 !important;
         right: 0 !important;
+        z-index: 35 !important;
+        overflow: visible !important;
         transform: none !important;
         opacity: 1 !important;
         pointer-events: auto !important;
@@ -12102,11 +12104,41 @@
         triggerReaderCommand('#rl-sub-left .button-spam');
         setTimeout(syncMailruMessageOpenState, 180);
       }, 'ady-when-checked');
-      const moreBtn = mkBtn('', '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', () => {
-        triggerReaderCommand('#rl-sub-left .messageList > .toolbar .dropdown-toggle');
-      }, 'ady-when-checked is-icon-only');
+      const moreWrap = document.createElement('span');
+      moreWrap.className = 'ady-reader-more-wrap ady-when-checked';
+      const moreMenu = document.createElement('div');
+      moreMenu.className = 'ady-reader-more-menu';
+      const mkBulkMenuItem = (label, sel, after) => {
+        const it = document.createElement('button');
+        it.type = 'button';
+        it.className = 'ady-reader-more-item';
+        it.textContent = label;
+        it.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          moreMenu.classList.remove('is-open');
+          triggerReaderCommand(sel);
+          if (after) setTimeout(after, 140);
+        });
+        return it;
+      };
+      moreMenu.append(
+        mkBulkMenuItem('Отметить прочитанными', '#rl-sub-left .dropdown-menu a[data-bind*="listSetSeen"]', syncMailruMessageOpenState),
+        mkBulkMenuItem('Отметить непрочитанными', '#rl-sub-left .dropdown-menu a[data-bind*="listUnsetSeen"]', syncMailruMessageOpenState),
+        mkBulkMenuItem('Пометить флажком', '#rl-sub-left .dropdown-menu a[data-bind*="listSetFlag"]', syncMailruMessageOpenState),
+        mkBulkMenuItem('Снять флажок', '#rl-sub-left .dropdown-menu a[data-bind*="listUnsetFlag"]', syncMailruMessageOpenState),
+        mkBulkMenuItem('Не спам', '#rl-sub-left .button-not-spam, #rl-sub-left .dropdown-menu a[data-bind*="notSpamCommand"]', syncMailruMessageOpenState)
+      );
+      const moreBtn = mkBtn('', '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', (e) => {
+        e?.stopPropagation?.();
+        moreMenu.classList.toggle('is-open');
+      }, 'is-icon-only');
       moreBtn.title = 'Ещё действия';
-      bar.append(selectAll, clearX, countSpan, uncheckBtn, delBtn, archBtn, moveBtn, spamBtn, moreBtn);
+      moreWrap.append(moreBtn, moreMenu);
+      document.addEventListener('click', (e) => {
+        if (!moreWrap.contains(e.target)) moreMenu.classList.remove('is-open');
+      }, true);
+      bar.append(selectAll, clearX, countSpan, uncheckBtn, delBtn, archBtn, moveBtn, spamBtn, moreWrap);
       wrap.append(bar);
     }
     const checkedCount = document.querySelectorAll('#rl-sub-left .messageListItem.checked').length;
