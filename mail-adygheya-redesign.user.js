@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.7.0
+// @version      4.7.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.7.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.7.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3880,15 +3880,33 @@
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 0 6px !important;
-        padding-right: 16px !important;
+        padding: 0 22px 0 0 !important;
+        background: transparent !important;
         font-size: 11px !important;
         line-height: 1.25 !important;
         font-weight: 500 !important;
-        color: var(--ady-ink-soft) !important;
+        color: var(--ady-ink) !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
         box-sizing: border-box !important;
+      }
+      html.ady-redesign .b-compose .attachmentAreaParent.ady-compose-inline-attachments .attachmentNameParent > div {
+        background: transparent !important;
+        color: inherit !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      html.ady-redesign .b-compose .attachmentItem[draggable="true"] {
+        cursor: grab !important;
+      }
+      html.ady-redesign .b-compose .attachmentItem.ady-dragging {
+        opacity: 0.45 !important;
+        cursor: grabbing !important;
+      }
+      html.ady-redesign .b-compose .attachmentItem.ady-drag-over {
+        border-color: #3B82F6 !important;
+        box-shadow: -3px 0 0 #3B82F6 !important;
       }
       html.ady-redesign .b-compose .attachmentItem.ady-decorated .attachmentIconParent {
         width: 42px !important;
@@ -7281,6 +7299,52 @@
       html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader .informationShort .date {
         color: var(--ady-muted) !important;
         font-size: 12.5px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0 !important;
+      }
+      /* Modern unsaved draft confirmation dialog */
+      html.ady-redesign .ady-draft-confirm-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 12200;
+        background: rgba(0, 0, 0, 0.54);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      html.ady-redesign .ady-draft-confirm-backdrop.is-open {
+        display: flex;
+      }
+      html.ady-redesign .ady-draft-confirm-modal {
+        width: 100%;
+        max-width: 420px;
+        border-radius: 14px;
+        background: var(--ady-paper-strong);
+        color: var(--ady-ink);
+        border: 1px solid var(--ady-line-strong);
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48);
+        padding: 20px 22px;
+        box-sizing: border-box;
+      }
+      html.ady-redesign .ady-draft-confirm-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 8px;
+        color: var(--ady-ink);
+      }
+      html.ady-redesign .ady-draft-confirm-text {
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--ady-ink-soft);
+        margin: 0 0 18px;
+      }
+      html.ady-redesign .ady-draft-confirm-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
       }
       /* Collapse bulky От/Кому/Дата table by default; toggle via (i) button */
       html.ady-redesign.ady-mail-message-open #rl-sub-right .messageItemHeader:not([data-ady-show-details="1"]) .informationFull {
@@ -11226,6 +11290,7 @@
       attachmentArea.querySelectorAll('.attachmentItem:not(.ady-decorated)')
         .forEach((item) => decorateAttachmentItem(item, true));
 
+      bindComposeAttachmentReorder(attachmentArea);
       resizeComposeEditorForAttachments(compose, textArea, attachmentArea, hasAttachments);
     });
   }
@@ -11899,17 +11964,38 @@
       const added = new Set([...input.closest('.inputosaurus-container')?.querySelectorAll('li:not(.inputosaurus-input)') || []]
         .flatMap((item) => (item.textContent.match(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g) || []).map((address) => address.toLowerCase())));
       const pinnedAddressSet = getPinnedAddresses();
-      const matches = (entry) => !added.has(entry.address.toLowerCase()) && (!query || `${entry.name || ''} ${entry.address}`.toLocaleLowerCase('ru').includes(query));
+      const matches = (entry) => !added.has(entry.address.toLowerCase()) && (!query || `${entry.name || ''} ${entry.address} ${entry.org || ''}`.toLocaleLowerCase('ru').includes(query));
       const primary = pinnedRecipients.filter(matches);
       const recent = recentRecipients
         .filter((entry) => entry?.address && !added.has(entry.address.toLowerCase()) && !pinnedAddressSet.has(entry.address.toLowerCase()))
         .filter((entry) => !query || `${entry.name || ''} ${entry.address}`.toLocaleLowerCase('ru').includes(query))
         .sort((a, b) => (Number(b.uses) || 0) - (Number(a.uses) || 0) || (Number(b.lastUsed) || 0) - (Number(a.lastUsed) || 0))
         .slice(0, 20);
+      const recentSet = new Set(recent.map((e) => e.address.toLowerCase()));
+      const bookPool = new Map();
+      for (const c of (Array.isArray(abState?.contacts) ? abState.contacts : [])) {
+        if (c?.email) bookPool.set(c.email.toLowerCase(), { name: c.name || '', address: c.email, org: c.org || '' });
+      }
+      for (const r of (Array.isArray(availableRecipients) ? availableRecipients : [])) {
+        const addr = String(r?.address || '').trim();
+        if (!addr) continue;
+        const k = addr.toLowerCase();
+        if (!bookPool.has(k)) bookPool.set(k, { name: r?.name || '', address: addr, org: '' });
+      }
+      const bookMatches = query
+        ? [...bookPool.values()]
+          .filter((entry) => !added.has(entry.address.toLowerCase()) && !pinnedAddressSet.has(entry.address.toLowerCase()) && !recentSet.has(entry.address.toLowerCase()))
+          .filter(matches)
+          .slice(0, 15)
+        : [];
+      const alreadyAddedMatch = query && [...added].some((addr) => addr.includes(query));
 
       const button = ({ name, address }) => `<button type="button" class="ady-recipient-item" role="option" data-address="${escapeHtml(address)}"><span class="ady-recipient-name">${escapeHtml(name || address)}</span><span class="ady-recipient-address">${escapeHtml(address)}</span></button>`;
       const pinnedHeader = '<div class="ady-recipient-section ady-recipient-section-row"><span>Закреплённые</span><button type="button" class="ady-recipient-edit">Редактировать</button></div>';
-      menu.innerHTML = `${pinnedHeader}${primary.map(button).join('')}${recent.length ? '<div class="ady-recipient-section">Часто используемые</div>' : ''}${recent.map(button).join('')}`;
+      const emptyNote = (!primary.length && !recent.length && !bookMatches.length && query)
+        ? `<div style="padding:8px 12px;font-size:12px;color:var(--ady-muted);">${alreadyAddedMatch ? 'Этот адрес уже добавлен' : 'Совпадений не найдено'}</div>`
+        : '';
+      menu.innerHTML = `${pinnedHeader}${primary.map(button).join('')}${recent.length ? '<div class="ady-recipient-section">Часто используемые</div>' : ''}${recent.map(button).join('')}${bookMatches.length ? '<div class="ady-recipient-section">Адресная книга</div>' : ''}${bookMatches.map(button).join('')}${emptyNote}`;
       return true;
     };
 
@@ -11927,6 +12013,11 @@
       place();
       if (render()) menu.classList.add('is-open');
       else menu.classList.remove('is-open');
+      if (typeof abLoadAndSeed === 'function' && (!abState.contacts || !abState.contacts.length)) {
+        abLoadAndSeed().then(() => {
+          if (menu.classList.contains('is-open')) render();
+        }).catch(() => {});
+      }
     };
 
     const buildEditorDraft = () => {
@@ -14361,6 +14452,14 @@
     });
     updateReaderBodyThemeButton();
     adaptMessageBodiesForDarkTheme();
+    document.querySelectorAll('#rl-sub-right .messageItemHeader .informationShort .date').forEach((el) => {
+      el.childNodes.forEach((node) => {
+        if (node.nodeType === 3) {
+          const cleaned = node.nodeValue.replace(/\(\s+/g, '(').replace(/\s+\)/g, ')');
+          if (cleaned !== node.nodeValue) node.nodeValue = cleaned;
+        }
+      });
+    });
     document.querySelectorAll('#rl-sub-right .messageView .rlBlockquoteSwitcher').forEach((btn) => {
       if (btn.dataset.adyBqIcon !== '1' || !btn.querySelector('svg.ady-bq-ellipsis')) {
         btn.dataset.adyBqIcon = '1';
@@ -15457,6 +15556,7 @@
       startAutoRefresh();
       syncLocalArchiveUi();
     syncAddressBookUi();
+    syncComposeDraftGuard();
     } finally {
       // Discard mutations caused by our own DOM decorations to avoid feedback loops.
       observer?.takeRecords();
@@ -17602,6 +17702,214 @@
         e.preventDefault();
         e.stopPropagation();
         openAddressBookModal();
+      }, true);
+    }
+  }
+
+  // ===== Compose Attachment Drag-and-Drop Reorder & Unsaved Draft Guard (v4.7.1) =====
+  let composeDragSource = null;
+
+  function bindComposeAttachmentReorder(attachmentArea) {
+    if (!attachmentArea) return;
+    const list = attachmentArea.querySelector('ul.attachments, ul.attachmentPlace, ul');
+    const items = [...attachmentArea.querySelectorAll('li.attachmentItem')];
+    if (items.length < 2) {
+      items.forEach((it) => {
+        it.removeAttribute('draggable');
+        it.removeAttribute('title');
+      });
+      return;
+    }
+    items.forEach((item) => {
+      item.setAttribute('draggable', 'true');
+      if (!item.dataset.adyDragBound) {
+        item.dataset.adyDragBound = '1';
+        item.addEventListener('dragstart', (e) => {
+          if (e.target.closest('button.close, .remove-attachment, .e-remove')) {
+            e.preventDefault();
+            return;
+          }
+          composeDragSource = item;
+          item.classList.add('ady-dragging');
+          try {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'ady-attachment');
+          } catch (_) {}
+        });
+        item.addEventListener('dragend', () => {
+          item.classList.remove('ady-dragging');
+          attachmentArea.querySelectorAll('.ady-drag-over').forEach((n) => n.classList.remove('ady-drag-over'));
+          composeDragSource = null;
+        });
+        item.addEventListener('dragover', (e) => {
+          if (!composeDragSource || composeDragSource === item) return;
+          e.preventDefault();
+          try { e.dataTransfer.dropEffect = 'move'; } catch (_) {}
+          item.classList.add('ady-drag-over');
+        });
+        item.addEventListener('dragleave', () => {
+          item.classList.remove('ady-drag-over');
+        });
+        item.addEventListener('drop', (e) => {
+          if (!composeDragSource || composeDragSource === item) return;
+          e.preventDefault();
+          e.stopPropagation();
+          item.classList.remove('ady-drag-over');
+          const parentList = item.parentElement;
+          const all = [...(parentList?.querySelectorAll(':scope > li.attachmentItem') || [])];
+          const fromIdx = all.indexOf(composeDragSource);
+          const toIdx = all.indexOf(item);
+          if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+
+          // Reorder inside RainLoop's Knockout observableArray so send order matches
+          let koReordered = false;
+          try {
+            const koApi = typeof unsafeWindow !== 'undefined' ? unsafeWindow.ko : window.ko;
+            const ctx = koApi?.contextFor?.(item);
+            const candidates = [
+              ctx?.$parent?.attachments,
+              ctx?.$parent?.files,
+              ctx?.$parents?.[1]?.attachments,
+              ctx?.$parents?.[1]?.files
+            ];
+            for (const obs of candidates) {
+              if (typeof obs === 'function' && Array.isArray(obs()) && obs().length === all.length) {
+                const next = obs().slice();
+                const [moved] = next.splice(fromIdx, 1);
+                next.splice(toIdx, 0, moved);
+                obs(next);
+                koReordered = true;
+                break;
+              }
+            }
+          } catch (_) {}
+
+          if (!koReordered && parentList) {
+            if (fromIdx < toIdx) parentList.insertBefore(composeDragSource, item.nextSibling);
+            else parentList.insertBefore(composeDragSource, item);
+          }
+          showLocalToast('Порядок вложений изменён');
+        });
+      }
+    });
+    if (list) list.dataset.adyReorderReady = '1';
+  }
+
+  const draftGuardState = {
+    lastSavedSnap: '',
+    lastSavedStatusText: '',
+    lastComposeOpen: false,
+    allowCloseOnce: false,
+    bound: false
+  };
+
+  function getComposeSnapshot(compose) {
+    if (!compose) return '';
+    const recipients = [...compose.querySelectorAll('.inputosaurus-container li:not(.inputosaurus-input)')]
+      .map((el) => (el.textContent || '').trim()).join('|');
+    const subject = compose.querySelector('input[data-bind*="subject"], input.inputSubject')?.value || '';
+    const iframe = compose.querySelector('iframe.cke_wysiwyg_frame');
+    let body = '';
+    try {
+      body = iframe?.contentDocument?.body?.innerText || '';
+    } catch (_) {
+      body = compose.querySelector('textarea')?.value || '';
+    }
+    const atts = [...compose.querySelectorAll('.attachmentItem')]
+      .map((el) => (el.getAttribute('title') || el.textContent || '').trim()).join('|');
+    return `${recipients}\n${subject}\n${body.trim()}\n${atts}`;
+  }
+
+  function ensureDraftConfirmModal() {
+    let backdrop = document.querySelector('.ady-draft-confirm-backdrop');
+    if (backdrop) return backdrop;
+    backdrop = document.createElement('div');
+    backdrop.className = 'ady-draft-confirm-backdrop';
+    backdrop.innerHTML = `
+      <div class="ady-draft-confirm-modal" role="dialog" aria-modal="true">
+        <h3 class="ady-draft-confirm-title">Несохранённые изменения</h3>
+        <p class="ady-draft-confirm-text">В письме есть несохранённые изменения. Сохранить черновик перед закрытием?</p>
+        <div class="ady-draft-confirm-actions">
+          <button type="button" class="ady-ab-btn" data-dc-cancel>Отмена</button>
+          <button type="button" class="ady-ab-btn is-danger" data-dc-discard>Не сохранять</button>
+          <button type="button" class="ady-ab-btn is-primary" data-dc-save>Сохранить и закрыть</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) backdrop.classList.remove('is-open');
+    });
+    backdrop.querySelector('[data-dc-cancel]').addEventListener('click', () => {
+      backdrop.classList.remove('is-open');
+    });
+    backdrop.querySelector('[data-dc-discard]').addEventListener('click', () => {
+      backdrop.classList.remove('is-open');
+      const closeBtn = document.querySelector('.b-compose .close-custom');
+      if (closeBtn) {
+        draftGuardState.allowCloseOnce = true;
+        closeBtn.click();
+      }
+    });
+    backdrop.querySelector('[data-dc-save]').addEventListener('click', () => {
+      backdrop.classList.remove('is-open');
+      const compose = document.querySelector('.b-compose');
+      const saveBtn = compose?.querySelector('.button-save');
+      if (saveBtn) saveBtn.click();
+      setTimeout(() => {
+        if (compose) draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
+        const closeBtn = document.querySelector('.b-compose .close-custom');
+        if (closeBtn) {
+          draftGuardState.allowCloseOnce = true;
+          closeBtn.click();
+        }
+      }, 650);
+    });
+    return backdrop;
+  }
+
+  function syncComposeDraftGuard() {
+    const compose = [...document.querySelectorAll('.b-compose')].find((el) => el.getClientRects().length > 0);
+    const isOpen = Boolean(compose);
+    if (isOpen && !draftGuardState.lastComposeOpen) {
+      draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
+      draftGuardState.lastSavedStatusText = '';
+    }
+    draftGuardState.lastComposeOpen = isOpen;
+    if (isOpen && compose) {
+      const statusText = (compose.querySelector('.b-footer, .saved-time, [data-bind*="savedTime"]')?.textContent || '').trim();
+      const match = statusText.match(/Сохранено\s+в\s+\d{1,2}:\d{2}/i)?.[0] || '';
+      if (match && match !== draftGuardState.lastSavedStatusText) {
+        draftGuardState.lastSavedStatusText = match;
+        draftGuardState.lastSavedSnap = getComposeSnapshot(compose);
+      }
+    }
+    if (!draftGuardState.bound) {
+      draftGuardState.bound = true;
+      document.addEventListener('click', (e) => {
+        const saveBtn = e.target.closest?.('.b-compose .button-save');
+        if (saveBtn) {
+          const c = saveBtn.closest('.b-compose');
+          setTimeout(() => {
+            if (c) draftGuardState.lastSavedSnap = getComposeSnapshot(c);
+          }, 250);
+          return;
+        }
+        const closeBtn = e.target.closest?.('.b-compose .close-custom');
+        if (!closeBtn) return;
+        if (draftGuardState.allowCloseOnce) {
+          draftGuardState.allowCloseOnce = false;
+          return;
+        }
+        const c = closeBtn.closest('.b-compose');
+        if (!c) return;
+        const currentSnap = getComposeSnapshot(c);
+        const isDirty = currentSnap !== draftGuardState.lastSavedSnap;
+        if (isDirty) {
+          e.preventDefault();
+          e.stopPropagation();
+          ensureDraftConfirmModal().classList.add('is-open');
+        }
       }, true);
     }
   }
