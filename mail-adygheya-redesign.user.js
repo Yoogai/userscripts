@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.6
+// @version      4.5.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.6] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6625,6 +6625,31 @@
         white-space: nowrap !important;
         text-overflow: ellipsis !important;
         font-size: 13.5px !important;
+        display: flex !important;
+        align-items: baseline !important;
+        min-width: 0 !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .subjectParent .subject {
+        flex: 0 1 auto !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .subjectParent .subject-prefix {
+        flex: 0 0 auto !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .subjectParent .ady-msg-snippet {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        margin-left: 8px !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        font-size: 13.5px !important;
+        font-weight: 400 !important;
+        color: var(--ady-muted) !important;
+        pointer-events: none !important;
       }
       html.ady-redesign #rl-sub-left .messageListItem.unseen .subjectParent .subject,
       html.ady-redesign #rl-sub-left .messageListItem.unseen .subjectParent .subject-prefix {
@@ -7511,6 +7536,10 @@
     const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
     if (typeof page?.rl?.addHook !== 'function') return;
     page.rl.addHook('ajax-default-response', (action, data) => {
+      if (action === 'Message' && data?.Result) {
+        try { cacheSnippetFromMessageResult(data.Result); } catch (_) { /* ignore */ }
+        return;
+      }
       if (action === 'MessageList' && data?.Result) {
         infiniteListState.lastTotal = Number(data.Result.MessageCount ?? 0);
         infiniteListState.lastCount = Array.isArray(data.Result['@Collection']) ? data.Result['@Collection'].length : 0;
@@ -7582,6 +7611,7 @@
             infiniteListState.pending = false;
             infiniteListState.savedScrollTop = null;
             infiniteListState.savedAnchor = null;
+            resetSnippetQueueForFolder();
             document.documentElement.classList.remove('ady-list-refreshing');
           }
           if (infiniteListState.extraLimit > 0) {
@@ -11746,6 +11776,314 @@
     }, true);
   }
 
+  // ---------- Mail.ru-style safe message list snippets (IndexedDB + IntersectionObserver) ----------
+  const SNIPPET_DB_NAME = 'AdygMailSnippets';
+  const SNIPPET_STORE_NAME = 'snippets';
+  const SNIPPET_MAX_LEN = 160;
+  const SNIPPET_CONCURRENCY = 2;
+  const SNIPPET_DELAY_MS = 160;
+
+  const snippetState = {
+    db: null,
+    dbReady: null,
+    mem: new Map(),
+    pendingKeys: new Set(),
+    failedKeys: new Set(),
+    queue: [],
+    active: 0,
+    pumpTimer: 0,
+    abortController: null,
+    observer: null,
+    observedScroller: null,
+    serverMarksSeen: false
+  };
+
+  function openSnippetDb() {
+    if (snippetState.dbReady) return snippetState.dbReady;
+    snippetState.dbReady = new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') { resolve(null); return; }
+        const req = indexedDB.open(SNIPPET_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(SNIPPET_STORE_NAME)) {
+            db.createObjectStore(SNIPPET_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => {
+          snippetState.db = req.result;
+          resolve(snippetState.db);
+        };
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    return snippetState.dbReady;
+  }
+
+  function makeSnippetKey(folder, uid, hash) {
+    return `${folder || ''}:${uid || ''}:${hash || ''}`;
+  }
+
+  function getCachedSnippet(key) {
+    return snippetState.mem.has(key) ? snippetState.mem.get(key) : undefined;
+  }
+
+  function readSnippetFromDb(key) {
+    return openSnippetDb().then((db) => {
+      if (!db) return undefined;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(SNIPPET_STORE_NAME, 'readonly');
+          const req = tx.objectStore(SNIPPET_STORE_NAME).get(key);
+          req.onsuccess = () => {
+            const val = req.result;
+            if (val && typeof val.s === 'string') {
+              snippetState.mem.set(key, val.s);
+              resolve(val.s);
+            } else {
+              resolve(undefined);
+            }
+          };
+          req.onerror = () => resolve(undefined);
+        } catch (_) {
+          resolve(undefined);
+        }
+      });
+    });
+  }
+
+  function writeSnippetToDb(key, text) {
+    snippetState.mem.set(key, text);
+    openSnippetDb().then((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(SNIPPET_STORE_NAME, 'readwrite');
+        tx.objectStore(SNIPPET_STORE_NAME).put({ s: text, t: Date.now() }, key);
+      } catch (_) { /* ignore quota errors */ }
+    });
+  }
+
+  function cleanSnippetText(raw) {
+    if (!raw) return '';
+    const lines = String(raw)
+      .replace(/\r\n?/g, '\n')
+      .split('\n');
+    const kept = [];
+    for (const line of lines) {
+      const t = line.trim();
+      if (!t) continue;
+      if (t.startsWith('>')) continue;
+      if (/^(from|to|cc|date|sent|subject|от|кому|копия|дата|тема|отправлено)\s*:/i.test(t)) continue;
+      if (/^-{2,}\s*(original|forwarded|исходное|пересылаемое)/i.test(t)) break;
+      if (/^on .+ wrote:$/i.test(t) || /^\d{2}\.\d{2}\.\d{4}.*написал/i.test(t)) break;
+      kept.push(t);
+      if (kept.join(' ').length > SNIPPET_MAX_LEN * 2) break;
+    }
+    const compact = kept.join(' ').replace(/\s+/g, ' ').trim();
+    if (!compact) return '';
+    return compact.length > SNIPPET_MAX_LEN ? `${compact.slice(0, SNIPPET_MAX_LEN - 1).trim()}…` : compact;
+  }
+
+  function extractSnippetFromMessage(result) {
+    if (!result || typeof result !== 'object') return '';
+    if (typeof result.Plain === 'string' && result.Plain.trim()) {
+      const plain = cleanSnippetText(result.Plain);
+      if (plain) return plain;
+    }
+    if (typeof result.Html === 'string' && result.Html.trim()) {
+      try {
+        // Parse strictly in detached DOMParser document so no scripts/images/tracking pixels ever load.
+        const doc = new DOMParser().parseFromString(result.Html, 'text/html');
+        doc.querySelectorAll('script, style, head, noscript, img, svg, iframe, blockquote, .gmail_quote').forEach((el) => el.remove());
+        const text = doc.body?.textContent || '';
+        return cleanSnippetText(text);
+      } catch (_) {
+        return '';
+      }
+    }
+    return '';
+  }
+
+  function getItemSnippetMeta(item) {
+    if (!item) return null;
+    try {
+      const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+      const d = page?.ko?.dataFor ? page.ko.dataFor(item) : null;
+      if (!d) return null;
+      const folder = String(typeof d.folderFullNameRaw === 'function' ? d.folderFullNameRaw() : (d.folderFullNameRaw || ''));
+      const uid = String(typeof d.uid === 'function' ? d.uid() : (d.uid || ''));
+      const hash = String(typeof d.hash === 'function' ? d.hash() : (d.hash || ''));
+      const isUnseen = typeof d.unseen === 'function' ? Boolean(d.unseen()) : Boolean(d.unseen);
+      if (!folder || !uid) return null;
+      return { folder, uid, hash, isUnseen, key: makeSnippetKey(folder, uid, hash) };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applySnippetToRow(item, text) {
+    if (!item || !item.isConnected) return;
+    const subjectParent = item.querySelector('.subjectParent');
+    if (!subjectParent) return;
+    let el = subjectParent.querySelector(':scope > .ady-msg-snippet');
+    if (!text) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('span');
+      el.className = 'ady-msg-snippet';
+      subjectParent.appendChild(el);
+    }
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function cacheSnippetFromMessageResult(result) {
+    const folder = String(result.Folder || '');
+    const uid = String(result.Uid || '');
+    const hash = String(result.Hash || '');
+    if (!folder || !uid) return;
+    const text = extractSnippetFromMessage(result);
+    const key = makeSnippetKey(folder, uid, hash);
+    writeSnippetToDb(key, text);
+    document.querySelectorAll('#rl-sub-left .messageListItem').forEach((row) => {
+      const meta = getItemSnippetMeta(row);
+      if (meta && meta.key === key) applySnippetToRow(row, text);
+    });
+  }
+
+  function resetSnippetQueueForFolder() {
+    if (snippetState.abortController) {
+      try { snippetState.abortController.abort(); } catch (_) { /* ignore */ }
+      snippetState.abortController = null;
+    }
+    snippetState.queue.length = 0;
+    snippetState.pendingKeys.clear();
+  }
+
+  function ensureSnippetObserver() {
+    const scroller = getMessageListScrollTarget();
+    if (!scroller) return null;
+    if (snippetState.observer && snippetState.observedScroller === scroller) return snippetState.observer;
+    if (snippetState.observer) snippetState.observer.disconnect();
+    snippetState.observedScroller = scroller;
+    snippetState.observer = new IntersectionObserver((entries) => {
+      if (!isRedesignRuntimeActive()) return;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const item = entry.target;
+        const meta = getItemSnippetMeta(item);
+        if (!meta) continue;
+        if (snippetState.serverMarksSeen && meta.isUnseen) continue;
+        const memVal = getCachedSnippet(meta.key);
+        if (memVal !== undefined) {
+          applySnippetToRow(item, memVal);
+          continue;
+        }
+        if (snippetState.pendingKeys.has(meta.key) || snippetState.failedKeys.has(meta.key)) continue;
+        enqueueSnippetFetch(meta, item);
+      }
+    }, { root: scroller, rootMargin: '180px 0px', threshold: 0.01 });
+    return snippetState.observer;
+  }
+
+  function enqueueSnippetFetch(meta, item) {
+    if (snippetState.pendingKeys.has(meta.key) || snippetState.failedKeys.has(meta.key)) return;
+    snippetState.pendingKeys.add(meta.key);
+    readSnippetFromDb(meta.key).then((cached) => {
+      if (cached !== undefined) {
+        snippetState.pendingKeys.delete(meta.key);
+        applySnippetToRow(item, cached);
+        return;
+      }
+      snippetState.queue.push(meta);
+      scheduleSnippetPump(0);
+    });
+  }
+
+  function scheduleSnippetPump(delayMs) {
+    if (snippetState.pumpTimer) return;
+    snippetState.pumpTimer = window.setTimeout(() => {
+      snippetState.pumpTimer = 0;
+      pumpSnippetQueue();
+    }, delayMs);
+  }
+
+  function pumpSnippetQueue() {
+    if (!isRedesignRuntimeActive()) return;
+    if (document.documentElement.classList.contains('ady-mail-message-open') || document.querySelector('.ady-storage-backdrop.is-open')) {
+      scheduleSnippetPump(450);
+      return;
+    }
+    while (snippetState.active < SNIPPET_CONCURRENCY && snippetState.queue.length > 0) {
+      const meta = snippetState.queue.shift();
+      if (!meta) continue;
+      if (snippetState.serverMarksSeen && meta.isUnseen) {
+        snippetState.pendingKeys.delete(meta.key);
+        continue;
+      }
+      snippetState.active++;
+      if (!snippetState.abortController) snippetState.abortController = new AbortController();
+      const signal = snippetState.abortController.signal;
+      fetchSnippetForMeta(meta, signal).finally(() => {
+        snippetState.active = Math.max(0, snippetState.active - 1);
+        snippetState.pendingKeys.delete(meta.key);
+        if (snippetState.queue.length > 0) scheduleSnippetPump(SNIPPET_DELAY_MS);
+      });
+    }
+  }
+
+  async function fetchSnippetForMeta(meta, signal) {
+    try {
+      const result = await rlApiRequest('Message', { Folder: meta.folder, Uid: meta.uid }, signal);
+      if (!result || typeof result !== 'object') {
+        snippetState.failedKeys.add(meta.key);
+        return;
+      }
+      // Safety guard: if the server ever marks an unread message as seen during preview fetch,
+      // immediately disable background preview fetches for unseen mail and restore unread status.
+      if (meta.isUnseen && result.IsSeen === true) {
+        snippetState.serverMarksSeen = true;
+        console.warn('[AdygMail Renew] Сервер пометил непрочитанное письмо при предзагрузке превью — фоновая загрузка непрочитанных отключена.');
+        try {
+          suppressNewMailNotifications(4000);
+          await rlApiRequest('MessageSetSeen', { Folder: meta.folder, Uids: meta.uid, SetAction: 1 });
+        } catch (_) { /* ignore */ }
+        return;
+      }
+      const text = extractSnippetFromMessage(result);
+      writeSnippetToDb(meta.key, text);
+      document.querySelectorAll('#rl-sub-left .messageListItem').forEach((row) => {
+        const rm = getItemSnippetMeta(row);
+        if (rm && rm.key === meta.key) applySnippetToRow(row, text);
+      });
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      snippetState.failedKeys.add(meta.key);
+    }
+  }
+
+  function syncMessageSnippet(item) {
+    if (!item || !isRedesignRuntimeActive()) return;
+    const meta = getItemSnippetMeta(item);
+    if (!meta) return;
+    if (item.dataset.adySnippetKey !== meta.key) {
+      item.dataset.adySnippetKey = meta.key;
+      const old = item.querySelector('.subjectParent > .ady-msg-snippet');
+      if (old) old.remove();
+    }
+    const memVal = getCachedSnippet(meta.key);
+    if (memVal !== undefined) {
+      applySnippetToRow(item, memVal);
+      return;
+    }
+    if (snippetState.serverMarksSeen && meta.isUnseen) return;
+    const obs = ensureSnippetObserver();
+    if (obs) obs.observe(item);
+  }
+
   function normalizeMessageListLayout() {
     if (!state.enabled) return;
     let prevGroup = '';
@@ -11785,6 +12123,7 @@
       }
       item.classList.remove('ady-subject-first');
       item.classList.add('ady-subject-grid');
+      syncMessageSnippet(item);
     });
     syncMailruMessageOpenState();
     installMailruStateWatchers();
