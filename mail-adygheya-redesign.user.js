@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.3
+// @version      4.10.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9677,34 +9677,13 @@
       box-sizing: border-box !important;
     }
 
-    /* ===== v4.10.0 Modern Splash Screen & 503 Recovery ===== */
+    /* ===== v4.10.0/4.10.4 Modern Splash Screen & 503 Recovery ===== */
     html:not(.rl-started) #rl-loading {
-      position: fixed !important;
-      inset: 0 !important;
-      z-index: 99990 !important;
-      opacity: 1 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      background: #19191a !important;
-      background-image: none !important;
-      color: #e7e8ea !important;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-      gap: 14px !important;
-      margin: 0 !important;
-      padding: 24px !important;
-      box-sizing: border-box !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
     }
-    html[data-ady-theme="light"]:not(.rl-started) #rl-loading {
-      background: #f1f5f9 !important;
-      color: #0f172a !important;
-    }
-    html:not(.rl-started) #rl-loading .e-spinner,
-    html:not(.rl-started) #rl-loading #rl-loading-desc {
-      display: none !important;
-    }
-    html.rl-started #ady-splash-inner {
+    html.rl-started #ady-splash-overlay {
       display: none !important;
     }
     #ady-splash-inner {
@@ -9713,7 +9692,8 @@
       align-items: center;
       text-align: center;
       gap: 14px;
-      max-width: 360px;
+      max-width: 380px;
+      padding: 24px;
     }
     #ady-splash-logo {
       width: 56px;
@@ -19102,29 +19082,34 @@
     }
 
     function ensureSplashUi() {
-      if (isAppBooted()) return null;
-      const loading = document.getElementById('rl-loading');
-      if (!loading) return null;
-      let inner = document.getElementById('ady-splash-inner');
-      if (!inner) {
-        inner = document.createElement('div');
-        inner.id = 'ady-splash-inner';
-        inner.innerHTML = `
-          <div id="ady-splash-logo">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      if (isAppBooted()) {
+        document.getElementById('ady-splash-overlay')?.remove();
+        return null;
+      }
+      let overlay = document.getElementById('ady-splash-overlay');
+      if (!overlay) {
+        const isLight = (typeof GM_getValue === 'function' && GM_getValue(KEYS.theme, 'dark') === 'light');
+        overlay = document.createElement('div');
+        overlay.id = 'ady-splash-overlay';
+        overlay.style.cssText = `position:fixed;inset:0;width:100vw;height:100dvh;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:${isLight ? '#f1f5f9' : '#19191a'};color:${isLight ? '#0f172a' : '#e7e8ea'};font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;box-sizing:border-box;margin:0;padding:24px;`;
+        overlay.innerHTML = `
+          <div id="ady-splash-inner">
+            <div id="ady-splash-logo">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </div>
+            <div id="ady-splash-title">AdygMail</div>
+            <div id="ady-splash-spinner"></div>
+            <div id="ady-splash-status">Загрузка почты…</div>
+            <button type="button" id="ady-splash-retry">Обновить сейчас</button>
           </div>
-          <div id="ady-splash-title">AdygMail</div>
-          <div id="ady-splash-spinner"></div>
-          <div id="ady-splash-status">Загрузка почты…</div>
-          <button type="button" id="ady-splash-retry">Обновить сейчас</button>
         `;
-        loading.appendChild(inner);
-        inner.querySelector('#ady-splash-retry')?.addEventListener('click', () => {
+        (document.documentElement || document.body).appendChild(overlay);
+        overlay.querySelector('#ady-splash-retry')?.addEventListener('click', () => {
           try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
           location.reload();
         });
       }
-      return inner;
+      return overlay.querySelector('#ady-splash-inner');
     }
 
     ensureSplashUi();
@@ -19133,6 +19118,7 @@
     const timer = setInterval(() => {
       if (isAppBooted()) {
         clearInterval(timer);
+        document.getElementById('ady-splash-overlay')?.remove();
         try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
         return;
       }
