@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.6
+// @version      4.10.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.6] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9773,13 +9773,136 @@
       background: #1d4ed8;
     }
 
-    /* ===== v4.10.1 Login Screen Cleanup (no stray sidebar, cohesive dark/light card) ===== */
+    /* ===== v4.10.1/4.10.7 Login & Pre-Login Mandatory 2FA Screen Cleanup ===== */
+    html:not(.rl-user-auth) body,
+    html:not(.rl-user-auth) #rl-bg {
+      background: #19191a !important;
+      background-image: none !important;
+      color: #e7e8ea !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) body,
+    html[data-ady-theme="light"]:not(.rl-user-auth) #rl-bg {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
     html:not(.rl-user-auth) #rl-left {
       display: none !important;
     }
     html:not(.rl-user-auth) #rl-right {
       left: 0 !important;
       width: 100% !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content {
+      background: #232325 !important;
+      color: #e7e8ea !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55) !important;
+      overflow: hidden !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .modal-header,
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body {
+      background: #232325 !important;
+      color: #e7e8ea !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .modal-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 16px 22px !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .modal-header h3 {
+      color: #e7e8ea !important;
+      font-size: 18px !important;
+      font-weight: 650 !important;
+      margin: 0 !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body label,
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body .control-label,
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body .i18n,
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body p,
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body div {
+      color: #b8bbc2 !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body strong,
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body .controls > div {
+      color: #e7e8ea !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .modal-body blockquote {
+      border-left-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content a,
+    html:not(.rl-user-auth) .b-two-factor-content .g-ui-link {
+      color: #60a5fa !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content pre,
+    html:not(.rl-user-auth) .b-two-factor-content code {
+      background: #2f3033 !important;
+      color: #e7e8ea !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 8px !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content img {
+      background: #ffffff !important;
+      padding: 8px !important;
+      border-radius: 10px !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .modal-footer {
+      background: #1d1d1f !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: none !important;
+      padding: 14px 22px !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .btn,
+    html:not(.rl-user-auth) .b-two-factor-content a.btn,
+    html:not(.rl-user-auth) .b-two-factor-content button.btn {
+      background: #2f3033 !important;
+      background-image: none !important;
+      color: #e7e8ea !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 9px !important;
+      padding: 7px 14px !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .btn-danger {
+      background: #dc2626 !important;
+      border-color: #dc2626 !important;
+      color: #ffffff !important;
+    }
+    html:not(.rl-user-auth) .b-two-factor-content .btn-primary,
+    html:not(.rl-user-auth) .b-two-factor-content .btn-success {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-header,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border-color: #e2e8f0 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-header h3,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-body strong {
+      color: #0f172a !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-body label,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-body .i18n,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-body p {
+      color: #334155 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .modal-footer {
+      background: #f8fafc !important;
+      border-top-color: #e2e8f0 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .btn:not(.btn-danger):not(.btn-primary):not(.btn-success) {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content a,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .g-ui-link {
+      color: #2563eb !important;
     }
     html:not(.rl-user-auth) .b-login-content {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
