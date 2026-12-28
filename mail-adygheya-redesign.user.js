@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.0
+// @version      4.5.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3158,6 +3158,7 @@
         position: sticky;
         top: 0;
         z-index: 2;
+        box-sizing: border-box !important;
         padding: 8px 10px;
         text-align: left;
         font-weight: 600;
@@ -3194,6 +3195,7 @@
         background: var(--ady-navy);
       }
       html.ady-redesign .ady-storage-table tbody td {
+        box-sizing: border-box !important;
         padding: 8px 10px;
         border-bottom: 1px solid var(--ady-line);
         vertical-align: top;
@@ -8495,11 +8497,11 @@
           <table class="ady-storage-table">
             <thead>
               <tr>
-                <th style="width:36px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
-                <th style="width:46%;">Тема / отправитель<span class="ady-storage-col-resizer" data-col-resize="1"></span></th>
-                <th style="width:20%;">Папка<span class="ady-storage-col-resizer" data-col-resize="2"></span></th>
-                <th style="width:14%;">Дата<span class="ady-storage-col-resizer" data-col-resize="3"></span></th>
-                <th style="width:14%;text-align:right;">Размер</th>
+                <th style="width:44px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
+                <th style="width:auto;">Тема / отправитель<span class="ady-storage-col-resizer" data-col-resize="1" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
+                <th style="width:180px;">Папка<span class="ady-storage-col-resizer" data-col-resize="2" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
+                <th style="width:120px;">Дата<span class="ady-storage-col-resizer" data-col-resize="3" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
+                <th style="width:110px;text-align:right;">Размер</th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -8607,6 +8609,17 @@
       }
     });
 
+    backdrop.addEventListener('dblclick', (event) => {
+      const resizer = event.target.closest('[data-col-resize]');
+      if (!resizer) return;
+      const tr = resizer.closest('tr');
+      if (!tr) return;
+      const defaults = ['44px', 'auto', '180px', '120px', '110px'];
+      [...tr.children].forEach((cell, i) => {
+        if (defaults[i]) cell.style.width = defaults[i];
+      });
+    });
+
     backdrop.addEventListener('pointerdown', (event) => {
       const resizer = event.target.closest('[data-col-resize]');
       if (!resizer) return;
@@ -8618,11 +8631,11 @@
       const idx = ths.indexOf(th);
       const nextTh = ths[idx + 1];
       if (idx < 0 || !nextTh) return;
-      // Freeze all columns to their current pixel widths so dragging only
-      // redistributes space between the two adjacent columns (1:1 with cursor).
+      // Ensure border-box so setting style.width = rect.width never adds padding (+20px per drag).
       const widths = ths.map((cell) => cell.getBoundingClientRect().width);
       ths.forEach((cell, i) => {
-        cell.style.width = `${Math.round(widths[i])}px`;
+        cell.style.boxSizing = 'border-box';
+        cell.style.width = `${widths[i]}px`;
       });
       const startX = event.clientX;
       const startLeft = widths[idx];
