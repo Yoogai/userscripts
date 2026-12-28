@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.4
+// @version      4.6.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.4] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -485,7 +485,7 @@
       /* Mailbox storage quota: only inserted when RainLoop supplies usage data. */
       html:not(.ady-redesign) .ady-quota-panel { display: none !important; }
       html.ady-redesign.ady-has-quota #rl-left .b-content {
-        bottom: 170px !important;
+        bottom: 190px !important;
       }
       html.ady-redesign #rl-left .ady-quota-panel {
         position: absolute !important;
@@ -2834,7 +2834,7 @@
         bottom: 150px !important;
       }
       html.ady-redesign.ady-has-quota #rl-left .b-content.opacity-on-panel-disabled {
-        bottom: 296px !important;
+        bottom: 316px !important;
       }
       html.ady-redesign #rl-left .content-wrapper {
         padding: 4px 10px 4px !important;
@@ -2850,7 +2850,7 @@
         position: absolute !important;
         z-index: 25 !important;
         right: 0 !important;
-        bottom: 200px !important;
+        bottom: 220px !important;
         left: 0 !important;
         display: flex !important;
         flex-direction: column !important;
@@ -2938,7 +2938,7 @@
       }
       html.ady-redesign #rl-left > .ady-quota-panel {
         bottom: 54px !important;
-        height: 146px !important;
+        height: 166px !important;
         padding: 12px !important;
         overflow: hidden !important;
         background: #0F172A !important;
@@ -7382,18 +7382,21 @@
         justify-content: space-between;
         gap: 6px;
         margin-bottom: 6px;
+        white-space: nowrap;
         font: 600 12px/16px 'Inter', sans-serif;
         color: #E2E8F0;
       }
       html.ady-redesign #rl-left .ady-quota-local-value {
-        font: 600 11px/16px 'Inter', sans-serif;
+        font: 600 12px/16px 'Inter', sans-serif;
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
         color: #93C5FD;
       }
       html.ady-redesign #rl-left .ady-quota-local-track {
         display: block;
         width: 100%;
         height: 6px;
+        margin-bottom: 6px;
         border-radius: 999px;
         background: rgba(226, 232, 240, 0.18);
         overflow: hidden;
@@ -7405,6 +7408,15 @@
         background: #3B82F6;
         border-radius: inherit;
         transition: width 0.2s ease, background 0.2s ease;
+      }
+      html.ady-redesign #rl-left .ady-quota-local-detail {
+        display: block;
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--ady-side-muted, #94A3B8);
+        font: 400 11px/15px 'Inter', sans-serif;
       }
       html.ady-redesign #rl-left .ady-quota-local[data-level="warning"] .ady-quota-local-fill {
         background: #f59e0b;
@@ -14844,11 +14856,12 @@
       localRow.innerHTML = `
         <div class="ady-quota-local-header">
           <span class="ady-quota-local-label">Локально</span>
-          <span class="ady-quota-local-value">—</span>
+          <span class="ady-quota-local-value">0%</span>
         </div>
         <div class="ady-quota-local-track">
           <span class="ady-quota-local-fill"></span>
         </div>
+        <div class="ady-quota-local-detail"></div>
       `;
       const openHandler = (e) => {
         e.stopPropagation();
@@ -14866,13 +14879,15 @@
     localRow.dataset.level = ws.level;
     const valNode = localRow.querySelector('.ady-quota-local-value');
     const fillNode = localRow.querySelector('.ady-quota-local-fill');
-    const persistBadge = localArchiveState.estimate.persisted ? ' · ✓' : '';
-    const text = `${formatQuotaBytes(ws.usage)} / ${ws.warnGb} ГБ${persistBadge}`;
-    if (valNode && valNode.textContent !== text) valNode.textContent = text;
+    const detailNode = localRow.querySelector('.ady-quota-local-detail');
+    const warnBytes = ws.warnGb * 1024 * 1024 * 1024;
+    const pctNum = warnBytes > 0 ? Math.min(100, Math.max(0, (ws.usage / warnBytes) * 100)) : 0;
+    const pctText = `${Math.round(pctNum)}%`;
+    const detailText = `Занято ${formatQuotaBytes(ws.usage)} / ${ws.warnGb} ГБ`;
+    if (valNode && valNode.textContent !== pctText) valNode.textContent = pctText;
+    if (detailNode && detailNode.textContent !== detailText) detailNode.textContent = detailText;
     if (fillNode) {
-      const warnBytes = ws.warnGb * 1024 * 1024 * 1024;
-      const w = warnBytes > 0 ? Math.min(100, Math.max(0, (ws.usage / warnBytes) * 100)) : 0;
-      fillNode.style.width = `${w.toFixed(1)}%`;
+      fillNode.style.width = `${pctNum.toFixed(1)}%`;
     }
     const tip = `Локально: ${formatQuotaBytes(ws.usage)} из ${ws.warnGb} ГБ. Писем: ${localArchiveState.stats.count}.`;
     if (localRow.title !== tip) localRow.title = tip;
