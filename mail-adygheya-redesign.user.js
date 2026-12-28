@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.13
+// @version      4.6.14
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.13] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.14] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -4899,11 +4899,24 @@
         font-size: 14.5px !important;
         line-height: 1.65 !important;
       }
-      /* Light paper reading surface in dark theme for HTML emails (100% readability of inline colors & logos) */
+      /* Clean readable plain-text emails in both themes (no white monospace box) */
+      html.ady-redesign #rl-sub-right .messageView .b-text-part.plain pre {
+        background: transparent !important;
+        color: inherit !important;
+        border: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+        font-size: 14.5px !important;
+        line-height: 1.65 !important;
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+      }
+      /* Dark reading surface by default in dark theme (adaptive inline colors via JS) */
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent:not(.ady-empty-body),
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part:not(.ady-empty-body) {
-        background: #F1F5F9 !important;
-        color: #0F172A !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
         border: 1px solid var(--ady-line) !important;
         border-radius: 10px !important;
         padding: 22px 26px !important;
@@ -4911,26 +4924,51 @@
         margin: 20px auto !important;
         box-shadow: none !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-x-div-type="html"],
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-x-div-type="body"],
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView [data-html-editor-font-wrapper="true"] {
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView [data-x-div-type="html"],
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView [data-x-div-type="body"],
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView [data-html-editor-font-wrapper="true"] {
+        background: transparent !important;
+        color: inherit !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView .b-text-part a {
+        color: #60A5FA !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView .b-text-part blockquote {
+        border-left: 2px solid #4B5563 !important;
+        color: #A1A1AA !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"]:not(.ady-reader-force-light) #rl-sub-right .messageView iframe {
+        background: var(--ady-paper-strong) !important;
+        border-radius: 10px !important;
+        color-scheme: dark !important;
+      }
+      /* Optional original light paper sheet in dark theme (toggled from reader toolbar) */
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView .bodyParent:not(.ady-empty-body),
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView .b-text-part:not(.ady-empty-body) {
+        background: #F1F5F9 !important;
+        color: #0F172A !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView [data-x-div-type="html"],
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView [data-x-div-type="body"],
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView [data-html-editor-font-wrapper="true"] {
         background: transparent !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part a {
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView .b-text-part a {
         color: #1D4ED8 !important;
       }
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part blockquote {
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView .b-text-part blockquote {
         border-left-color: #CBD5E1 !important;
         color: #475569 !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"].ady-reader-force-light #rl-sub-right .messageView iframe {
+        background: #F1F5F9 !important;
+        border-radius: 10px !important;
+        color-scheme: light !important;
       }
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .bodyParent.ady-empty-body,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part.ady-empty-body,
       html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView .b-text-part:empty {
         display: none !important;
-      }
-      html.ady-redesign[data-ady-theme="dark"] #rl-sub-right .messageView iframe {
-        background: #F1F5F9 !important;
-        border-radius: 10px !important;
       }
       /* Generic RainLoop dropdown menus */
       html.ady-redesign[data-ady-theme="dark"] .dropdown-menu,
@@ -7782,13 +7820,15 @@
         min-height: 460px;
         border: 1px solid rgba(127, 127, 127, 0.18);
         border-radius: 8px;
-        background: #ffffff;
+        background: var(--ady-paper-strong, #ffffff);
       }
       html.ady-redesign .ady-local-reader-plain {
         white-space: pre-wrap;
-        font-family: inherit;
-        font-size: 14px;
-        line-height: 1.55;
+        word-break: break-word;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: var(--ady-ink);
         margin: 0;
       }
 
@@ -12003,6 +12043,15 @@
           pinBtn.dataset.adyPinOnlineBtn = '1';
           return pinBtn;
         })(),
+        (() => {
+          const themeBodyBtn = mkBtn('Фон письма', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>', () => {
+            document.documentElement.classList.toggle('ady-reader-force-light');
+            updateReaderBodyThemeButton();
+            adaptMessageBodiesForDarkTheme();
+          }, { iconOnly: true, title: 'Показать письмо на светлом фоне' });
+          themeBodyBtn.dataset.adyBodyThemeBtn = '1';
+          return themeBodyBtn;
+        })(),
         Object.assign(document.createElement('span'), { className: 'ady-reader-bar-spacer' }),
         mkBtn('Предыдущее', '<path d="m18 15-6-6-6 6"/>', () => openAdjacentMessage(-1), { iconOnly: true, title: 'Предыдущее письмо' }),
         mkBtn('Следующее', '<path d="m6 9 6 6 6-6"/>', () => openAdjacentMessage(1), { iconOnly: true, title: 'Следующее письмо' })
@@ -13162,6 +13211,140 @@
     scheduleAdaptiveToolbar();
   }
 
+  function parseCssColor(raw) {
+    if (!raw) return null;
+    const s = String(raw).trim().toLowerCase();
+    if (!s || s === 'transparent' || s === 'inherit' || s === 'initial' || s === 'unset' || s === 'currentcolor') return null;
+    if (s === 'black') return { r: 0, g: 0, b: 0, a: 1 };
+    if (s === 'white') return { r: 255, g: 255, b: 255, a: 1 };
+    const hex3 = s.match(/^#([0-9a-f]{3})$/);
+    if (hex3) {
+      const h = hex3[1];
+      return {
+        r: parseInt(h[0] + h[0], 16),
+        g: parseInt(h[1] + h[1], 16),
+        b: parseInt(h[2] + h[2], 16),
+        a: 1
+      };
+    }
+    const hex6 = s.match(/^#([0-9a-f]{6})$/);
+    if (hex6) {
+      const h = hex6[1];
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16),
+        a: 1
+      };
+    }
+    const rgb = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+    if (rgb) {
+      return {
+        r: Math.min(255, Math.max(0, Number(rgb[1]))),
+        g: Math.min(255, Math.max(0, Number(rgb[2]))),
+        b: Math.min(255, Math.max(0, Number(rgb[3]))),
+        a: rgb[4] === undefined ? 1 : Math.min(1, Math.max(0, Number(rgb[4])))
+      };
+    }
+    return null;
+  }
+
+  function updateReaderBodyThemeButton() {
+    const btn = document.querySelector('#rl-sub-right .ady-reader-bar [data-ady-body-theme-btn="1"]');
+    if (!btn) return;
+    const isDarkTheme = document.documentElement.getAttribute('data-ady-theme') === 'dark';
+    btn.style.display = isDarkTheme ? '' : 'none';
+    if (!isDarkTheme) return;
+    const forcedLight = document.documentElement.classList.contains('ady-reader-force-light');
+    const title = forcedLight ? 'Показать письмо на тёмном фоне' : 'Показать письмо на светлом фоне';
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+    const svg = btn.querySelector('svg');
+    if (svg) {
+      svg.innerHTML = forcedLight
+        ? '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+    }
+  }
+
+  function adaptMessageBodiesForDarkTheme() {
+    const shouldAdapt = document.documentElement.getAttribute('data-ady-theme') === 'dark'
+      && !document.documentElement.classList.contains('ady-reader-force-light');
+    const containers = document.querySelectorAll('#rl-sub-right .messageView .b-text-part:not(.plain)');
+    containers.forEach((root) => {
+      root.querySelectorAll('[style], font[color], [bgcolor]').forEach((el) => {
+        const tag = el.tagName;
+        if (tag === 'IMG' || tag === 'SVG' || tag === 'VIDEO' || tag === 'CANVAS' || tag === 'IFRAME' || tag === 'PICTURE') return;
+
+        if (shouldAdapt) {
+          if (el.hasAttribute('color') && !el.dataset.adyOrigFontColor) {
+            const parsed = parseCssColor(el.getAttribute('color'));
+            if (parsed) {
+              const lum = (0.2126 * parsed.r + 0.7152 * parsed.g + 0.0722 * parsed.b) / 255;
+              if (lum < 0.34) {
+                el.dataset.adyOrigFontColor = el.getAttribute('color');
+                el.setAttribute('color', '#E7E8EA');
+              }
+            }
+          }
+          if (el.hasAttribute('bgcolor') && !el.dataset.adyOrigBgAttr) {
+            const parsed = parseCssColor(el.getAttribute('bgcolor'));
+            if (parsed) {
+              const lum = (0.2126 * parsed.r + 0.7152 * parsed.g + 0.0722 * parsed.b) / 255;
+              if (lum > 0.85) {
+                el.dataset.adyOrigBgAttr = el.getAttribute('bgcolor');
+                el.setAttribute('bgcolor', 'transparent');
+              }
+            }
+          }
+          if (el.style) {
+            if (el.style.color && !el.dataset.adyOrigColor) {
+              const parsed = parseCssColor(el.style.color);
+              if (parsed) {
+                const lum = (0.2126 * parsed.r + 0.7152 * parsed.g + 0.0722 * parsed.b) / 255;
+                const spread = Math.max(parsed.r, parsed.g, parsed.b) - Math.min(parsed.r, parsed.g, parsed.b);
+                if (lum < 0.34 && spread < 80) {
+                  el.dataset.adyOrigColor = el.style.color;
+                  el.style.setProperty('color', '#E7E8EA', 'important');
+                } else if (lum < 0.28 && parsed.b > parsed.r + 40) {
+                  el.dataset.adyOrigColor = el.style.color;
+                  el.style.setProperty('color', '#60A5FA', 'important');
+                }
+              }
+            }
+            if (el.style.backgroundColor && !el.dataset.adyOrigBg) {
+              const parsed = parseCssColor(el.style.backgroundColor);
+              if (parsed && parsed.a > 0.5) {
+                const lum = (0.2126 * parsed.r + 0.7152 * parsed.g + 0.0722 * parsed.b) / 255;
+                if (lum > 0.85) {
+                  el.dataset.adyOrigBg = el.style.backgroundColor;
+                  el.style.setProperty('background-color', 'transparent', 'important');
+                }
+              }
+            }
+          }
+        } else {
+          if (el.dataset.adyOrigFontColor) {
+            el.setAttribute('color', el.dataset.adyOrigFontColor);
+            delete el.dataset.adyOrigFontColor;
+          }
+          if (el.dataset.adyOrigBgAttr) {
+            el.setAttribute('bgcolor', el.dataset.adyOrigBgAttr);
+            delete el.dataset.adyOrigBgAttr;
+          }
+          if (el.dataset.adyOrigColor) {
+            el.style.setProperty('color', el.dataset.adyOrigColor);
+            delete el.dataset.adyOrigColor;
+          }
+          if (el.dataset.adyOrigBg) {
+            el.style.setProperty('background-color', el.dataset.adyOrigBg);
+            delete el.dataset.adyOrigBg;
+          }
+        }
+      });
+    });
+  }
+
   function decorateActionIcons() {
     const reloadButton = document.querySelector('#rl-sub-left .buttonReload');
     if (reloadButton) {
@@ -13311,6 +13494,8 @@
       const text = (el.textContent || '').replace(/[\s\u00a0]+/g, '');
       el.classList.toggle('ady-empty-body', !hasMedia && text.length === 0);
     });
+    updateReaderBodyThemeButton();
+    adaptMessageBodiesForDarkTheme();
     for (const [selector, iconName] of buttons) {
       const icon = document.querySelector(selector);
       if (!icon) continue;
@@ -15227,10 +15412,14 @@
 
     const bodyHost = card.querySelector('.ady-local-reader-body');
     if (rec.html && rec.html.trim()) {
+      const isDark = document.documentElement.getAttribute('data-ady-theme') === 'dark' && !document.documentElement.classList.contains('ady-reader-force-light');
       const iframe = document.createElement('iframe');
       iframe.className = 'ady-local-reader-frame';
       iframe.setAttribute('sandbox', 'allow-same-origin');
-      iframe.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,-apple-system,sans-serif;padding:16px;margin:0;color:#1f2430;word-break:break-word;}img{max-width:100%;height:auto;}</style></head><body>${rec.html}</body></html>`;
+      const frameCss = isDark
+        ? 'html,body{color-scheme:dark;background:#2A2A2B;color:#E5E7EB;font-family:system-ui,-apple-system,sans-serif;padding:18px;margin:0;line-height:1.6;word-break:break-word;}a{color:#60A5FA;}blockquote{border-left:2px solid #4B5563;color:#A1A1AA;padding-left:12px;margin-left:0;}img{max-width:100%;height:auto;}'
+        : 'body{font-family:system-ui,-apple-system,sans-serif;padding:18px;margin:0;color:#1f2430;line-height:1.6;word-break:break-word;}img{max-width:100%;height:auto;}';
+      iframe.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>${frameCss}</style></head><body>${rec.html}</body></html>`;
       bodyHost.appendChild(iframe);
     } else {
       const pre = document.createElement('pre');
