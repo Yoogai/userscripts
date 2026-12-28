@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.16
+// @version      4.7.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.16] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.7.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6115,6 +6115,7 @@
       }
       html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-create-contact {
         background: #2563EB !important;
+        background-image: none !important;
         border-color: #2563EB !important;
         color: #FFFFFF !important;
         padding: 0 14px !important;
@@ -6122,6 +6123,20 @@
       html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-create-contact:hover {
         background: #1D4ED8 !important;
         border-color: #1D4ED8 !important;
+      }
+      /* Hide RainLoop icon font glyphs when Lucide SVG is injected inside classic modal */
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn i[data-ady-contacts-icon]::before {
+        content: none !important;
+        display: none !important;
+      }
+      html.ady-redesign .modal.b-contacts-content .modal-header .btn i[data-ady-contacts-icon] {
+        background-image: none !important;
+        width: 16px !important;
+        height: 16px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
       }
       html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-new-message,
       html.ady-redesign .modal.b-contacts-content .modal-header .btn.button-delete,
@@ -8281,6 +8296,522 @@
         opacity: 1;
         transform: translateY(0);
       }
+
+      /* ===== Modern Native Address Book Modal (v4.7.0) ===== */
+      html.ady-redesign .ady-ab-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 11800;
+        background: rgba(0, 0, 0, 0.56);
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        box-sizing: border-box;
+      }
+      html.ady-redesign .ady-ab-backdrop.is-open {
+        display: flex;
+      }
+      html.ady-redesign .ady-ab-modal {
+        width: min(1060px, 95vw);
+        height: min(720px, 88vh);
+        background: var(--ady-paper-strong);
+        color: var(--ady-ink);
+        border: 1px solid var(--ady-line-strong);
+        border-radius: 14px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      }
+      html.ady-redesign .ady-ab-header {
+        height: 56px;
+        min-height: 56px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--ady-paper);
+        border-bottom: 1px solid var(--ady-line);
+        box-sizing: border-box;
+      }
+      html.ady-redesign .ady-ab-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ady-ink);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-right: 4px;
+        white-space: nowrap;
+      }
+      html.ady-redesign .ady-ab-title svg {
+        width: 18px;
+        height: 18px;
+        stroke: var(--ady-navy);
+        fill: none;
+        stroke-width: 1.85;
+      }
+      html.ady-redesign .ady-ab-spacer {
+        flex: 1 1 auto;
+      }
+      html.ady-redesign .ady-ab-btn {
+        height: 32px;
+        padding: 0 11px;
+        border-radius: 8px;
+        border: 1px solid var(--ady-line-strong);
+        background: var(--ady-panel);
+        color: var(--ady-ink);
+        font-size: 12.5px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      }
+      html.ady-redesign .ady-ab-btn:hover {
+        background: color-mix(in srgb, var(--ady-ink) 10%, var(--ady-panel));
+      }
+      html.ady-redesign .ady-ab-btn.is-primary {
+        background: #2563EB;
+        border-color: #2563EB;
+        color: #FFFFFF;
+      }
+      html.ady-redesign .ady-ab-btn.is-primary:hover {
+        background: #1D4ED8;
+        border-color: #1D4ED8;
+      }
+      html.ady-redesign .ady-ab-btn.is-danger {
+        color: #F87171;
+        border-color: rgba(248, 113, 113, 0.35);
+        background: rgba(248, 113, 113, 0.08);
+      }
+      html.ady-redesign .ady-ab-btn.is-danger:hover {
+        background: rgba(248, 113, 113, 0.18);
+      }
+      html.ady-redesign .ady-ab-btn.is-active {
+        background: var(--ady-blue-soft);
+        border-color: rgba(96, 165, 250, 0.45);
+        color: var(--ady-navy);
+      }
+      html.ady-redesign .ady-ab-btn.is-icon {
+        width: 32px;
+        padding: 0;
+      }
+      html.ady-redesign .ady-ab-btn svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.85;
+        flex-shrink: 0;
+      }
+      html.ady-redesign .ady-ab-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: rgba(245, 158, 11, 0.2);
+        color: #FBBF24;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      html.ady-redesign .ady-ab-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 360px 1fr;
+      }
+      html.ady-redesign .ady-ab-left {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: var(--ady-paper);
+        border-right: 1px solid var(--ady-line);
+      }
+      html.ady-redesign .ady-ab-search-wrap {
+        padding: 10px 12px 8px;
+        position: relative;
+      }
+      html.ady-redesign .ady-ab-search-wrap svg {
+        position: absolute;
+        left: 22px;
+        top: 50%;
+        transform: translateY(-38%);
+        width: 15px;
+        height: 15px;
+        stroke: var(--ady-muted);
+        fill: none;
+        stroke-width: 1.85;
+        pointer-events: none;
+      }
+      html.ady-redesign .ady-ab-search {
+        width: 100%;
+        height: 34px;
+        padding: 0 12px 0 34px;
+        box-sizing: border-box;
+        border-radius: 8px;
+        border: 1px solid var(--ady-line-strong);
+        background: var(--ady-panel);
+        color: var(--ady-ink);
+        font-size: 13px;
+        outline: none;
+      }
+      html.ady-redesign .ady-ab-search:focus {
+        border-color: #3B82F6;
+      }
+      html.ady-redesign .ady-ab-chips {
+        padding: 0 12px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        border-bottom: 1px solid var(--ady-line);
+      }
+      html.ady-redesign .ady-ab-chip {
+        height: 24px;
+        padding: 0 9px;
+        border-radius: 999px;
+        border: 1px solid var(--ady-line-strong);
+        background: transparent;
+        color: var(--ady-ink-soft);
+        font-size: 11.5px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.12s ease, color 0.12s ease;
+      }
+      html.ady-redesign .ady-ab-chip:hover {
+        background: color-mix(in srgb, var(--ady-ink) 8%, transparent);
+        color: var(--ady-ink);
+      }
+      html.ady-redesign .ady-ab-chip.is-active {
+        background: var(--ady-blue-soft);
+        border-color: rgba(96, 165, 250, 0.45);
+        color: var(--ady-navy);
+        font-weight: 600;
+      }
+      html.ady-redesign .ady-ab-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 4px 0;
+      }
+      html.ady-redesign .ady-ab-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        cursor: pointer;
+        border-left: 2px solid transparent;
+        transition: background-color 0.1s ease;
+        position: relative;
+      }
+      html.ady-redesign .ady-ab-row:hover {
+        background: color-mix(in srgb, var(--ady-ink) 6%, transparent);
+      }
+      html.ady-redesign .ady-ab-row.is-selected {
+        background: var(--ady-blue-soft);
+        border-left-color: #3B82F6;
+      }
+      html.ady-redesign .ady-ab-avatar {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #FFFFFF;
+        font-size: 12.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        user-select: none;
+      }
+      html.ady-redesign .ady-ab-avatar.is-lg {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        font-size: 19px;
+      }
+      html.ady-redesign .ady-ab-row-meta {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      html.ady-redesign .ady-ab-row-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ady-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      html.ady-redesign .ady-ab-row-email {
+        font-size: 12px;
+        color: var(--ady-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html.ady-redesign .ady-ab-row-actions {
+        display: none;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+      html.ady-redesign .ady-ab-row:hover .ady-ab-row-actions,
+      html.ady-redesign .ady-ab-row.is-selected .ady-ab-row-actions {
+        display: inline-flex;
+      }
+      html.ady-redesign .ady-ab-icon-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        border: 0;
+        background: transparent;
+        color: var(--ady-ink-soft);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      html.ady-redesign .ady-ab-icon-btn:hover {
+        background: color-mix(in srgb, var(--ady-ink) 12%, transparent);
+        color: var(--ady-ink);
+      }
+      html.ady-redesign .ady-ab-icon-btn.is-pinned {
+        color: #F59E0B;
+      }
+      html.ady-redesign .ady-ab-icon-btn svg {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.85;
+      }
+      html.ady-redesign .ady-ab-left-footer {
+        height: 36px;
+        min-height: 36px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid var(--ady-line);
+        font-size: 11.5px;
+        color: var(--ady-muted);
+      }
+      html.ady-redesign .ady-ab-right {
+        min-height: 0;
+        overflow-y: auto;
+        padding: 22px 26px;
+        background: var(--ady-paper-strong);
+        box-sizing: border-box;
+      }
+      html.ady-redesign .ady-ab-empty {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--ady-muted);
+        font-size: 14px;
+        text-align: center;
+      }
+      html.ady-redesign .ady-ab-detail-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      html.ady-redesign .ady-ab-detail-title {
+        font-size: 19px;
+        font-weight: 600;
+        color: var(--ady-ink);
+        line-height: 1.25;
+      }
+      html.ady-redesign .ady-ab-detail-email {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 3px;
+        font-size: 13px;
+        color: var(--ady-navy);
+        cursor: pointer;
+        border: 0;
+        background: transparent;
+        padding: 0;
+      }
+      html.ady-redesign .ady-ab-detail-email:hover {
+        text-decoration: underline;
+      }
+      html.ady-redesign .ady-ab-detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      html.ady-redesign .ady-ab-section {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--ady-line);
+      }
+      html.ady-redesign .ady-ab-section-title {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ady-muted);
+        margin-bottom: 10px;
+      }
+      html.ady-redesign .ady-ab-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      html.ady-redesign .ady-ab-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      html.ady-redesign .ady-ab-field.is-full {
+        grid-column: 1 / -1;
+      }
+      html.ady-redesign .ady-ab-field label {
+        font-size: 12px;
+        color: var(--ady-ink-soft);
+      }
+      html.ady-redesign .ady-ab-input,
+      html.ady-redesign .ady-ab-textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 8px;
+        border: 1px solid var(--ady-line-strong);
+        background: var(--ady-panel);
+        color: var(--ady-ink);
+        padding: 7px 10px;
+        font-size: 13px;
+        font-family: inherit;
+        outline: none;
+      }
+      html.ady-redesign .ady-ab-input:focus,
+      html.ady-redesign .ady-ab-textarea:focus {
+        border-color: #3B82F6;
+      }
+      html.ady-redesign .ady-ab-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      html.ady-redesign .ady-ab-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        background: var(--ady-blue-soft);
+        color: var(--ady-navy);
+        font-size: 12px;
+      }
+      html.ady-redesign .ady-ab-tag button {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        padding: 0;
+        font-size: 14px;
+        line-height: 1;
+        opacity: 0.75;
+      }
+      html.ady-redesign .ady-ab-tag button:hover {
+        opacity: 1;
+      }
+      html.ady-redesign .ady-ab-history-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--ady-line);
+        margin-bottom: 6px;
+        cursor: pointer;
+        background: var(--ady-paper);
+      }
+      html.ady-redesign .ady-ab-history-row:hover {
+        background: color-mix(in srgb, var(--ady-ink) 6%, var(--ady-paper));
+      }
+      html.ady-redesign .ady-ab-history-subj {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 13px;
+        color: var(--ady-ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html.ady-redesign .ady-ab-history-date {
+        font-size: 11.5px;
+        color: var(--ady-muted);
+        white-space: nowrap;
+      }
+      html.ady-redesign .ady-ab-cleanup-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--ady-line);
+        background: var(--ady-paper);
+        margin-bottom: 6px;
+      }
+      html.ady-redesign .ady-ab-more-wrap {
+        position: relative;
+      }
+      html.ady-redesign .ady-ab-more-menu {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 210px;
+        background: var(--ady-paper-strong);
+        border: 1px solid var(--ady-line-strong);
+        border-radius: 10px;
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+        padding: 5px;
+        z-index: 12000;
+      }
+      html.ady-redesign .ady-ab-more-menu.is-open {
+        display: block;
+      }
+      html.ady-redesign .ady-ab-more-menu button {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: 0;
+        color: var(--ady-ink);
+        padding: 8px 10px;
+        border-radius: 7px;
+        font-size: 12.5px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      html.ady-redesign .ady-ab-more-menu button:hover {
+        background: color-mix(in srgb, var(--ady-ink) 8%, transparent);
+      }
     }
   `;
   document.documentElement.appendChild(style);
@@ -10299,6 +10830,11 @@
       }
       if (document.querySelector('.ady-storage-backdrop.is-open')) {
         closeStorageModal();
+        event.preventDefault();
+        return;
+      }
+      if (document.querySelector('.ady-ab-backdrop.is-open')) {
+        closeAddressBookModal();
         event.preventDefault();
         return;
       }
@@ -14920,6 +15456,7 @@
       installRecipientMenu();
       startAutoRefresh();
       syncLocalArchiveUi();
+    syncAddressBookUi();
     } finally {
       // Discard mutations caused by our own DOM decorations to avoid feedback loops.
       observer?.takeRecords();
@@ -16056,6 +16593,1016 @@
     bindLocalArchiveInteractions();
     if (localArchiveState.estimate.quota === 0 && !localArchiveState.refreshTimer) {
       scheduleLocalStatsRefresh();
+    }
+  }
+
+  // ===== Modern Native Address Book (v4.7.0) =====
+  const AB_DB_NAME = 'AdygMailContactsCache';
+  const AB_DB_VERSION = 1;
+  const AB_STORE = 'contacts';
+  const AB_AVATAR_COLORS = ['#6366F1', '#3B82F6', '#0EA5E9', '#14B8A6', '#10B981', '#F59E0B', '#EF4444', '#EC4899', '#8B5CF6'];
+
+  const abState = {
+    dbPromise: null,
+    contacts: [],
+    selectedEmail: '',
+    filter: 'all',
+    query: '',
+    mode: 'detail', // 'detail' | 'cleanup' | 'create'
+    syncing: false,
+    allowNativeOnce: false,
+    clickBound: false,
+    keyBound: false,
+    historySeq: 0
+  };
+
+  function openAbDb() {
+    if (abState.dbPromise) return abState.dbPromise;
+    abState.dbPromise = new Promise((resolve, reject) => {
+      try {
+        const req = indexedDB.open(AB_DB_NAME, AB_DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(AB_STORE)) {
+            db.createObjectStore(AB_STORE, { keyPath: 'email' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      } catch (err) {
+        reject(err);
+      }
+    });
+    return abState.dbPromise;
+  }
+
+  async function abGetAll() {
+    const db = await openAbDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(AB_STORE, 'readonly');
+      const req = tx.objectStore(AB_STORE).getAll();
+      req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function abPut(record) {
+    if (!record?.email) return;
+    const norm = {
+      email: String(record.email).trim().toLowerCase(),
+      name: String(record.name || '').trim(),
+      org: String(record.org || '').trim(),
+      phone: String(record.phone || '').trim(),
+      notes: String(record.notes || '').trim(),
+      tags: Array.isArray(record.tags) ? [...new Set(record.tags.map((t) => String(t || '').trim()).filter(Boolean))] : [],
+      pinned: Boolean(record.pinned),
+      updatedAt: Number(record.updatedAt || Date.now())
+    };
+    const db = await openAbDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(AB_STORE, 'readwrite');
+      tx.objectStore(AB_STORE).put(norm);
+      tx.oncomplete = () => resolve(norm);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function abDelete(email) {
+    const key = String(email || '').trim().toLowerCase();
+    if (!key) return;
+    const db = await openAbDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(AB_STORE, 'readwrite');
+      tx.objectStore(AB_STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function abHashColor(str) {
+    let h = 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i += 1) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return AB_AVATAR_COLORS[Math.abs(h) % AB_AVATAR_COLORS.length];
+  }
+
+  function abInitials(name, email) {
+    const clean = String(name || '').replace(/["'«»()\[\]]/g, ' ').trim();
+    if (clean) {
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+    const local = String(email || '').split('@')[0] || '?';
+    return local.replace(/[^a-zA-Zа-яА-ЯёЁ0-9]/g, '').slice(0, 2).toUpperCase() || '?';
+  }
+
+  function abNormalizeContact(raw) {
+    const email = String(raw?.email || '').trim().toLowerCase();
+    if (!email || !email.includes('@')) return null;
+    return {
+      email,
+      name: String(raw?.name || '').trim(),
+      org: String(raw?.org || '').trim(),
+      phone: String(raw?.phone || '').trim(),
+      notes: String(raw?.notes || '').trim(),
+      tags: Array.isArray(raw?.tags) ? [...new Set(raw.tags.map((t) => String(t || '').trim()).filter(Boolean))] : [],
+      pinned: Boolean(raw?.pinned),
+      updatedAt: Number(raw?.updatedAt || Date.now())
+    };
+  }
+
+  function abMergeContact(existing, incoming) {
+    if (!existing) return incoming;
+    return {
+      email: existing.email,
+      name: existing.name || incoming.name || '',
+      org: existing.org || incoming.org || '',
+      phone: existing.phone || incoming.phone || '',
+      notes: existing.notes || incoming.notes || '',
+      tags: [...new Set([...(existing.tags || []), ...(incoming.tags || [])])],
+      pinned: Boolean(existing.pinned || incoming.pinned),
+      updatedAt: Math.max(Number(existing.updatedAt || 0), Number(incoming.updatedAt || 0), Date.now())
+    };
+  }
+
+  async function abLoadAndSeed() {
+    const stored = await abGetAll().catch(() => []);
+    const map = new Map();
+    for (const c of stored) {
+      const norm = abNormalizeContact(c);
+      if (norm) map.set(norm.email, norm);
+    }
+    // Seed from captured RainLoop recipients cache without overwriting user edits
+    for (const r of (Array.isArray(availableRecipients) ? availableRecipients : [])) {
+      const norm = abNormalizeContact({ email: r?.address || r?.email, name: r?.name || '' });
+      if (!norm) continue;
+      if (!map.has(norm.email)) {
+        map.set(norm.email, norm);
+        await abPut(norm).catch(() => {});
+      } else if (!map.get(norm.email).name && norm.name) {
+        const merged = abMergeContact(map.get(norm.email), norm);
+        map.set(norm.email, merged);
+        await abPut(merged).catch(() => {});
+      }
+    }
+    abState.contacts = [...map.values()].sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      const an = (a.name || a.email).toLowerCase();
+      const bn = (b.name || b.email).toLowerCase();
+      return an.localeCompare(bn, 'ru');
+    });
+  }
+
+  function abParseRainLoopContactsResponse(data) {
+    const list = data?.Result?.List;
+    if (!Array.isArray(list)) return { items: [], count: 0 };
+    const items = [];
+    for (const item of list) {
+      if (!item || item['@Object'] !== 'Object/Contact') continue;
+      let fullName = '';
+      let firstName = '';
+      let lastName = '';
+      let phone = '';
+      let org = '';
+      let notes = '';
+      const emails = [];
+      for (const prop of (Array.isArray(item.Properties) ? item.Properties : [])) {
+        const type = Number(prop?.Type);
+        const value = String(prop?.Value || '').trim();
+        if (!value) continue;
+        if (type === 10) fullName = value;
+        else if (type === 15) firstName = value;
+        else if (type === 16) lastName = value;
+        else if (type === 30 && value.includes('@')) emails.push(value);
+        else if (type === 40 && !phone) phone = value;
+        else if (type === 50 && !org) org = value;
+        else if (type === 100 && !notes) notes = value;
+      }
+      const name = String(fullName || [firstName, lastName].filter(Boolean).join(' ')).trim();
+      for (const em of emails) {
+        items.push({ email: em, name, phone, org, notes });
+      }
+    }
+    return { items, count: Number(data?.Result?.Count || list.length || 0) };
+  }
+
+  async function abSyncFromServer() {
+    if (abState.syncing) return;
+    if (!storageApiState.ajaxUrl || !storageApiState.xToken) {
+      showLocalToast('Нет активной сессии AJAX — откройте классическую книгу один раз');
+      return;
+    }
+    abState.syncing = true;
+    const syncBtn = document.querySelector('.ady-ab-modal [data-ab-sync]');
+    if (syncBtn) {
+      syncBtn.disabled = true;
+      syncBtn.textContent = 'Синхронизация…';
+    }
+    try {
+      const existingMap = new Map(abState.contacts.map((c) => [c.email, c]));
+      let offset = 0;
+      const limit = 100;
+      let total = 0;
+      let fetched = 0;
+      for (let page = 0; page < 25; page += 1) {
+        const body = new URLSearchParams({
+          Action: 'Contacts',
+          Offset: String(offset),
+          Limit: String(limit),
+          Search: '',
+          XToken: storageApiState.xToken
+        }).toString();
+        const resp = await fetch(storageApiState.ajaxUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+          body
+        });
+        if (!resp.ok) break;
+        const json = await resp.json();
+        const { items, count } = abParseRainLoopContactsResponse(json);
+        if (count > total) total = count;
+        for (const it of items) {
+          const norm = abNormalizeContact(it);
+          if (!norm) continue;
+          const merged = abMergeContact(existingMap.get(norm.email), norm);
+          existingMap.set(norm.email, merged);
+          await abPut(merged).catch(() => {});
+          fetched += 1;
+        }
+        const rawListLen = Array.isArray(json?.Result?.List) ? json.Result.List.length : 0;
+        if (rawListLen < limit) break;
+        offset += limit;
+        if (total && offset >= total) break;
+      }
+      await abLoadAndSeed();
+      abRender();
+      showLocalToast(`Синхронизировано контактов: ${fetched || abState.contacts.length}`);
+    } catch (err) {
+      showLocalToast('Не удалось загрузить контакты с сервера');
+    } finally {
+      abState.syncing = false;
+      if (syncBtn) {
+        syncBtn.disabled = false;
+        syncBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><span>Обновить</span>';
+      }
+    }
+  }
+
+  function abGetAllTags() {
+    const s = new Set();
+    for (const c of abState.contacts) {
+      for (const t of (c.tags || [])) s.add(t);
+    }
+    return [...s].sort((a, b) => a.localeCompare(b, 'ru'));
+  }
+
+  function abGetFilteredContacts() {
+    const q = abState.query.trim().toLowerCase();
+    return abState.contacts.filter((c) => {
+      if (abState.filter === 'pinned' && !c.pinned) return false;
+      if (abState.filter === 'gov' && !c.email.endsWith('@adygheya.gov.ru')) return false;
+      if (abState.filter === 'external' && c.email.endsWith('@adygheya.gov.ru')) return false;
+      if (abState.filter === 'unnamed' && c.name) return false;
+      if (abState.filter.startsWith('tag:')) {
+        const tag = abState.filter.slice(4);
+        if (!(c.tags || []).includes(tag)) return false;
+      }
+      if (!q) return true;
+      const hay = `${c.name} ${c.email} ${c.org} ${c.phone} ${c.notes} ${(c.tags || []).join(' ')}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function abFindDuplicatesAndUnnamed() {
+    const dupGroups = [];
+    const byLocal = new Map();
+    for (const c of abState.contacts) {
+      const key = c.email.trim().toLowerCase();
+      const arr = byLocal.get(key) || [];
+      arr.push(c);
+      byLocal.set(key, arr);
+    }
+    for (const [key, arr] of byLocal.entries()) {
+      if (arr.length > 1) dupGroups.push({ key, items: arr });
+    }
+    const unnamed = abState.contacts.filter((c) => !c.name);
+    return { dupGroups, unnamed };
+  }
+
+  function abComposeTo(email) {
+    const addr = String(email || '').trim();
+    if (!addr) return;
+    closeAddressBookModal();
+    const composeBtn = document.querySelector('#rl-left .b-toolbar .buttonCompose');
+    if (composeBtn) composeBtn.click();
+    let tries = 0;
+    const fill = () => {
+      tries += 1;
+      const toInput = document.querySelector('.b-compose .inputTo, .b-compose input[data-bind*="to"]');
+      if (toInput) {
+        toInput.focus();
+        toInput.value = addr;
+        toInput.dispatchEvent(new Event('input', { bubbles: true }));
+        toInput.dispatchEvent(new Event('change', { bubbles: true }));
+        toInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
+        return;
+      }
+      if (tries < 15) setTimeout(fill, 120);
+    };
+    setTimeout(fill, 180);
+  }
+
+  function abCopyText(text, msg = 'Скопировано') {
+    if (!text) return;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(() => showLocalToast(msg)).catch(() => {
+        showLocalToast('Не удалось скопировать');
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showLocalToast(msg); } catch (_) {}
+      ta.remove();
+    }
+  }
+
+  async function abLoadContactHistory(email) {
+    const needle = String(email || '').trim().toLowerCase();
+    const results = [];
+    if (!needle) return results;
+    try {
+      const db = await openLocalArchiveDb();
+      const all = await new Promise((resolve) => {
+        const tx = db.transaction(LOCAL_STORE_MESSAGES, 'readonly');
+        const req = tx.objectStore(LOCAL_STORE_MESSAGES).getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => resolve([]);
+      });
+      for (const m of all) {
+        const fromStr = String(m.from || '').toLowerCase();
+        const toStr = String(m.to || '').toLowerCase();
+        if (fromStr.includes(needle) || toStr.includes(needle)) {
+          results.push({
+            source: 'local',
+            key: m.messageKey,
+            dir: fromStr.includes(needle) ? '←' : '→',
+            subject: m.subject || '(Без темы)',
+            dateTs: Number(m.dateTs || 0),
+            dateLabel: m.dateLabel || (m.dateTs ? new Date(m.dateTs * 1000).toLocaleDateString('ru-RU') : '')
+          });
+        }
+      }
+    } catch (_) {}
+    results.sort((a, b) => b.dateTs - a.dateTs);
+    if (results.length < 5) {
+      const seenSubj = new Set(results.map((r) => r.subject));
+      document.querySelectorAll('#rl-sub-left .messageListItem').forEach((row) => {
+        if (results.length >= 5) return;
+        const txt = (row.textContent || '').toLowerCase();
+        if (!txt.includes(needle)) return;
+        const subj = (row.querySelector('.subjectParent .subject')?.textContent || '(Без темы)').trim();
+        if (seenSubj.has(subj)) return;
+        seenSubj.add(subj);
+        results.push({
+          source: 'dom',
+          row,
+          dir: '·',
+          subject: subj,
+          dateTs: 0,
+          dateLabel: (row.querySelector('.dateParent .date')?.textContent || '').trim()
+        });
+      });
+    }
+    return results.slice(0, 5);
+  }
+
+  function abExportCsv() {
+    const rows = [['Name', 'Email', 'Organization', 'Phone', 'Tags', 'Notes']];
+    const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+    for (const c of abState.contacts) {
+      rows.push([c.name, c.email, c.org, c.phone, (c.tags || []).join('; '), c.notes].map(esc));
+    }
+    const blob = new Blob(['\uFEFF' + rows.map((r) => r.join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `adygmail-contacts-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showLocalToast(`Экспортировано в CSV: ${abState.contacts.length}`);
+  }
+
+  function abExportVcf() {
+    const lines = [];
+    for (const c of abState.contacts) {
+      lines.push('BEGIN:VCARD', 'VERSION:3.0');
+      lines.push(`FN:${c.name || c.email}`);
+      lines.push(`N:${c.name || ''};;;;`);
+      lines.push(`EMAIL;TYPE=INTERNET:${c.email}`);
+      if (c.phone) lines.push(`TEL:${c.phone}`);
+      if (c.org) lines.push(`ORG:${c.org}`);
+      if (c.notes) lines.push(`NOTE:${c.notes.replace(/\r?\n/g, '\\n')}`);
+      if ((c.tags || []).length) lines.push(`CATEGORIES:${c.tags.join(',')}`);
+      lines.push('END:VCARD');
+    }
+    const blob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `adygmail-contacts-${new Date().toISOString().slice(0, 10)}.vcf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showLocalToast(`Экспортировано в vCard: ${abState.contacts.length}`);
+  }
+
+  async function abImportFile(file) {
+    if (!file) return;
+    const text = await file.text();
+    const isVcf = /\.vcf$/i.test(file.name) || /BEGIN:VCARD/i.test(text);
+    let imported = 0;
+    const existingMap = new Map(abState.contacts.map((c) => [c.email, c]));
+
+    if (isVcf) {
+      const blocks = text.split(/BEGIN:VCARD/i).slice(1);
+      for (const blk of blocks) {
+        const getVal = (re) => (blk.match(re)?.[1] || '').trim();
+        const email = getVal(/EMAIL[^:]*:([^\r\n]+)/i).toLowerCase();
+        if (!email || !email.includes('@')) continue;
+        const name = getVal(/^FN[^:]*:([^\r\n]+)/im);
+        const phone = getVal(/^TEL[^:]*:([^\r\n]+)/im);
+        const org = getVal(/^ORG[^:]*:([^\r\n]+)/im);
+        const notes = getVal(/^NOTE[^:]*:([^\r\n]+)/im).replace(/\\n/g, '\n');
+        const tagsRaw = getVal(/^CATEGORIES[^:]*:([^\r\n]+)/im);
+        const tags = tagsRaw ? tagsRaw.split(',').map((t) => t.trim()).filter(Boolean) : [];
+        const norm = abNormalizeContact({ email, name, phone, org, notes, tags });
+        if (norm) {
+          const merged = abMergeContact(existingMap.get(norm.email), norm);
+          existingMap.set(norm.email, merged);
+          await abPut(merged).catch(() => {});
+          imported += 1;
+        }
+      }
+    } else {
+      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+      const sep = (lines[0] || '').includes(';') ? ';' : ',';
+      const splitLine = (ln) => ln.split(sep).map((s) => s.replace(/^"|"$/g, '').replace(/""/g, '"').trim());
+      const startIdx = /email|mail|почта/i.test(lines[0] || '') ? 1 : 0;
+      for (let i = startIdx; i < lines.length; i += 1) {
+        const cols = splitLine(lines[i]);
+        const emailCol = cols.find((c) => c.includes('@'));
+        if (!emailCol) continue;
+        const name = cols[0] && cols[0] !== emailCol ? cols[0] : '';
+        const norm = abNormalizeContact({
+          email: emailCol,
+          name,
+          org: cols[2] || '',
+          phone: cols[3] || '',
+          tags: (cols[4] || '').split(';').map((t) => t.trim()).filter(Boolean),
+          notes: cols[5] || ''
+        });
+        if (norm) {
+          const merged = abMergeContact(existingMap.get(norm.email), norm);
+          existingMap.set(norm.email, merged);
+          await abPut(merged).catch(() => {});
+          imported += 1;
+        }
+      }
+    }
+    await abLoadAndSeed();
+    abRender();
+    showLocalToast(`Импортировано контактов: ${imported}`);
+  }
+
+  function ensureAddressBookModal() {
+    let backdrop = document.querySelector('.ady-ab-backdrop');
+    if (backdrop) return backdrop;
+    backdrop = document.createElement('div');
+    backdrop.className = 'ady-ab-backdrop';
+    backdrop.innerHTML = `
+      <div class="ady-ab-modal" role="dialog" aria-modal="true" aria-label="Адресная книга">
+        <div class="ady-ab-header">
+          <div class="ady-ab-title">
+            <svg viewBox="0 0 24 24"><path d="M16 2v2"/><path d="M17.915 21a6 6 0 1 0-12 0"/><circle cx="12" cy="11" r="3"/><rect x="3" y="4" width="18" height="18" rx="2"/></svg>
+            <span>Адресная книга</span>
+          </div>
+          <button type="button" class="ady-ab-btn is-primary" data-ab-new>
+            <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>Контакт</span>
+          </button>
+          <button type="button" class="ady-ab-btn" data-ab-sync title="Загрузить все контакты с сервера в локальный кэш">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Обновить</span>
+          </button>
+          <button type="button" class="ady-ab-btn" data-ab-cleanup>
+            <svg viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+            <span>Очистка</span>
+            <span class="ady-ab-badge" data-ab-cleanup-badge hidden>0</span>
+          </button>
+          <div class="ady-ab-spacer"></div>
+          <div class="ady-ab-more-wrap">
+            <button type="button" class="ady-ab-btn is-icon" data-ab-more title="Ещё действия (импорт, экспорт, классическое окно)">
+              <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <div class="ady-ab-more-menu" data-ab-more-menu>
+              <button type="button" data-ab-export-vcf>Экспорт в vCard (.vcf)</button>
+              <button type="button" data-ab-export-csv>Экспорт в CSV (Excel)</button>
+              <button type="button" data-ab-import>Импорт из VCF / CSV…</button>
+              <button type="button" data-ab-copy-filtered>Скопировать email из фильтра</button>
+              <button type="button" data-ab-classic>Открыть классическое окно</button>
+            </div>
+          </div>
+          <button type="button" class="ady-ab-btn is-icon" data-ab-close title="Закрыть (Esc / Backspace)">
+            <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="ady-ab-body">
+          <div class="ady-ab-left">
+            <div class="ady-ab-search-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" class="ady-ab-search" data-ab-search placeholder="Поиск по имени, email, тегу… (/)" />
+            </div>
+            <div class="ady-ab-chips" data-ab-chips></div>
+            <div class="ady-ab-list" data-ab-list></div>
+            <div class="ady-ab-left-footer">
+              <span data-ab-count>0</span>
+              <span>↑↓ выбор · Enter письмо</span>
+            </div>
+          </div>
+          <div class="ady-ab-right" data-ab-right></div>
+        </div>
+        <input type="file" accept=".vcf,.csv,text/vcard,text/csv" data-ab-file hidden />
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeAddressBookModal();
+      const menu = backdrop.querySelector('[data-ab-more-menu]');
+      if (menu?.classList.contains('is-open') && !e.target.closest('.ady-ab-more-wrap')) {
+        menu.classList.remove('is-open');
+      }
+    });
+    backdrop.querySelector('[data-ab-close]').addEventListener('click', closeAddressBookModal);
+    backdrop.querySelector('[data-ab-sync]').addEventListener('click', () => abSyncFromServer());
+    backdrop.querySelector('[data-ab-new]').addEventListener('click', () => {
+      abState.mode = 'create';
+      abRender();
+    });
+    backdrop.querySelector('[data-ab-cleanup]').addEventListener('click', () => {
+      abState.mode = abState.mode === 'cleanup' ? 'detail' : 'cleanup';
+      abRender();
+    });
+    backdrop.querySelector('[data-ab-more]').addEventListener('click', (e) => {
+      e.stopPropagation();
+      backdrop.querySelector('[data-ab-more-menu]').classList.toggle('is-open');
+    });
+    backdrop.querySelector('[data-ab-export-vcf]').addEventListener('click', () => {
+      backdrop.querySelector('[data-ab-more-menu]').classList.remove('is-open');
+      abExportVcf();
+    });
+    backdrop.querySelector('[data-ab-export-csv]').addEventListener('click', () => {
+      backdrop.querySelector('[data-ab-more-menu]').classList.remove('is-open');
+      abExportCsv();
+    });
+    backdrop.querySelector('[data-ab-import]').addEventListener('click', () => {
+      backdrop.querySelector('[data-ab-more-menu]').classList.remove('is-open');
+      backdrop.querySelector('[data-ab-file]').click();
+    });
+    backdrop.querySelector('[data-ab-copy-filtered]').addEventListener('click', () => {
+      backdrop.querySelector('[data-ab-more-menu]').classList.remove('is-open');
+      const list = abGetFilteredContacts().map((c) => c.email).join(', ');
+      abCopyText(list, `Скопировано адресов: ${abGetFilteredContacts().length}`);
+    });
+    backdrop.querySelector('[data-ab-classic]').addEventListener('click', () => {
+      backdrop.querySelector('[data-ab-more-menu]').classList.remove('is-open');
+      closeAddressBookModal();
+      abState.allowNativeOnce = true;
+      document.querySelector('#rl-left .b-toolbar .buttonContacts')?.click();
+    });
+    backdrop.querySelector('[data-ab-file]').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (f) abImportFile(f);
+    });
+    backdrop.querySelector('[data-ab-search]').addEventListener('input', (e) => {
+      abState.query = String(e.target.value || '');
+      abRenderList();
+    });
+
+    return backdrop;
+  }
+
+  function abRenderChips() {
+    const chipsHost = document.querySelector('.ady-ab-modal [data-ab-chips]');
+    if (!chipsHost) return;
+    const base = [
+      ['all', 'Все'],
+      ['pinned', 'Закреплённые'],
+      ['gov', '@adygheya.gov.ru'],
+      ['external', 'Внешние'],
+      ['unnamed', 'Без имени']
+    ];
+    for (const tag of abGetAllTags()) {
+      base.push([`tag:${tag}`, `#${tag}`]);
+    }
+    chipsHost.innerHTML = base.map(([id, label]) => (
+      `<button type="button" class="ady-ab-chip ${abState.filter === id ? 'is-active' : ''}" data-ab-chip="${escapeStorageHtml(id)}">${escapeStorageHtml(label)}</button>`
+    )).join('');
+    chipsHost.querySelectorAll('[data-ab-chip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        abState.filter = btn.dataset.abChip;
+        abRenderChips();
+        abRenderList();
+      });
+    });
+  }
+
+  function abRenderList() {
+    const listHost = document.querySelector('.ady-ab-modal [data-ab-list]');
+    const countEl = document.querySelector('.ady-ab-modal [data-ab-count]');
+    if (!listHost) return;
+    const filtered = abGetFilteredContacts();
+    if (countEl) countEl.textContent = `Показано ${filtered.length} из ${abState.contacts.length}`;
+    if (!filtered.length) {
+      listHost.innerHTML = '<div class="ady-ab-empty" style="height:180px;font-size:13px;">Ничего не найдено</div>';
+      return;
+    }
+    listHost.innerHTML = filtered.map((c) => {
+      const sel = c.email === abState.selectedEmail ? 'is-selected' : '';
+      const color = abHashColor(c.email);
+      const init = abInitials(c.name, c.email);
+      const title = c.name || c.email;
+      const sub = c.name ? c.email : (c.org || '');
+      return `
+        <div class="ady-ab-row ${sel}" data-ab-email="${escapeStorageHtml(c.email)}">
+          <div class="ady-ab-avatar" style="background:${color}">${escapeStorageHtml(init)}</div>
+          <div class="ady-ab-row-meta">
+            <div class="ady-ab-row-name">${c.pinned ? '<span style="color:#F59E0B">★</span>' : ''}${escapeStorageHtml(title)}</div>
+            ${sub ? `<div class="ady-ab-row-email">${escapeStorageHtml(sub)}</div>` : ''}
+          </div>
+          <div class="ady-ab-row-actions">
+            <button type="button" class="ady-ab-icon-btn" data-ab-row-copy="${escapeStorageHtml(c.email)}" title="Копировать email">
+              <svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </button>
+            <button type="button" class="ady-ab-icon-btn ${c.pinned ? 'is-pinned' : ''}" data-ab-row-pin="${escapeStorageHtml(c.email)}" title="${c.pinned ? 'Открепить' : 'Закрепить'}">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+            <button type="button" class="ady-ab-icon-btn" data-ab-row-write="${escapeStorageHtml(c.email)}" title="Написать письмо">
+              <svg viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listHost.querySelectorAll('.ady-ab-row').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-ab-row-copy]');
+        if (copyBtn) {
+          e.stopPropagation();
+          abCopyText(copyBtn.dataset.abRowCopy, 'Email скопирован');
+          return;
+        }
+        const pinBtn = e.target.closest('[data-ab-row-pin]');
+        if (pinBtn) {
+          e.stopPropagation();
+          const email = pinBtn.dataset.abRowPin;
+          const target = abState.contacts.find((x) => x.email === email);
+          if (target) {
+            abPut({ ...target, pinned: !target.pinned }).then(async () => {
+              await abLoadAndSeed();
+              abRender();
+            });
+          }
+          return;
+        }
+        const writeBtn = e.target.closest('[data-ab-row-write]');
+        if (writeBtn) {
+          e.stopPropagation();
+          abComposeTo(writeBtn.dataset.abRowWrite);
+          return;
+        }
+        abState.selectedEmail = row.dataset.abEmail;
+        abState.mode = 'detail';
+        abRenderList();
+        abRenderRight();
+      });
+    });
+  }
+
+  function abRenderRight() {
+    const right = document.querySelector('.ady-ab-modal [data-ab-right]');
+    const cleanupBtn = document.querySelector('.ady-ab-modal [data-ab-cleanup]');
+    const badge = document.querySelector('.ady-ab-modal [data-ab-cleanup-badge]');
+    if (!right) return;
+    const { dupGroups, unnamed } = abFindDuplicatesAndUnnamed();
+    const issueCount = dupGroups.length + unnamed.length;
+    if (badge) {
+      badge.textContent = String(issueCount);
+      badge.hidden = issueCount === 0;
+    }
+    if (cleanupBtn) cleanupBtn.classList.toggle('is-active', abState.mode === 'cleanup');
+
+    if (abState.mode === 'create') {
+      right.innerHTML = `
+        <div class="ady-ab-detail-title" style="margin-bottom:16px">Новый контакт</div>
+        <div class="ady-ab-grid">
+          <div class="ady-ab-field"><label>Email *</label><input class="ady-ab-input" data-ab-new-email placeholder="user@adygheya.gov.ru" /></div>
+          <div class="ady-ab-field"><label>Имя</label><input class="ady-ab-input" data-ab-new-name placeholder="Иванов Иван Иванович" /></div>
+          <div class="ady-ab-field"><label>Организация</label><input class="ady-ab-input" data-ab-new-org /></div>
+          <div class="ady-ab-field"><label>Телефон</label><input class="ady-ab-input" data-ab-new-phone /></div>
+          <div class="ady-ab-field is-full"><label>Теги (через запятую)</label><input class="ady-ab-input" data-ab-new-tags placeholder="Библиотеки, Коллеги" /></div>
+          <div class="ady-ab-field is-full"><label>Заметка</label><textarea class="ady-ab-textarea" rows="3" data-ab-new-notes></textarea></div>
+        </div>
+        <div class="ady-ab-detail-actions" style="margin-top:16px">
+          <button type="button" class="ady-ab-btn is-primary" data-ab-create-save>Сохранить</button>
+          <button type="button" class="ady-ab-btn" data-ab-create-cancel>Отмена</button>
+        </div>
+      `;
+      right.querySelector('[data-ab-create-cancel]').addEventListener('click', () => {
+        abState.mode = 'detail';
+        abRenderRight();
+      });
+      right.querySelector('[data-ab-create-save]').addEventListener('click', async () => {
+        const email = right.querySelector('[data-ab-new-email]').value.trim().toLowerCase();
+        if (!email || !email.includes('@')) {
+          showLocalToast('Укажите корректный email');
+          return;
+        }
+        const tags = right.querySelector('[data-ab-new-tags]').value.split(',').map((t) => t.trim()).filter(Boolean);
+        await abPut({
+          email,
+          name: right.querySelector('[data-ab-new-name]').value.trim(),
+          org: right.querySelector('[data-ab-new-org]').value.trim(),
+          phone: right.querySelector('[data-ab-new-phone]').value.trim(),
+          notes: right.querySelector('[data-ab-new-notes]').value.trim(),
+          tags
+        });
+        abState.selectedEmail = email;
+        abState.mode = 'detail';
+        await abLoadAndSeed();
+        abRender();
+        showLocalToast('Контакт сохранён');
+      });
+      return;
+    }
+
+    if (abState.mode === 'cleanup') {
+      right.innerHTML = `
+        <div class="ady-ab-detail-title" style="margin-bottom:6px">Очистка и дедупликация</div>
+        <div style="font-size:13px;color:var(--ady-muted);margin-bottom:18px">Найдено дублей: ${dupGroups.length} · контактов без имени: ${unnamed.length}</div>
+        ${dupGroups.length ? `
+          <div class="ady-ab-section-title">Дубликаты email</div>
+          ${dupGroups.map((g) => `
+            <div class="ady-ab-cleanup-row">
+              <span>${escapeStorageHtml(g.key)} (${g.items.length})</span>
+              <button type="button" class="ady-ab-btn" data-ab-merge="${escapeStorageHtml(g.key)}">Объединить</button>
+            </div>
+          `).join('')}
+        ` : ''}
+        <div class="ady-ab-section-title" style="margin-top:16px">Контакты без имени (${unnamed.length})</div>
+        ${unnamed.length ? `
+          <div style="margin-bottom:10px">
+            <button type="button" class="ady-ab-btn" data-ab-autofill-names>Заполнить имена из email (до @)</button>
+          </div>
+          ${unnamed.slice(0, 40).map((u) => `
+            <div class="ady-ab-cleanup-row">
+              <span style="font-size:13px;overflow:hidden;text-overflow:ellipsis">${escapeStorageHtml(u.email)}</span>
+              <button type="button" class="ady-ab-btn" data-ab-open-unnamed="${escapeStorageHtml(u.email)}">Открыть</button>
+            </div>
+          `).join('')}
+        ` : '<div style="font-size:13px;color:var(--ady-muted)">Все контакты имеют имена.</div>'}
+      `;
+      right.querySelector('[data-ab-autofill-names]')?.addEventListener('click', async () => {
+        for (const u of unnamed) {
+          const local = u.email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+          if (local) await abPut({ ...u, name: local });
+        }
+        await abLoadAndSeed();
+        abRender();
+        showLocalToast(`Заполнено имён: ${unnamed.length}`);
+      });
+      right.querySelectorAll('[data-ab-open-unnamed]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          abState.selectedEmail = btn.dataset.abOpenUnnamed;
+          abState.mode = 'detail';
+          abRender();
+        });
+      });
+      return;
+    }
+
+    const contact = abState.contacts.find((c) => c.email === abState.selectedEmail);
+    if (!contact) {
+      right.innerHTML = '<div class="ady-ab-empty"><div>Выберите контакт слева или нажмите «+ Контакт»</div><div style="font-size:12px">Если контактов мало — нажмите «Обновить», чтобы загрузить их с сервера</div></div>';
+      return;
+    }
+
+    const color = abHashColor(contact.email);
+    const init = abInitials(contact.name, contact.email);
+    right.innerHTML = `
+      <div class="ady-ab-detail-head">
+        <div class="ady-ab-avatar is-lg" style="background:${color}">${escapeStorageHtml(init)}</div>
+        <div style="min-width:0">
+          <div class="ady-ab-detail-title">${escapeStorageHtml(contact.name || contact.email)}</div>
+          <button type="button" class="ady-ab-detail-email" data-ab-copy-email title="Нажмите, чтобы скопировать email">
+            <span>${escapeStorageHtml(contact.email)}</span>
+            <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.85" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="ady-ab-detail-actions">
+        <button type="button" class="ady-ab-btn is-primary" data-ab-write>
+          <svg viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Написать</span>
+        </button>
+        <button type="button" class="ady-ab-btn ${contact.pinned ? 'is-active' : ''}" data-ab-pin>
+          <span>${contact.pinned ? '★ Закреплён' : '☆ Закрепить'}</span>
+        </button>
+        <button type="button" class="ady-ab-btn is-danger" data-ab-delete>Удалить</button>
+      </div>
+      <div class="ady-ab-grid">
+        <div class="ady-ab-field"><label>Имя</label><input class="ady-ab-input" data-ab-f-name value="${escapeStorageHtml(contact.name)}" /></div>
+        <div class="ady-ab-field"><label>Телефон</label><input class="ady-ab-input" data-ab-f-phone value="${escapeStorageHtml(contact.phone)}" /></div>
+        <div class="ady-ab-field is-full"><label>Организация</label><input class="ady-ab-input" data-ab-f-org value="${escapeStorageHtml(contact.org)}" /></div>
+        <div class="ady-ab-field is-full">
+          <label>Группы / теги</label>
+          <div class="ady-ab-tags">
+            ${(contact.tags || []).map((t) => `<span class="ady-ab-tag">${escapeStorageHtml(t)}<button type="button" data-ab-del-tag="${escapeStorageHtml(t)}">×</button></span>`).join('')}
+            <input class="ady-ab-input" style="width:150px;height:26px;padding:0 8px;font-size:12px" data-ab-add-tag placeholder="+ тег и Enter" />
+          </div>
+        </div>
+        <div class="ady-ab-field is-full"><label>Заметка</label><textarea class="ady-ab-textarea" rows="3" data-ab-f-notes>${escapeStorageHtml(contact.notes)}</textarea></div>
+      </div>
+      <div style="margin-top:12px">
+        <button type="button" class="ady-ab-btn is-primary" data-ab-save>Сохранить изменения</button>
+      </div>
+      <div class="ady-ab-section">
+        <div class="ady-ab-section-title">Последние письма</div>
+        <div data-ab-history><div style="font-size:12.5px;color:var(--ady-muted)">Поиск переписки…</div></div>
+      </div>
+    `;
+
+    right.querySelector('[data-ab-copy-email]').addEventListener('click', () => abCopyText(contact.email, 'Email скопирован'));
+    right.querySelector('[data-ab-write]').addEventListener('click', () => abComposeTo(contact.email));
+    right.querySelector('[data-ab-pin]').addEventListener('click', async () => {
+      await abPut({ ...contact, pinned: !contact.pinned });
+      await abLoadAndSeed();
+      abRender();
+    });
+    right.querySelector('[data-ab-delete]').addEventListener('click', async () => {
+      await abDelete(contact.email);
+      abState.selectedEmail = '';
+      await abLoadAndSeed();
+      abRender();
+      showLocalToast('Контакт удалён из локального кэша');
+    });
+    right.querySelector('[data-ab-save]').addEventListener('click', async () => {
+      await abPut({
+        ...contact,
+        name: right.querySelector('[data-ab-f-name]').value.trim(),
+        phone: right.querySelector('[data-ab-f-phone]').value.trim(),
+        org: right.querySelector('[data-ab-f-org]').value.trim(),
+        notes: right.querySelector('[data-ab-f-notes]').value.trim()
+      });
+      await abLoadAndSeed();
+      abRender();
+      showLocalToast('Сохранено');
+    });
+    right.querySelectorAll('[data-ab-del-tag]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const tg = btn.dataset.abDelTag;
+        await abPut({ ...contact, tags: (contact.tags || []).filter((x) => x !== tg) });
+        await abLoadAndSeed();
+        abRender();
+      });
+    });
+    right.querySelector('[data-ab-add-tag]').addEventListener('keydown', async (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const val = e.target.value.trim();
+      if (!val) return;
+      await abPut({ ...contact, tags: [...(contact.tags || []), val] });
+      await abLoadAndSeed();
+      abRender();
+    });
+
+    const seq = ++abState.historySeq;
+    abLoadContactHistory(contact.email).then((items) => {
+      if (seq !== abState.historySeq) return;
+      const host = right.querySelector('[data-ab-history]');
+      if (!host) return;
+      if (!items.length) {
+        host.innerHTML = '<div style="font-size:12.5px;color:var(--ady-muted)">Писем с этим адресом пока не найдено</div>';
+        return;
+      }
+      host.innerHTML = items.map((it, idx) => `
+        <div class="ady-ab-history-row" data-ab-hist-idx="${idx}">
+          <span style="color:var(--ady-muted);font-size:12px">${it.dir}</span>
+          <span class="ady-ab-history-subj">${escapeStorageHtml(it.subject)}</span>
+          <span class="ady-ab-history-date">${escapeStorageHtml(it.dateLabel)}</span>
+        </div>
+      `).join('');
+      host.querySelectorAll('[data-ab-hist-idx]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const it = items[Number(row.dataset.abHistIdx)];
+          if (!it) return;
+          closeAddressBookModal();
+          if (it.source === 'local' && it.key) {
+            setLocalMode?.('local');
+            openLocalReader?.(it.key);
+          } else if (it.source === 'dom' && it.row) {
+            it.row.click();
+          }
+        });
+      });
+    });
+  }
+
+  function abRender() {
+    abRenderChips();
+    abRenderList();
+    abRenderRight();
+  }
+
+  async function openAddressBookModal() {
+    const backdrop = ensureAddressBookModal();
+    backdrop.classList.add('is-open');
+    await abLoadAndSeed();
+    abRender();
+    if (abState.contacts.length === 0 && storageApiState.ajaxUrl && storageApiState.xToken) {
+      abSyncFromServer();
+    }
+    setTimeout(() => backdrop.querySelector('[data-ab-search]')?.focus(), 40);
+  }
+
+  function closeAddressBookModal() {
+    document.querySelector('.ady-ab-backdrop')?.classList.remove('is-open');
+  }
+
+  function bindAddressBookKeys() {
+    if (abState.keyBound) return;
+    abState.keyBound = true;
+    document.addEventListener('keydown', (e) => {
+      const backdrop = document.querySelector('.ady-ab-backdrop.is-open');
+      if (!backdrop) return;
+      const inInput = /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target?.tagName || '');
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAddressBookModal();
+        return;
+      }
+      if (e.key === '/' && !inInput) {
+        e.preventDefault();
+        backdrop.querySelector('[data-ab-search]')?.focus();
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (inInput && e.target !== backdrop.querySelector('[data-ab-search]')) return;
+        const list = abGetFilteredContacts();
+        if (!list.length) return;
+        e.preventDefault();
+        const cur = list.findIndex((c) => c.email === abState.selectedEmail);
+        const next = e.key === 'ArrowDown'
+          ? Math.min(list.length - 1, cur + 1)
+          : Math.max(0, cur <= 0 ? 0 : cur - 1);
+        abState.selectedEmail = list[next].email;
+        abState.mode = 'detail';
+        abRenderList();
+        abRenderRight();
+        backdrop.querySelector(`.ady-ab-row[data-ab-email="${CSS.escape(abState.selectedEmail)}"]`)?.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      if (e.key === 'Enter' && !inInput && abState.selectedEmail && abState.mode === 'detail') {
+        e.preventDefault();
+        abComposeTo(abState.selectedEmail);
+      }
+    }, true);
+  }
+
+  function syncAddressBookUi() {
+    bindAddressBookKeys();
+    if (!abState.clickBound) {
+      abState.clickBound = true;
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest?.('#rl-left .b-toolbar .buttonContacts');
+        if (!btn) return;
+        if (abState.allowNativeOnce || e.shiftKey || e.altKey) {
+          abState.allowNativeOnce = false;
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        openAddressBookModal();
+      }, true);
     }
   }
 
