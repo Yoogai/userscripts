@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.8
+// @version      4.6.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.8] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -73,7 +73,11 @@
     availableRecipients: 'ady-available-recipients',
     templates: 'ady-mail-templates',
     notifyEnabled: 'ady-notify-enabled',
-    notifySound: 'ady-notify-sound'
+    notifySound: 'ady-notify-sound',
+    localEnabled: 'ady-local-archive-enabled',
+    localAutoAttach: 'ady-local-archive-auto-attach',
+    localAttachLimitMb: 'ady-local-archive-attach-limit-mb',
+    localWarnGb: 'ady-local-archive-warn-gb'
   };
   const DENSITIES = ['compact', 'normal', 'spacious'];
   const DENSITY_LABELS = { compact: 'плотно', normal: 'обычно', spacious: 'свободно' };
@@ -7283,6 +7287,606 @@
           transition: none !important;
         }
       }
+
+      /* ---------- Local Archive (IndexedDB) ---------- */
+      html:not(.ady-redesign) .ady-mode-switch,
+      html:not(.ady-redesign) .ady-local-overlay,
+      html:not(.ady-redesign) .ady-local-settings-backdrop,
+      html:not(.ady-redesign) .ady-local-toast,
+      html:not(.ady-redesign) .ady-quota-local {
+        display: none !important;
+      }
+
+      html.ady-redesign .ady-mode-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        margin-left: 8px;
+        border-radius: 8px;
+        background: rgba(127, 127, 127, 0.14);
+        border: 1px solid var(--ady-line, rgba(127, 127, 127, 0.22));
+        flex: 0 0 auto;
+        height: 30px;
+        box-sizing: border-box;
+      }
+      html.ady-redesign .ady-mode-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 24px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ady-muted, #8e96a3);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      html.ady-redesign .ady-mode-btn:hover {
+        color: var(--ady-ink, #1f2430);
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-mode-btn:hover {
+        color: #f1f3f5;
+      }
+      html.ady-redesign .ady-mode-btn.is-active {
+        background: var(--ady-paper-strong, #ffffff);
+        color: var(--ady-ink, #1f2430);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-mode-btn.is-active {
+        background: #333436;
+        color: #f1f3f5;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+      html.ady-redesign .ady-mode-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ef4444;
+        flex: 0 0 auto;
+      }
+      html.ady-redesign .ady-mode-warn {
+        display: inline-flex;
+        color: #f59e0b;
+      }
+      html.ady-redesign .ady-mode-warn svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+      }
+
+      /* Quota panel second row: Local Archive */
+      html.ady-redesign #rl-left .ady-quota-panel .ady-quota-local {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(127, 127, 127, 0.2);
+        cursor: pointer;
+        border-radius: 4px;
+      }
+      html.ady-redesign #rl-left .ady-quota-panel .ady-quota-local:hover .ady-quota-local-label {
+        color: var(--ady-ink, #1f2430);
+      }
+      html.ady-redesign[data-ady-theme="dark"] #rl-left .ady-quota-panel .ady-quota-local:hover .ady-quota-local-label {
+        color: #f1f3f5;
+      }
+      html.ady-redesign #rl-left .ady-quota-local-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        line-height: 1.2;
+        margin-bottom: 4px;
+        color: var(--ady-muted, #8e96a3);
+      }
+      html.ady-redesign #rl-left .ady-quota-local-track {
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(127, 127, 127, 0.2);
+        overflow: hidden;
+      }
+      html.ady-redesign #rl-left .ady-quota-local-fill {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: #64748b;
+        border-radius: inherit;
+        transition: width 0.2s ease, background 0.2s ease;
+      }
+      html.ady-redesign #rl-left .ady-quota-local[data-level="warning"] .ady-quota-local-fill {
+        background: #f59e0b;
+      }
+      html.ady-redesign #rl-left .ady-quota-local[data-level="warning"] .ady-quota-local-value {
+        color: #f59e0b;
+      }
+      html.ady-redesign #rl-left .ady-quota-local[data-level="critical"] .ady-quota-local-fill {
+        background: #f87171;
+      }
+      html.ady-redesign #rl-left .ady-quota-local[data-level="critical"] .ady-quota-local-value {
+        color: #f87171;
+      }
+      html.ady-redesign.ady-collapsed #rl-left .ady-quota-local {
+        display: none !important;
+      }
+
+      /* Local Mode Overlay */
+      html.ady-redesign .ady-local-overlay {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        top: 52px;
+        z-index: 44;
+        background: var(--ady-paper-strong, #ffffff);
+        color: var(--ady-ink, #1f2430);
+        flex-direction: column;
+        overflow: hidden;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-local-overlay {
+        background: #1f1f20;
+        color: #e6e7e9;
+      }
+      html.ady-redesign.ady-local-mode .ady-local-overlay {
+        display: flex;
+      }
+      html.ady-redesign.ady-local-mode #rl-sub-left .messageListPlace,
+      html.ady-redesign.ady-local-mode #rl-sub-left .bottom-toolbar,
+      html.ady-redesign.ady-local-mode #rl-sub-right {
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      html.ady-redesign .ady-local-warn-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 16px;
+        background: rgba(245, 158, 11, 0.14);
+        border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+        color: #b45309;
+        font-size: 12.5px;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-local-warn-bar {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+      }
+      html.ady-redesign .ady-local-warn-bar.is-visible {
+        display: flex;
+      }
+      html.ady-redesign .ady-local-warn-btn {
+        border: 1px solid currentColor;
+        background: transparent;
+        color: inherit;
+        border-radius: 6px;
+        padding: 3px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      html.ady-redesign .ady-local-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-bottom: 1px solid rgba(127, 127, 127, 0.18);
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+      }
+      html.ady-redesign .ady-local-chip {
+        height: 26px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(127, 127, 127, 0.28);
+        background: transparent;
+        color: var(--ady-muted, #6b7280);
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      html.ady-redesign .ady-local-chip:hover {
+        color: var(--ady-ink, #1f2430);
+        border-color: rgba(127, 127, 127, 0.48);
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-local-chip:hover {
+        color: #f1f3f5;
+      }
+      html.ady-redesign .ady-local-chip.is-active {
+        background: rgba(127, 127, 127, 0.2);
+        border-color: rgba(127, 127, 127, 0.45);
+        color: var(--ady-ink, #1f2430);
+        font-weight: 500;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-local-chip.is-active {
+        color: #f5f6f8;
+        background: #333436;
+      }
+      html.ady-redesign .ady-local-toolbar-spacer {
+        flex: 1 1 auto;
+      }
+      html.ady-redesign .ady-local-stats {
+        font-size: 12px;
+        color: var(--ady-muted, #8e96a3);
+        white-space: nowrap;
+      }
+      html.ady-redesign .ady-local-gear-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 9px;
+        border-radius: 6px;
+        border: 1px solid rgba(127, 127, 127, 0.28);
+        background: transparent;
+        color: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      html.ady-redesign .ady-local-gear-btn:hover {
+        background: rgba(127, 127, 127, 0.14);
+      }
+      html.ady-redesign .ady-local-gear-btn svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.85;
+      }
+
+      html.ady-redesign .ady-local-list {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        min-height: 0;
+      }
+      html.ady-redesign .ady-local-empty {
+        padding: 48px 24px;
+        text-align: center;
+        color: var(--ady-muted, #8e96a3);
+        font-size: 13.5px;
+      }
+      html.ady-redesign .ady-local-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 50px;
+        padding: 0 18px;
+        border-bottom: 1px solid rgba(127, 127, 127, 0.14);
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: background 0.1s ease;
+      }
+      html.ady-redesign .ady-local-row:hover {
+        background: rgba(127, 127, 127, 0.08);
+      }
+      html.ady-redesign .ady-local-pin-icon {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ady-muted, #8e96a3);
+        opacity: 0.4;
+      }
+      html.ady-redesign .ady-local-pin-icon.is-pinned {
+        opacity: 1;
+        color: #f59e0b;
+      }
+      html.ady-redesign .ady-local-pin-icon svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.85;
+      }
+      html.ady-redesign .ady-local-sender {
+        flex: 0 0 190px;
+        max-width: 190px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13.5px;
+        font-weight: 500;
+      }
+      html.ady-redesign .ady-local-subj-wrap {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        overflow: hidden;
+      }
+      html.ady-redesign .ady-local-subject {
+        flex: 0 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13.5px;
+      }
+      html.ady-redesign .ady-local-snippet {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 13px;
+        color: var(--ady-muted, #8e96a3);
+      }
+      html.ady-redesign .ady-local-badge {
+        flex: 0 0 auto;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        background: rgba(239, 68, 68, 0.14);
+        color: #ef4444;
+        white-space: nowrap;
+      }
+      html.ady-redesign .ady-local-att-icon {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        color: var(--ady-muted, #8e96a3);
+      }
+      html.ady-redesign .ady-local-att-icon.is-saved {
+        color: #10b981;
+      }
+      html.ady-redesign .ady-local-att-icon svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.85;
+      }
+      html.ady-redesign .ady-local-date {
+        flex: 0 0 88px;
+        text-align: right;
+        font-size: 12px;
+        color: var(--ady-muted, #8e96a3);
+        white-space: nowrap;
+      }
+
+      /* Local Reader */
+      html.ady-redesign .ady-local-reader {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 46;
+        background: var(--ady-paper-strong, #ffffff);
+        flex-direction: column;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-local-reader {
+        background: #1f1f20;
+      }
+      html.ady-redesign .ady-local-reader.is-open {
+        display: flex;
+      }
+      html.ady-redesign .ady-local-reader-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-bottom: 1px solid rgba(127, 127, 127, 0.18);
+        flex: 0 0 auto;
+      }
+      html.ady-redesign .ady-local-reader-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 30px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: inherit;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      html.ady-redesign .ady-local-reader-btn:hover {
+        background: rgba(127, 127, 127, 0.14);
+      }
+      html.ady-redesign .ady-local-reader-btn.is-pinned {
+        color: #f59e0b;
+      }
+      html.ady-redesign .ady-local-reader-btn.is-danger {
+        color: #ef4444;
+      }
+      html.ady-redesign .ady-local-reader-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.85;
+      }
+      html.ady-redesign .ady-local-reader-scroll {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        padding: 20px 28px 36px;
+      }
+      html.ady-redesign .ady-local-reader-card {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      html.ady-redesign .ady-local-reader-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 10px;
+        line-height: 1.3;
+      }
+      html.ady-redesign .ady-local-reader-meta {
+        font-size: 12.5px;
+        color: var(--ady-muted, #8e96a3);
+        margin-bottom: 14px;
+        line-height: 1.6;
+      }
+      html.ady-redesign .ady-local-reader-atts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 16px;
+      }
+      html.ady-redesign .ady-local-att-card {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 11px;
+        border-radius: 8px;
+        border: 1px solid rgba(127, 127, 127, 0.28);
+        background: rgba(127, 127, 127, 0.08);
+        color: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      html.ady-redesign .ady-local-att-card:hover {
+        background: rgba(127, 127, 127, 0.16);
+      }
+      html.ady-redesign .ady-local-att-card.is-missing {
+        opacity: 0.6;
+        cursor: default;
+      }
+      html.ady-redesign .ady-local-reader-frame {
+        width: 100%;
+        min-height: 460px;
+        border: 1px solid rgba(127, 127, 127, 0.18);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+      html.ady-redesign .ady-local-reader-plain {
+        white-space: pre-wrap;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.55;
+        margin: 0;
+      }
+
+      /* Settings Modal */
+      html.ady-redesign .ady-local-settings-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 12000;
+        background: rgba(0, 0, 0, 0.52);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      html.ady-redesign .ady-local-settings-backdrop.is-open {
+        display: flex;
+      }
+      html.ady-redesign .ady-local-settings-modal {
+        width: 100%;
+        max-width: 480px;
+        border-radius: 14px;
+        background: var(--ady-paper-strong, #ffffff);
+        color: var(--ady-ink, #1f2430);
+        border: 1px solid rgba(127, 127, 127, 0.25);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-local-settings-modal {
+        background: #232426;
+        color: #f1f3f5;
+      }
+      html.ady-redesign .ady-local-settings-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(127, 127, 127, 0.18);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      html.ady-redesign .ady-local-settings-body {
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 13px;
+      }
+      html.ady-redesign .ady-local-setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      html.ady-redesign .ady-local-setting-row input[type="number"] {
+        width: 72px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid rgba(127, 127, 127, 0.35);
+        background: transparent;
+        color: inherit;
+        text-align: right;
+      }
+      html.ady-redesign .ady-local-settings-meter {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(127, 127, 127, 0.1);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      html.ady-redesign .ady-local-settings-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 18px 16px;
+        border-top: 1px solid rgba(127, 127, 127, 0.18);
+      }
+      html.ady-redesign .ady-local-btn {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(127, 127, 127, 0.32);
+        background: transparent;
+        color: inherit;
+        font-size: 12.5px;
+        cursor: pointer;
+      }
+      html.ady-redesign .ady-local-btn:hover {
+        background: rgba(127, 127, 127, 0.14);
+      }
+      html.ady-redesign .ady-local-btn.is-danger {
+        color: #ef4444;
+        border-color: rgba(239, 68, 68, 0.4);
+      }
+      html.ady-redesign .ady-local-btn.is-primary {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+      }
+
+      /* Online reader pin button & toast */
+      html.ady-redesign .ady-reader-bar-btn.is-ady-pinned {
+        color: #f59e0b !important;
+      }
+      html.ady-redesign .ady-local-toast {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 12500;
+        padding: 9px 14px;
+        border-radius: 8px;
+        background: #232426;
+        color: #f1f3f5;
+        font-size: 12.5px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
+      html.ady-redesign .ady-local-toast.is-open {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   `;
   document.documentElement.appendChild(style);
@@ -7538,9 +8142,11 @@
     page.rl.addHook('ajax-default-response', (action, data) => {
       if (action === 'Message' && data?.Result) {
         try { cacheSnippetFromMessageResult(data.Result); } catch (_) { /* ignore */ }
+        try { handleLocalArchiveMessageResponse(data.Result); } catch (_) { /* ignore */ }
         return;
       }
       if (action === 'MessageList' && data?.Result) {
+        try { handleLocalArchiveMessageListResponse(data.Result); } catch (_) { /* ignore */ }
         infiniteListState.lastTotal = Number(data.Result.MessageCount ?? 0);
         infiniteListState.lastCount = Array.isArray(data.Result['@Collection']) ? data.Result['@Collection'].length : 0;
         const restoreAnchor = infiniteListState.savedAnchor;
@@ -9299,6 +9905,16 @@
       }
       if (document.querySelector('.ady-storage-backdrop.is-open')) {
         closeStorageModal();
+        event.preventDefault();
+        return;
+      }
+      if (document.querySelector('.ady-local-settings-backdrop.is-open')) {
+        closeLocalSettingsModal();
+        event.preventDefault();
+        return;
+      }
+      if (document.querySelector('.ady-local-reader.is-open')) {
+        closeLocalReader();
         event.preventDefault();
         return;
       }
@@ -11355,6 +11971,13 @@
         mkBtn('Переслать', '<path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>', () => {
           triggerReaderCommand('#rl-sub-right .message-fixed-button-toolbar a[data-bind*="forwardCommand"]');
         }),
+        (() => {
+          const pinBtn = mkBtn('Сохранить', '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>', () => {
+            pinCurrentOnlineMessage();
+          }, { iconOnly: true, title: 'Сохранить и закрепить локально (со всеми вложениями)' });
+          pinBtn.dataset.adyPinOnlineBtn = '1';
+          return pinBtn;
+        })(),
         Object.assign(document.createElement('span'), { className: 'ady-reader-bar-spacer' }),
         mkBtn('Предыдущее', '<path d="m18 15-6-6-6 6"/>', () => openAdjacentMessage(-1), { iconOnly: true, title: 'Предыдущее письмо' }),
         mkBtn('Следующее', '<path d="m6 9 6 6 6-6"/>', () => openAdjacentMessage(1), { iconOnly: true, title: 'Следующее письмо' })
@@ -13555,10 +14178,1120 @@
       startInfiniteScroll();
       installRecipientMenu();
       startAutoRefresh();
+      syncLocalArchiveUi();
     } finally {
       // Discard mutations caused by our own DOM decorations to avoid feedback loops.
       observer?.takeRecords();
       isConnecting = false;
+    }
+  }
+
+  // ---------- Local Email Archive (IndexedDB + StorageManager API) ----------
+  const LOCAL_DB_NAME = 'AdygMailLocalArchive';
+  const LOCAL_DB_VERSION = 1;
+  const LOCAL_STORE_MESSAGES = 'messages';
+  const LOCAL_STORE_ATTACHMENTS = 'attachments';
+
+  const localArchiveState = {
+    db: null,
+    dbReady: null,
+    mode: 'online', // 'online' | 'local'
+    filter: 'all', // 'all' | 'attachments' | 'pinned' | 'deleted'
+    folderFilter: '',
+    searchQuery: '',
+    selectedKey: null,
+    lastOnlineMessage: null,
+    estimate: { usage: 0, quota: 0, persisted: false },
+    stats: { count: 0, deletedCount: 0, pinnedCount: 0 },
+    toastTimer: null,
+    settingsBound: false,
+    sidebarBound: false,
+    searchBound: false,
+    refreshTimer: null
+  };
+
+  function getLocalConfig() {
+    return {
+      enabled: GM_getValue(KEYS.localEnabled, true) !== false,
+      autoAttach: GM_getValue(KEYS.localAutoAttach, true) !== false,
+      attachLimitMb: Math.max(0, Number(GM_getValue(KEYS.localAttachLimitMb, 15)) || 15),
+      warnGb: Math.max(1, Number(GM_getValue(KEYS.localWarnGb, 10)) || 10)
+    };
+  }
+
+  function showLocalToast(text) {
+    let toast = document.querySelector('.ady-local-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'ady-local-toast';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.classList.add('is-open');
+    clearTimeout(localArchiveState.toastTimer);
+    localArchiveState.toastTimer = setTimeout(() => {
+      toast.classList.remove('is-open');
+    }, 2600);
+  }
+
+  function openLocalArchiveDb() {
+    if (localArchiveState.db) return Promise.resolve(localArchiveState.db);
+    if (localArchiveState.dbReady) return localArchiveState.dbReady;
+    localArchiveState.dbReady = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(LOCAL_DB_NAME, LOCAL_DB_VERSION);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains(LOCAL_STORE_MESSAGES)) {
+            const ms = db.createObjectStore(LOCAL_STORE_MESSAGES, { keyPath: 'messageKey' });
+            ms.createIndex('folder', 'folder', { unique: false });
+            ms.createIndex('dateTs', 'dateTs', { unique: false });
+          }
+          if (!db.objectStoreNames.contains(LOCAL_STORE_ATTACHMENTS)) {
+            const as = db.createObjectStore(LOCAL_STORE_ATTACHMENTS, { keyPath: 'id' });
+            as.createIndex('messageKey', 'messageKey', { unique: false });
+          }
+        };
+        req.onsuccess = () => {
+          localArchiveState.db = req.result;
+          resolve(req.result);
+        };
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+    return localArchiveState.dbReady;
+  }
+
+  function makeLocalMessageKey(result) {
+    const folder = String(result.Folder || result.folder || '');
+    const uid = String(result.Uid || result.uid || '');
+    const mid = String(result.MessageId || result.messageId || '').trim();
+    if (mid) return `mid:${mid}`;
+    return `fu:${folder}:${uid}`;
+  }
+
+  function extractAddressList(arr) {
+    if (!Array.isArray(arr)) return '';
+    return arr.map((a) => {
+      if (!a) return '';
+      const name = sanitizeDisplaySenderText(a.DisplayName || a.Name || '');
+      const email = String(a.Email || '');
+      if (name && email) return `${name} <${email}>`;
+      return email || name;
+    }).filter(Boolean).join(', ');
+  }
+
+  function extractAddressText(obj) {
+    if (!obj) return '';
+    if (typeof obj === 'string') return sanitizeDisplaySenderText(obj);
+    if (Array.isArray(obj)) return extractAddressList(obj);
+    const name = sanitizeDisplaySenderText(obj.DisplayName || obj.Name || '');
+    const email = String(obj.Email || '');
+    return name || email;
+  }
+
+  function formatLocalShortDate(tsSec) {
+    if (!tsSec) return '';
+    const d = new Date(Number(tsSec) * 1000);
+    if (Number.isNaN(d.getTime())) return '';
+    const now = new Date();
+    const sameYear = d.getFullYear() === now.getFullYear();
+    const sameDay = sameYear && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    if (sameDay) {
+      return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleDateString('ru-RU', sameYear
+      ? { day: 'numeric', month: 'short' }
+      : { day: '2-digit', month: '2-digit', year: '2-digit' });
+  }
+
+  async function refreshLocalStorageEstimate() {
+    try {
+      if (navigator.storage?.estimate) {
+        const est = await navigator.storage.estimate();
+        localArchiveState.estimate.usage = Number(est.usage || 0);
+        localArchiveState.estimate.quota = Number(est.quota || 0);
+      }
+      if (navigator.storage?.persisted) {
+        localArchiveState.estimate.persisted = Boolean(await navigator.storage.persisted());
+      }
+    } catch (_) { /* ignore */ }
+    const db = await openLocalArchiveDb();
+    if (db) {
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(LOCAL_STORE_MESSAGES, 'readonly');
+          const req = tx.objectStore(LOCAL_STORE_MESSAGES).getAll();
+          req.onsuccess = () => {
+            const list = req.result || [];
+            localArchiveState.stats.count = list.length;
+            localArchiveState.stats.deletedCount = list.filter((m) => m.deletedOnServer).length;
+            localArchiveState.stats.pinnedCount = list.filter((m) => m.pinned).length;
+            resolve();
+          };
+          req.onerror = () => resolve();
+        } catch (_) { resolve(); }
+      });
+    }
+    updateLocalQuotaRow();
+    updateModeSwitchBadges();
+    updateLocalWarningBanner();
+  }
+
+  function getLocalWarnState() {
+    const cfg = getLocalConfig();
+    const usage = localArchiveState.estimate.usage || 0;
+    const quota = localArchiveState.estimate.quota || 0;
+    const warnBytes = cfg.warnGb * 1024 * 1024 * 1024;
+    const pct = quota > 0 ? (usage / quota) * 100 : 0;
+    const overGb = usage >= warnBytes;
+    const overPct = quota > 0 && pct >= 80;
+    const level = (overGb || pct >= 92) ? 'critical' : overPct ? 'warning' : 'normal';
+    return { usage, quota, pct, overGb, overPct, level, warnGb: cfg.warnGb };
+  }
+
+  function scheduleLocalStatsRefresh() {
+    clearTimeout(localArchiveState.refreshTimer);
+    localArchiveState.refreshTimer = setTimeout(() => {
+      refreshLocalStorageEstimate();
+      if (localArchiveState.mode === 'local' && !localArchiveState.selectedKey) {
+        renderLocalList();
+      }
+    }, 500);
+  }
+
+  async function requestLocalPersistence() {
+    try {
+      if (navigator.storage?.persist) {
+        const granted = await navigator.storage.persist();
+        localArchiveState.estimate.persisted = Boolean(granted);
+        showLocalToast(granted
+          ? 'Постоянное хранилище активировано'
+          : 'Браузер не выдал постоянное хранилище (попробуйте позже)');
+        updateLocalQuotaRow();
+        updateLocalSettingsModalContent();
+      }
+    } catch (_) {
+      showLocalToast('Не удалось запросить защиту хранилища');
+    }
+  }
+
+  async function getLocalMessage(messageKey) {
+    const db = await openLocalArchiveDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(LOCAL_STORE_MESSAGES, 'readonly');
+        const req = tx.objectStore(LOCAL_STORE_MESSAGES).get(messageKey);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+
+  async function putLocalMessage(record) {
+    const db = await openLocalArchiveDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(LOCAL_STORE_MESSAGES, 'readwrite');
+        tx.objectStore(LOCAL_STORE_MESSAGES).put(record);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (_) { resolve(false); }
+    });
+  }
+
+  async function saveLocalAttachmentBlob(record) {
+    const db = await openLocalArchiveDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(LOCAL_STORE_ATTACHMENTS, 'readwrite');
+        tx.objectStore(LOCAL_STORE_ATTACHMENTS).put(record);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (_) { resolve(false); }
+    });
+  }
+
+  async function getLocalAttachmentsForMessage(messageKey) {
+    const db = await openLocalArchiveDb();
+    if (!db) return [];
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(LOCAL_STORE_ATTACHMENTS, 'readonly');
+        const idx = tx.objectStore(LOCAL_STORE_ATTACHMENTS).index('messageKey');
+        const req = idx.getAll(messageKey);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch (_) { resolve([]); }
+    });
+  }
+
+  async function deleteLocalMessage(messageKey) {
+    const db = await openLocalArchiveDb();
+    if (!db) return;
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction([LOCAL_STORE_MESSAGES, LOCAL_STORE_ATTACHMENTS], 'readwrite');
+        tx.objectStore(LOCAL_STORE_MESSAGES).delete(messageKey);
+        const attStore = tx.objectStore(LOCAL_STORE_ATTACHMENTS);
+        const idx = attStore.index('messageKey');
+        const req = idx.getAllKeys(messageKey);
+        req.onsuccess = () => {
+          (req.result || []).forEach((k) => attStore.delete(k));
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) { resolve(); }
+    });
+    scheduleLocalStatsRefresh();
+  }
+
+  function resolveAttachmentDownloadUrl(att) {
+    const raw = att?.Download || att?.Link || att?.Actions?.download?.url || '';
+    if (!raw) return '';
+    try {
+      return new URL(raw, location.origin).href;
+    } catch (_) {
+      return String(raw);
+    }
+  }
+
+  async function saveMessageResultToLocalArchive(result, opts = {}) {
+    const cfg = getLocalConfig();
+    if (!opts.force && !cfg.enabled) return null;
+    const folder = String(result.Folder || '');
+    const uid = String(result.Uid || '');
+    if (!folder || !uid) return null;
+
+    const messageKey = makeLocalMessageKey(result);
+    const existing = await getLocalMessage(messageKey);
+
+    const rawAtts = Array.isArray(result.Attachments?.['@Collection'])
+      ? result.Attachments['@Collection']
+      : [];
+    const attachmentsMeta = rawAtts.map((a, idx) => ({
+      id: `${messageKey}::${idx}::${a.FileName || 'file'}`,
+      name: String(a.FileName || `attachment-${idx + 1}`),
+      mimeType: String(a.MimeType || 'application/octet-stream'),
+      size: Number(a.EstimatedSize || 0),
+      isInline: Boolean(a.IsInline),
+      downloadUrl: resolveAttachmentDownloadUrl(a),
+      saved: Boolean(existing?.attachmentsMeta?.find((e) => e.name === String(a.FileName || '') && e.saved))
+    }));
+
+    const record = {
+      messageKey,
+      messageId: String(result.MessageId || ''),
+      folder,
+      uid,
+      hash: String(result.Hash || ''),
+      subject: String(result.Subject || '(без темы)'),
+      from: extractAddressText(result.From),
+      fromFull: extractAddressList(result.From),
+      to: extractAddressList(result.To),
+      cc: extractAddressList(result.Cc),
+      dateTs: Number(result.TimeStampInUTC || existing?.dateTs || Math.floor(Date.now() / 1000)),
+      size: Number(result.Size || 0),
+      html: String(result.Html || existing?.html || ''),
+      text: String(result.Plain || existing?.text || ''),
+      snippet: extractSnippetFromMessage(result) || existing?.snippet || '',
+      savedAt: Date.now(),
+      autoSaved: opts.pinned ? false : (existing ? existing.autoSaved : true),
+      pinned: opts.pinned === true ? true : Boolean(existing?.pinned),
+      deletedOnServer: false,
+      attachmentCount: attachmentsMeta.filter((a) => !a.isInline).length,
+      attachmentsSavedBytes: Number(existing?.attachmentsSavedBytes || 0),
+      attachmentsMeta
+    };
+
+    await putLocalMessage(record);
+
+    const nonInline = attachmentsMeta.filter((a) => !a.isInline && a.downloadUrl);
+    const totalAttBytes = nonInline.reduce((sum, a) => sum + (a.size || 0), 0);
+    const limitBytes = cfg.attachLimitMb * 1024 * 1024;
+    const shouldDownload = opts.forceAllAttachments || (cfg.autoAttach && nonInline.length > 0 && totalAttBytes <= limitBytes);
+
+    if (shouldDownload && nonInline.length > 0) {
+      let savedBytes = 0;
+      for (const meta of nonInline) {
+        if (meta.saved && !opts.forceAllAttachments) {
+          savedBytes += meta.size;
+          continue;
+        }
+        try {
+          const resp = await fetch(meta.downloadUrl, { credentials: 'include' });
+          if (!resp.ok) continue;
+          const blob = await resp.blob();
+          await saveLocalAttachmentBlob({
+            id: meta.id,
+            messageKey,
+            name: meta.name,
+            mimeType: meta.mimeType || blob.type || 'application/octet-stream',
+            size: blob.size || meta.size,
+            blob
+          });
+          meta.saved = true;
+          meta.size = blob.size || meta.size;
+          savedBytes += meta.size;
+        } catch (_) { /* ignore failed attachment fetch */ }
+      }
+      record.attachmentsSavedBytes = savedBytes;
+      await putLocalMessage(record);
+    }
+
+    scheduleLocalStatsRefresh();
+    return record;
+  }
+
+  function handleLocalArchiveMessageResponse(result) {
+    localArchiveState.lastOnlineMessage = result;
+    updateOnlinePinButtonState();
+    if (!getLocalConfig().enabled) return;
+    if (localArchiveState.estimate.quota === 0) {
+      requestAnimationFrame(() => refreshLocalStorageEstimate());
+    }
+    saveMessageResultToLocalArchive(result, { pinned: false, forceAllAttachments: false });
+  }
+
+  async function handleLocalArchiveMessageListResponse(result) {
+    if (!getLocalConfig().enabled) return;
+    const folder = String(result.Folder || '');
+    const items = Array.isArray(result['@Collection']) ? result['@Collection'] : [];
+    if (!folder || items.length === 0) return;
+
+    const presentUids = new Set();
+    let minUid = Infinity;
+    let maxUid = -Infinity;
+    for (const item of items) {
+      const uidNum = Number(item.Uid);
+      if (Number.isFinite(uidNum)) {
+        presentUids.add(String(item.Uid));
+        if (uidNum < minUid) minUid = uidNum;
+        if (uidNum > maxUid) maxUid = uidNum;
+      }
+    }
+    if (!Number.isFinite(minUid) || !Number.isFinite(maxUid)) return;
+
+    const db = await openLocalArchiveDb();
+    if (!db) return;
+    await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(LOCAL_STORE_MESSAGES, 'readwrite');
+        const idx = tx.objectStore(LOCAL_STORE_MESSAGES).index('folder');
+        const req = idx.getAll(folder);
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          const store = tx.objectStore(LOCAL_STORE_MESSAGES);
+          for (const row of rows) {
+            const uidNum = Number(row.uid);
+            if (!Number.isFinite(uidNum)) continue;
+            if (uidNum >= minUid && uidNum <= maxUid) {
+              const shouldMarkDeleted = !presentUids.has(String(row.uid));
+              if (Boolean(row.deletedOnServer) !== shouldMarkDeleted) {
+                row.deletedOnServer = shouldMarkDeleted;
+                store.put(row);
+              }
+            }
+          }
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      } catch (_) { resolve(); }
+    });
+    scheduleLocalStatsRefresh();
+  }
+
+  async function updateOnlinePinButtonState() {
+    const btn = document.querySelector('#rl-sub-right .ady-mailru-reader-bar [data-ady-pin-online-btn="1"]');
+    if (!btn) return;
+    const msg = localArchiveState.lastOnlineMessage;
+    if (!msg) {
+      btn.classList.remove('is-ady-pinned');
+      return;
+    }
+    const existing = await getLocalMessage(makeLocalMessageKey(msg));
+    const pinned = Boolean(existing?.pinned);
+    btn.classList.toggle('is-ady-pinned', pinned);
+    btn.title = pinned
+      ? 'Закреплено локально (нажмите, чтобы открепить)'
+      : 'Сохранить и закрепить локально (со всеми вложениями)';
+  }
+
+  async function pinCurrentOnlineMessage() {
+    const msg = localArchiveState.lastOnlineMessage;
+    if (!msg) {
+      showLocalToast('Откройте письмо, чтобы сохранить его локально');
+      return;
+    }
+    const key = makeLocalMessageKey(msg);
+    const existing = await getLocalMessage(key);
+    if (existing?.pinned) {
+      existing.pinned = false;
+      await putLocalMessage(existing);
+      updateOnlinePinButtonState();
+      scheduleLocalStatsRefresh();
+      showLocalToast('Откреплено от локального архива');
+      return;
+    }
+    showLocalToast('Сохраняю письмо и вложения...');
+    const saved = await saveMessageResultToLocalArchive(msg, {
+      force: true,
+      pinned: true,
+      forceAllAttachments: true
+    });
+    updateOnlinePinButtonState();
+    if (saved) {
+      const attInfo = saved.attachmentsSavedBytes > 0
+        ? ` · вложений ${formatQuotaBytes(saved.attachmentsSavedBytes)}`
+        : '';
+      showLocalToast(`Сохранено и закреплено локально${attInfo}`);
+    }
+  }
+
+  function ensureLocalModeSwitch() {
+    const toolbar = document.querySelector('#rl-sub-left .second-toolbar.ady-search-compact');
+    if (!toolbar) return;
+    let sw = toolbar.querySelector(':scope > .ady-mode-switch');
+    if (!sw) {
+      sw = document.createElement('div');
+      sw.className = 'ady-mode-switch';
+      sw.innerHTML = `
+        <button type="button" class="ady-mode-btn is-active" data-ady-mode="online">Онлайн</button>
+        <button type="button" class="ady-mode-btn" data-ady-mode="local">
+          <span>Локально</span>
+          <span class="ady-mode-dot" hidden title="Есть письма, удалённые на сервере"></span>
+          <span class="ady-mode-warn" hidden title="Проверьте объём локального хранилища">
+            <svg viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </span>
+        </button>
+      `;
+      sw.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ady-mode]');
+        if (!btn) return;
+        setArchiveMode(btn.dataset.adyMode);
+      });
+      toolbar.appendChild(sw);
+    }
+    sw.querySelectorAll('.ady-mode-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.adyMode === localArchiveState.mode);
+    });
+    updateModeSwitchBadges();
+  }
+
+  function updateModeSwitchBadges() {
+    const sw = document.querySelector('.ady-mode-switch');
+    if (!sw) return;
+    const dot = sw.querySelector('.ady-mode-dot');
+    const warn = sw.querySelector('.ady-mode-warn');
+    if (dot) dot.hidden = localArchiveState.stats.deletedCount === 0;
+    const ws = getLocalWarnState();
+    if (warn) warn.hidden = !(ws.overGb || ws.overPct);
+  }
+
+  function setArchiveMode(mode) {
+    localArchiveState.mode = mode === 'local' ? 'local' : 'online';
+    document.documentElement.classList.toggle('ady-local-mode', localArchiveState.mode === 'local');
+    ensureLocalModeSwitch();
+    if (localArchiveState.mode === 'local') {
+      ensureLocalOverlay();
+      localArchiveState.selectedKey = null;
+      closeLocalReader();
+      refreshLocalStorageEstimate();
+      renderLocalList();
+    } else {
+      closeLocalReader();
+    }
+  }
+
+  function updateLocalQuotaRow() {
+    const panel = document.querySelector('#rl-left > .ady-quota-panel');
+    if (!panel) return;
+    let localRow = panel.querySelector(':scope > .ady-quota-local');
+    if (!localRow) {
+      localRow = document.createElement('div');
+      localRow.className = 'ady-quota-local';
+      localRow.setAttribute('role', 'button');
+      localRow.tabIndex = 0;
+      localRow.title = 'Настройки локального архива писем';
+      localRow.innerHTML = `
+        <div class="ady-quota-local-header">
+          <span class="ady-quota-local-label">Локально</span>
+          <span class="ady-quota-local-value">—</span>
+        </div>
+        <div class="ady-quota-local-track">
+          <span class="ady-quota-local-fill"></span>
+        </div>
+      `;
+      const openHandler = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        openLocalSettingsModal();
+      };
+      localRow.addEventListener('click', openHandler);
+      localRow.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') openHandler(e);
+      });
+      panel.appendChild(localRow);
+    }
+
+    const ws = getLocalWarnState();
+    localRow.dataset.level = ws.level;
+    const valNode = localRow.querySelector('.ady-quota-local-value');
+    const fillNode = localRow.querySelector('.ady-quota-local-fill');
+    const persistBadge = localArchiveState.estimate.persisted ? ' · ✓' : '';
+    const text = ws.usage > 0
+      ? `${formatQuotaBytes(ws.usage)}${persistBadge}`
+      : `${localArchiveState.stats.count} пис.${persistBadge}`;
+    if (valNode && valNode.textContent !== text) valNode.textContent = text;
+    if (fillNode) {
+      const w = ws.quota > 0 ? Math.min(100, Math.max(0, ws.pct)) : 0;
+      fillNode.style.width = `${w.toFixed(1)}%`;
+    }
+    const tip = ws.quota > 0
+      ? `Локально занято ${formatQuotaBytes(ws.usage)} из ${formatQuotaBytes(ws.quota)} (${ws.pct.toFixed(1)}%). Писем: ${localArchiveState.stats.count}.`
+      : `Локальный архив: ${localArchiveState.stats.count} писем.`;
+    if (localRow.title !== tip) localRow.title = tip;
+  }
+
+  function ensureLocalOverlay() {
+    const right = document.querySelector('#rl-right');
+    if (!right) return null;
+    let overlay = right.querySelector(':scope > .ady-local-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = 'ady-local-overlay';
+      overlay.innerHTML = `
+        <div class="ady-local-warn-bar">
+          <span class="ady-local-warn-text"></span>
+          <button type="button" class="ady-local-warn-btn" data-ady-local-clean="1">Очистить старые</button>
+        </div>
+        <div class="ady-local-toolbar">
+          <button type="button" class="ady-local-chip is-active" data-ady-local-filter="all">Все</button>
+          <button type="button" class="ady-local-chip" data-ady-local-filter="attachments">С вложениями</button>
+          <button type="button" class="ady-local-chip" data-ady-local-filter="pinned">Закреплённые</button>
+          <button type="button" class="ady-local-chip" data-ady-local-filter="deleted">Нет на сервере</button>
+          <span class="ady-local-toolbar-spacer"></span>
+          <span class="ady-local-stats"></span>
+          <button type="button" class="ady-local-gear-btn" data-ady-local-settings="1" title="Настройки локального архива">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Настройки</span>
+          </button>
+        </div>
+        <div class="ady-local-list"></div>
+        <div class="ady-local-reader">
+          <div class="ady-local-reader-bar">
+            <button type="button" class="ady-local-reader-btn" data-ady-lr-back="1" title="Назад к списку (Backspace)">
+              <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Назад</span>
+            </button>
+            <button type="button" class="ady-local-reader-btn" data-ady-lr-pin="1">
+              <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              <span data-ady-lr-pin-label="1">Закрепить</span>
+            </button>
+            <button type="button" class="ady-local-reader-btn" data-ady-lr-eml="1">
+              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Скачать .eml</span>
+            </button>
+            <span class="ady-local-toolbar-spacer"></span>
+            <button type="button" class="ady-local-reader-btn is-danger" data-ady-lr-del="1">
+              <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              <span>Удалить из архива</span>
+            </button>
+          </div>
+          <div class="ady-local-reader-scroll">
+            <div class="ady-local-reader-card"></div>
+          </div>
+        </div>
+      `;
+      overlay.addEventListener('click', async (e) => {
+        const chip = e.target.closest('[data-ady-local-filter]');
+        if (chip) {
+          localArchiveState.filter = chip.dataset.adyLocalFilter;
+          overlay.querySelectorAll('.ady-local-chip').forEach((c) => {
+            c.classList.toggle('is-active', c.dataset.adyLocalFilter === localArchiveState.filter);
+          });
+          renderLocalList();
+          return;
+        }
+        if (e.target.closest('[data-ady-local-settings]')) {
+          openLocalSettingsModal();
+          return;
+        }
+        if (e.target.closest('[data-ady-local-clean]')) {
+          await clearUnpinnedLocalMessages();
+          return;
+        }
+        if (e.target.closest('[data-ady-lr-back]')) {
+          closeLocalReader();
+          return;
+        }
+        if (e.target.closest('[data-ady-lr-pin]') && localArchiveState.selectedKey) {
+          const rec = await getLocalMessage(localArchiveState.selectedKey);
+          if (rec) {
+            rec.pinned = !rec.pinned;
+            await putLocalMessage(rec);
+            updateLocalReaderPinBtn(rec.pinned);
+            scheduleLocalStatsRefresh();
+            showLocalToast(rec.pinned ? 'Письмо закреплено' : 'Письмо откреплено');
+          }
+          return;
+        }
+        if (e.target.closest('[data-ady-lr-eml]') && localArchiveState.selectedKey) {
+          await downloadLocalMessageEml(localArchiveState.selectedKey);
+          return;
+        }
+        if (e.target.closest('[data-ady-lr-del]') && localArchiveState.selectedKey) {
+          await deleteLocalMessage(localArchiveState.selectedKey);
+          closeLocalReader();
+          renderLocalList();
+          showLocalToast('Удалено из локального архива');
+          return;
+        }
+        const row = e.target.closest('.ady-local-row');
+        if (row && row.dataset.key) {
+          openLocalMessage(row.dataset.key);
+        }
+      });
+      right.appendChild(overlay);
+    }
+    return overlay;
+  }
+
+  function updateLocalWarningBanner() {
+    const bar = document.querySelector('.ady-local-warn-bar');
+    if (!bar) return;
+    const ws = getLocalWarnState();
+    const show = ws.overGb || ws.overPct;
+    bar.classList.toggle('is-visible', show);
+    if (show) {
+      const text = bar.querySelector('.ady-local-warn-text');
+      if (text) {
+        text.textContent = ws.overGb
+          ? `Локальный архив занимает ${formatQuotaBytes(ws.usage)} (порог ${ws.warnGb} ГБ) — рекомендуется очистить старые незакреплённые письма.`
+          : `Занято ${ws.pct.toFixed(0)}% квоты браузера (${formatQuotaBytes(ws.usage)} из ${formatQuotaBytes(ws.quota)}) — рекомендуется очистить старые письма.`;
+      }
+    }
+  }
+
+  async function renderLocalList() {
+    const overlay = ensureLocalOverlay();
+    if (!overlay) return;
+    const listEl = overlay.querySelector('.ady-local-list');
+    const statsEl = overlay.querySelector('.ady-local-stats');
+    const db = await openLocalArchiveDb();
+    if (!db) {
+      listEl.innerHTML = '<div class="ady-local-empty">IndexedDB недоступна в этом браузере.</div>';
+      return;
+    }
+
+    const rows = await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(LOCAL_STORE_MESSAGES, 'readonly');
+        const req = tx.objectStore(LOCAL_STORE_MESSAGES).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch (_) { resolve([]); }
+    });
+
+    const q = (localArchiveState.searchQuery || '').trim().toLowerCase();
+    const filtered = rows
+      .filter((r) => {
+        if (localArchiveState.folderFilter && r.folder !== localArchiveState.folderFilter) return false;
+        if (localArchiveState.filter === 'attachments' && !(r.attachmentCount > 0)) return false;
+        if (localArchiveState.filter === 'pinned' && !r.pinned) return false;
+        if (localArchiveState.filter === 'deleted' && !r.deletedOnServer) return false;
+        if (q) {
+          const hay = `${r.subject || ''} ${r.from || ''} ${r.snippet || ''} ${r.text || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => (b.dateTs || 0) - (a.dateTs || 0));
+
+    if (statsEl) {
+      const ws = getLocalWarnState();
+      statsEl.textContent = ws.quota > 0
+        ? `${filtered.length} пис. · ${formatQuotaBytes(ws.usage)} / ${formatQuotaBytes(ws.quota)}`
+        : `${filtered.length} пис.`;
+    }
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="ady-local-empty">В локальном архиве пока нет подходящих писем. Открытые письма сохраняются автоматически.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((r) => {
+      const hasAtt = r.attachmentCount > 0;
+      const savedAtt = Array.isArray(r.attachmentsMeta) && r.attachmentsMeta.some((a) => !a.isInline && a.saved);
+      const badge = r.deletedOnServer ? '<span class="ady-local-badge">Нет на сервере</span>' : '';
+      const attIcon = hasAtt
+        ? `<span class="ady-local-att-icon ${savedAtt ? 'is-saved' : ''}" title="${savedAtt ? 'Вложения сохранены локально' : 'Сохранены только метаданные вложений'}"><svg viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></span>`
+        : '';
+      return `
+        <div class="ady-local-row" data-key="${escapeStorageHtml(r.messageKey)}">
+          <span class="ady-local-pin-icon ${r.pinned ? 'is-pinned' : ''}" title="${r.pinned ? 'Закреплено' : 'Автосохранение'}">
+            <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+          </span>
+          <span class="ady-local-sender">${escapeStorageHtml(r.from || 'Без отправителя')}</span>
+          <span class="ady-local-subj-wrap">
+            <span class="ady-local-subject">${escapeStorageHtml(r.subject || '(без темы)')}</span>
+            ${r.snippet ? `<span class="ady-local-snippet">${escapeStorageHtml(r.snippet)}</span>` : ''}
+          </span>
+          ${badge}
+          ${attIcon}
+          <span class="ady-local-date">${escapeStorageHtml(formatLocalShortDate(r.dateTs))}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateLocalReaderPinBtn(pinned) {
+    const btn = document.querySelector('[data-ady-lr-pin]');
+    const label = document.querySelector('[data-ady-lr-pin-label]');
+    if (btn) btn.classList.toggle('is-pinned', Boolean(pinned));
+    if (label) label.textContent = pinned ? 'Открепить' : 'Закрепить';
+  }
+
+  async function openLocalMessage(messageKey) {
+    const overlay = ensureLocalOverlay();
+    if (!overlay) return;
+    const rec = await getLocalMessage(messageKey);
+    if (!rec) return;
+    localArchiveState.selectedKey = messageKey;
+    const reader = overlay.querySelector('.ady-local-reader');
+    const card = overlay.querySelector('.ady-local-reader-card');
+    updateLocalReaderPinBtn(rec.pinned);
+
+    const savedBlobs = await getLocalAttachmentsForMessage(messageKey);
+    const blobMap = new Map(savedBlobs.map((b) => [b.id, b]));
+    const nonInline = (rec.attachmentsMeta || []).filter((a) => !a.isInline);
+
+    const attsHtml = nonInline.length
+      ? `<div class="ady-local-reader-atts">${nonInline.map((a) => {
+        const hasBlob = blobMap.has(a.id);
+        return `<button type="button" class="ady-local-att-card ${hasBlob ? '' : 'is-missing'}" data-ady-att-id="${escapeStorageHtml(a.id)}" ${hasBlob ? '' : 'disabled title="Вложение не скачано локально"'}>
+          <span>${escapeStorageHtml(a.name)}</span>
+          <span style="opacity:.7">(${formatQuotaBytes(a.size || 0)}${hasBlob ? '' : ' · нет локально'})</span>
+        </button>`;
+      }).join('')}</div>`
+      : '';
+
+    const dt = rec.dateTs ? new Date(rec.dateTs * 1000).toLocaleString('ru-RU') : '—';
+    const delBadge = rec.deletedOnServer ? ' <span class="ady-local-badge">Нет на сервере</span>' : '';
+
+    card.innerHTML = `
+      <h1 class="ady-local-reader-title">${escapeStorageHtml(rec.subject || '(без темы)')}${delBadge}</h1>
+      <div class="ady-local-reader-meta">
+        <div><strong>От:</strong> ${escapeStorageHtml(rec.fromFull || rec.from || '—')}</div>
+        ${rec.to ? `<div><strong>Кому:</strong> ${escapeStorageHtml(rec.to)}</div>` : ''}
+        ${rec.cc ? `<div><strong>Копия:</strong> ${escapeStorageHtml(rec.cc)}</div>` : ''}
+        <div><strong>Дата:</strong> ${escapeStorageHtml(dt)} · <strong>Папка:</strong> ${escapeStorageHtml(translateStorageFolder(rec.folder || ''))}</div>
+      </div>
+      ${attsHtml}
+      <div class="ady-local-reader-body"></div>
+    `;
+
+    card.querySelectorAll('[data-ady-att-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const entry = blobMap.get(btn.dataset.adyAttId);
+        if (!entry?.blob) return;
+        const url = URL.createObjectURL(entry.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = entry.name || 'attachment';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      });
+    });
+
+    const bodyHost = card.querySelector('.ady-local-reader-body');
+    if (rec.html && rec.html.trim()) {
+      const iframe = document.createElement('iframe');
+      iframe.className = 'ady-local-reader-frame';
+      iframe.setAttribute('sandbox', 'allow-same-origin');
+      iframe.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,-apple-system,sans-serif;padding:16px;margin:0;color:#1f2430;word-break:break-word;}img{max-width:100%;height:auto;}</style></head><body>${rec.html}</body></html>`;
+      bodyHost.appendChild(iframe);
+    } else {
+      const pre = document.createElement('pre');
+      pre.className = 'ady-local-reader-plain';
+      pre.textContent = rec.text || '(Пустое сообщение)';
+      bodyHost.appendChild(pre);
+    }
+
+    reader.classList.add('is-open');
+  }
+
+  function closeLocalReader() {
+    localArchiveState.selectedKey = null;
+    document.querySelector('.ady-local-reader')?.classList.remove('is-open');
+  }
+
+  async function downloadLocalMessageEml(messageKey) {
+    const rec = await getLocalMessage(messageKey);
+    if (!rec) return;
+    const headers = [
+      `Subject: ${rec.subject || ''}`,
+      `From: ${rec.fromFull || rec.from || ''}`,
+      rec.to ? `To: ${rec.to}` : '',
+      rec.cc ? `Cc: ${rec.cc}` : '',
+      rec.messageId ? `Message-ID: ${rec.messageId}` : '',
+      `Date: ${new Date((rec.dateTs || Date.now() / 1000) * 1000).toUTCString()}`,
+      'MIME-Version: 1.0',
+      rec.html ? 'Content-Type: text/html; charset=utf-8' : 'Content-Type: text/plain; charset=utf-8',
+      '',
+      rec.html || rec.text || ''
+    ].filter((l) => l !== '').join('\r\n');
+    const blob = new Blob([headers], { type: 'message/rfc822;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${(rec.subject || 'message').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60)}.eml`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function clearUnpinnedLocalMessages() {
+    const db = await openLocalArchiveDb();
+    if (!db) return;
+    const deletedCount = await new Promise((resolve) => {
+      let count = 0;
+      try {
+        const tx = db.transaction([LOCAL_STORE_MESSAGES, LOCAL_STORE_ATTACHMENTS], 'readwrite');
+        const ms = tx.objectStore(LOCAL_STORE_MESSAGES);
+        const as = tx.objectStore(LOCAL_STORE_ATTACHMENTS);
+        const idx = as.index('messageKey');
+        const req = ms.getAll();
+        req.onsuccess = () => {
+          for (const row of (req.result || [])) {
+            if (!row.pinned) {
+              ms.delete(row.messageKey);
+              const kr = idx.getAllKeys(row.messageKey);
+              kr.onsuccess = () => (kr.result || []).forEach((k) => as.delete(k));
+              count += 1;
+            }
+          }
+        };
+        tx.oncomplete = () => resolve(count);
+        tx.onerror = () => resolve(0);
+      } catch (_) { resolve(0); }
+    });
+    await refreshLocalStorageEstimate();
+    if (localArchiveState.mode === 'local') renderLocalList();
+    updateLocalSettingsModalContent();
+    showLocalToast(`Очищено незакреплённых писем: ${deletedCount}`);
+  }
+
+  async function exportLocalArchiveJson() {
+    const db = await openLocalArchiveDb();
+    if (!db) return;
+    const messages = await new Promise((resolve) => {
+      try {
+        const tx = db.transaction(LOCAL_STORE_MESSAGES, 'readonly');
+        const req = tx.objectStore(LOCAL_STORE_MESSAGES).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      } catch (_) { resolve([]); }
+    });
+    const payload = JSON.stringify({ version: 1, exportedAt: Date.now(), messages });
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `adygmail-local-archive-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showLocalToast(`Экспортировано писем: ${messages.length}`);
+  }
+
+  async function importLocalArchiveJson(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const list = Array.isArray(parsed?.messages) ? parsed.messages : [];
+      if (!list.length) {
+        showLocalToast('Файл не содержит писем');
+        return;
+      }
+      for (const rec of list) {
+        if (rec && rec.messageKey) await putLocalMessage(rec);
+      }
+      await refreshLocalStorageEstimate();
+      if (localArchiveState.mode === 'local') renderLocalList();
+      updateLocalSettingsModalContent();
+      showLocalToast(`Импортировано писем: ${list.length}`);
+    } catch (_) {
+      showLocalToast('Ошибка чтения файла архива');
+    }
+  }
+
+  function ensureLocalSettingsModal() {
+    let backdrop = document.querySelector('.ady-local-settings-backdrop');
+    if (backdrop) return backdrop;
+    backdrop = document.createElement('div');
+    backdrop.className = 'ady-local-settings-backdrop';
+    backdrop.innerHTML = `
+      <div class="ady-local-settings-modal" role="dialog" aria-label="Локальный архив писем">
+        <div class="ady-local-settings-header">
+          <span>Локальный архив писем</span>
+          <button type="button" class="ady-local-btn" data-ady-ls-close="1">Закрыть</button>
+        </div>
+        <div class="ady-local-settings-body">
+          <div class="ady-local-settings-meter" data-ady-ls-meter="1"></div>
+          <label class="ady-local-setting-row">
+            <span>Сохранять открытые письма локально</span>
+            <input type="checkbox" data-ady-ls-enabled="1">
+          </label>
+          <label class="ady-local-setting-row">
+            <span>Автосохранять вложения (до лимита МБ)</span>
+            <input type="checkbox" data-ady-ls-auto-att="1">
+          </label>
+          <label class="ady-local-setting-row">
+            <span>Лимит автосохранения вложений, МБ</span>
+            <input type="number" min="0" max="500" step="1" data-ady-ls-att-mb="1">
+          </label>
+          <label class="ady-local-setting-row">
+            <span>Предупреждать при превышении, ГБ</span>
+            <input type="number" min="1" max="500" step="1" data-ady-ls-warn-gb="1">
+          </label>
+          <div class="ady-local-setting-row">
+            <span data-ady-ls-persist-status="1">Защита браузера: —</span>
+            <button type="button" class="ady-local-btn" data-ady-ls-persist-btn="1">Запросить защиту</button>
+          </div>
+        </div>
+        <div class="ady-local-settings-footer">
+          <button type="button" class="ady-local-btn is-danger" data-ady-ls-clean="1">Очистить незакреплённые</button>
+          <button type="button" class="ady-local-btn" data-ady-ls-export="1">Экспорт JSON</button>
+          <button type="button" class="ady-local-btn" data-ady-ls-import="1">Импорт JSON</button>
+          <input type="file" accept="application/json" hidden data-ady-ls-file="1">
+        </div>
+      </div>
+    `;
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop || e.target.closest('[data-ady-ls-close]')) {
+        closeLocalSettingsModal();
+        return;
+      }
+      if (e.target.closest('[data-ady-ls-persist-btn]')) {
+        requestLocalPersistence();
+        return;
+      }
+      if (e.target.closest('[data-ady-ls-clean]')) {
+        clearUnpinnedLocalMessages();
+        return;
+      }
+      if (e.target.closest('[data-ady-ls-export]')) {
+        exportLocalArchiveJson();
+        return;
+      }
+      if (e.target.closest('[data-ady-ls-import]')) {
+        backdrop.querySelector('[data-ady-ls-file]')?.click();
+      }
+    });
+    backdrop.querySelector('[data-ady-ls-enabled]')?.addEventListener('change', (e) => {
+      GM_setValue(KEYS.localEnabled, Boolean(e.target.checked));
+    });
+    backdrop.querySelector('[data-ady-ls-auto-att]')?.addEventListener('change', (e) => {
+      GM_setValue(KEYS.localAutoAttach, Boolean(e.target.checked));
+    });
+    backdrop.querySelector('[data-ady-ls-att-mb]')?.addEventListener('change', (e) => {
+      GM_setValue(KEYS.localAttachLimitMb, Math.max(0, Number(e.target.value) || 0));
+    });
+    backdrop.querySelector('[data-ady-ls-warn-gb]')?.addEventListener('change', (e) => {
+      GM_setValue(KEYS.localWarnGb, Math.max(1, Number(e.target.value) || 10));
+      updateLocalWarningBanner();
+      updateModeSwitchBadges();
+      updateLocalQuotaRow();
+    });
+    backdrop.querySelector('[data-ady-ls-file]')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) importLocalArchiveJson(file);
+      e.target.value = '';
+    });
+    document.body.appendChild(backdrop);
+    return backdrop;
+  }
+
+  function updateLocalSettingsModalContent() {
+    const backdrop = document.querySelector('.ady-local-settings-backdrop');
+    if (!backdrop) return;
+    const cfg = getLocalConfig();
+    const ws = getLocalWarnState();
+    backdrop.querySelector('[data-ady-ls-enabled]').checked = cfg.enabled;
+    backdrop.querySelector('[data-ady-ls-auto-att]').checked = cfg.autoAttach;
+    backdrop.querySelector('[data-ady-ls-att-mb]').value = String(cfg.attachLimitMb);
+    backdrop.querySelector('[data-ady-ls-warn-gb]').value = String(cfg.warnGb);
+    const meter = backdrop.querySelector('[data-ady-ls-meter]');
+    if (meter) {
+      meter.textContent = ws.quota > 0
+        ? `Занято: ${formatQuotaBytes(ws.usage)} из ${formatQuotaBytes(ws.quota)} (${ws.pct.toFixed(1)}%) · Писем: ${localArchiveState.stats.count} (закреплено: ${localArchiveState.stats.pinnedCount}, нет на сервере: ${localArchiveState.stats.deletedCount}).`
+        : `Писем в локальном архиве: ${localArchiveState.stats.count} (закреплено: ${localArchiveState.stats.pinnedCount}).`;
+    }
+    const pStatus = backdrop.querySelector('[data-ady-ls-persist-status]');
+    const pBtn = backdrop.querySelector('[data-ady-ls-persist-btn]');
+    if (pStatus) {
+      pStatus.textContent = localArchiveState.estimate.persisted
+        ? 'Защита браузера: постоянное хранилище активно'
+        : 'Защита браузера: не подтверждена (данные могут удалиться при нехватке места)';
+    }
+    if (pBtn) pBtn.hidden = Boolean(localArchiveState.estimate.persisted);
+  }
+
+  async function openLocalSettingsModal() {
+    const backdrop = ensureLocalSettingsModal();
+    backdrop.classList.add('is-open');
+    await refreshLocalStorageEstimate();
+    updateLocalSettingsModalContent();
+  }
+
+  function closeLocalSettingsModal() {
+    document.querySelector('.ady-local-settings-backdrop')?.classList.remove('is-open');
+  }
+
+  function bindLocalArchiveInteractions() {
+    if (!localArchiveState.sidebarBound) {
+      localArchiveState.sidebarBound = true;
+      document.addEventListener('click', (e) => {
+        if (localArchiveState.mode !== 'local') return;
+        const folderItem = e.target.closest('#rl-left .b-folders .e-item');
+        if (!folderItem) return;
+        const ctx = unsafeWindow.ko?.dataFor?.(folderItem);
+        const rawName = typeof ctx?.fullNameRaw === 'string'
+          ? ctx.fullNameRaw
+          : (typeof ctx?.fullNameRaw === 'function' ? ctx.fullNameRaw() : '');
+        localArchiveState.folderFilter = String(rawName || '');
+        closeLocalReader();
+        renderLocalList();
+      }, true);
+    }
+    if (!localArchiveState.searchBound) {
+      localArchiveState.searchBound = true;
+      document.addEventListener('input', (e) => {
+        if (localArchiveState.mode !== 'local') return;
+        if (!e.target?.matches?.('input.inputSearch')) return;
+        localArchiveState.searchQuery = String(e.target.value || '');
+        renderLocalList();
+      }, true);
+    }
+  }
+
+  function syncLocalArchiveUi() {
+    ensureLocalModeSwitch();
+    updateLocalQuotaRow();
+    bindLocalArchiveInteractions();
+    if (localArchiveState.estimate.quota === 0 && !localArchiveState.refreshTimer) {
+      scheduleLocalStatsRefresh();
     }
   }
 
