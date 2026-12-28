@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.3
+// @version      4.5.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3156,8 +3156,8 @@
         font-size: 12.5px;
       }
       html.ady-redesign .ady-storage-table.is-col-resized {
-        width: max-content;
-        min-width: 100%;
+        width: auto;
+        min-width: 0 !important;
       }
       html.ady-redesign .ady-storage-table thead th {
         position: sticky;
@@ -8645,6 +8645,17 @@
       }
     });
 
+    const applyStorageColWidths = (table, cols, widths) => {
+      const total = widths.reduce((sum, w) => sum + w, 0);
+      table.classList.add('is-col-resized');
+      cols.forEach((col, i) => {
+        col.style.width = `${widths[i]}px`;
+      });
+      // TanStack Table pattern: explicit pixel total width prevents table-layout:fixed
+      // from stretching columns back to 100% when shrinking a column.
+      table.style.width = `${total}px`;
+      table.style.minWidth = '0px';
+    };
     const getStorageColWidths = (table) => {
       const ths = [...table.querySelectorAll('thead th')];
       const cols = [...table.querySelectorAll('colgroup col')];
@@ -8652,11 +8663,8 @@
     };
     const freezeStorageCols = (table) => {
       const { ths, cols } = getStorageColWidths(table);
-      const widths = ths.map((cell) => Math.round(cell.getBoundingClientRect().width));
-      table.classList.add('is-col-resized');
-      cols.forEach((col, i) => {
-        if (widths[i] > 0) col.style.width = `${widths[i]}px`;
-      });
+      const widths = ths.map((cell) => Math.max(40, Math.round(cell.getBoundingClientRect().width)));
+      applyStorageColWidths(table, cols, widths);
       return { ths, cols, widths };
     };
 
@@ -8668,7 +8676,7 @@
       const idx = parseInt(resizer.dataset.colResize, 10);
       if (!Number.isFinite(idx) || idx < 0) return;
       // Excel-style AutoFit: measure widest text in this column (header + first 200 rows)
-      const { cols } = freezeStorageCols(table);
+      const { cols, widths } = freezeStorageCols(table);
       const col = cols[idx];
       if (!col) return;
       const probe = document.createElement('span');
@@ -8700,7 +8708,8 @@
       const minW = idx === 1 ? 140 : 68;
       const maxCap = idx === 1 ? 640 : 420;
       const fitted = Math.max(minW, Math.min(maxCap, Math.ceil(maxW + pad)));
-      col.style.width = `${fitted}px`;
+      widths[idx] = fitted;
+      applyStorageColWidths(table, cols, widths);
     });
 
     backdrop.addEventListener('pointerdown', (event) => {
@@ -8720,7 +8729,8 @@
       resizer.classList.add('is-dragging');
       const onMove = (moveEvent) => {
         const nextW = Math.max(minW, Math.round(startWidth + (moveEvent.clientX - startX)));
-        col.style.width = `${nextW}px`;
+        widths[idx] = nextW;
+        applyStorageColWidths(table, cols, widths);
       };
       const onUp = () => {
         resizer.classList.remove('is-dragging');
