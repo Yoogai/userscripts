@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.4.17
+// @version      4.5.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.4.17] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6960,6 +6960,269 @@
         background: rgba(15, 23, 42, .06) !important;
       }
 
+      /* ===== v4.5.0 UX batch: copy chips, hide reply/fwd arrows, modern attachment icons, Б+В loader, ask modal, forward attachments order ===== */
+      /* 1.5 Hide legacy reply/forward arrows next to sender name */
+      html.ady-redesign #rl-sub-left .messageListItem .replyFlag,
+      html.ady-redesign #rl-sub-left .messageListItem .forwardFlag {
+        display: none !important;
+      }
+      /* 1.3 Modern Lucide attachment icons inside message list */
+      html.ady-redesign #rl-sub-left .messageListItem .attachmentParent .attachment i {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 16px !important;
+        height: 16px !important;
+        font-size: 0 !important;
+        line-height: 0 !important;
+        background: none !important;
+        background-image: none !important;
+        color: var(--ady-muted) !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .attachmentParent .attachment i::before,
+      html.ady-redesign #rl-sub-left .messageListItem .attachmentParent .attachment i::after {
+        display: none !important;
+        content: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .attachmentParent .attachment i svg {
+        width: 15px !important;
+        height: 15px !important;
+        stroke: currentColor !important;
+        stroke-width: 1.85 !important;
+        fill: none !important;
+        stroke-linecap: round !important;
+        stroke-linejoin: round !important;
+        display: block !important;
+      }
+      /* 1.4 Loading indicator Б: sleek 2px animated indeterminate bar under search bar */
+      html.ady-redesign #rl-sub-left .line-loading,
+      html.ady-redesign #rl-sub-left .line-loading.e-strip-animation {
+        position: absolute !important;
+        top: 56px !important;
+        left: 0 !important;
+        right: 0 !important;
+        height: 2px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: rgba(59, 130, 246, .16) !important;
+        background-image: linear-gradient(90deg, transparent 0%, #3B82F6 35%, #60A5FA 50%, #3B82F6 65%, transparent 100%) !important;
+        background-size: 200% 100% !important;
+        animation: adyTopProgress 1.15s ease-in-out infinite !important;
+        z-index: 35 !important;
+        pointer-events: none !important;
+      }
+      @keyframes adyTopProgress {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+      /* 1.4 Loading indicator В: skeleton rows during folder switch / search */
+      html.ady-redesign .ady-list-skeleton {
+        position: absolute !important;
+        top: 104px !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 54px !important;
+        z-index: 18 !important;
+        background: var(--ady-paper) !important;
+        pointer-events: none !important;
+        display: none !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign .ady-list-skeleton.is-visible {
+        display: flex !important;
+      }
+      html.ady-redesign .ady-skel-row {
+        display: grid !important;
+        grid-template-columns: 32px 210px 1fr 72px !important;
+        align-items: center !important;
+        column-gap: 14px !important;
+        height: 49px !important;
+        padding: 0 20px 0 36px !important;
+        border-bottom: 1px solid var(--ady-line) !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign .ady-skel-dot,
+      html.ady-redesign .ady-skel-bar {
+        background: linear-gradient(90deg, rgba(148, 163, 184, .12) 25%, rgba(148, 163, 184, .24) 50%, rgba(148, 163, 184, .12) 75%) !important;
+        background-size: 200% 100% !important;
+        animation: adySkelShimmer 1.3s ease-in-out infinite !important;
+      }
+      html.ady-redesign .ady-skel-dot {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+      }
+      html.ady-redesign .ady-skel-bar {
+        height: 11px !important;
+        border-radius: 6px !important;
+      }
+      @keyframes adySkelShimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+      }
+      /* 1.1 Click-to-copy recipient chips in To / Cc (Option A) */
+      html.ady-redesign .ady-rcpt-list {
+        display: inline-flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+        vertical-align: middle !important;
+      }
+      html.ady-redesign .ady-rcpt-copy,
+      html.ady-redesign .ady-rcpt-copy-all {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        padding: 2px 7px !important;
+        border: 1px solid transparent !important;
+        border-radius: 6px !important;
+        background: transparent !important;
+        color: inherit !important;
+        font-family: inherit !important;
+        font-size: inherit !important;
+        line-height: 1.35 !important;
+        cursor: pointer !important;
+        transition: background 120ms ease, border-color 120ms ease, color 120ms ease !important;
+      }
+      html.ady-redesign .ady-rcpt-copy:hover {
+        background: rgba(59, 130, 246, .1) !important;
+        border-color: rgba(59, 130, 246, .28) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign .ady-rcpt-copy-all {
+        border-color: var(--ady-line-strong) !important;
+        color: var(--ady-muted) !important;
+        font-size: 11.5px !important;
+        font-weight: 500 !important;
+        padding: 2px 8px !important;
+        margin-left: 2px !important;
+      }
+      html.ady-redesign .ady-rcpt-copy-all:hover {
+        background: rgba(59, 130, 246, .1) !important;
+        border-color: rgba(59, 130, 246, .35) !important;
+        color: var(--ady-ink) !important;
+      }
+      html.ady-redesign .ady-rcpt-copy.is-copied,
+      html.ady-redesign .ady-rcpt-copy-all.is-copied {
+        background: rgba(34, 197, 94, .14) !important;
+        border-color: rgba(34, 197, 94, .4) !important;
+        color: #16A34A !important;
+      }
+      html.ady-redesign[data-ady-theme="dark"] .ady-rcpt-copy.is-copied,
+      html.ady-redesign[data-ady-theme="dark"] .ady-rcpt-copy-all.is-copied {
+        color: #4ADE80 !important;
+      }
+      html.ady-redesign .ady-rcpt-copy.is-copied::after {
+        content: '✓' !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+      }
+      /* 1.7 Modern confirmation modal (RainLoop ask popup) */
+      html.ady-redesign .modal.b-ask-popup,
+      html.ady-redesign .modal.ask-popup,
+      html.ady-redesign .modal.b-confirm-popup,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) {
+        border: 1px solid var(--ady-line-strong) !important;
+        border-radius: 14px !important;
+        background: var(--ady-paper-strong) !important;
+        color: var(--ady-ink) !important;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, .28), 0 6px 18px rgba(0, 0, 0, .14) !important;
+        overflow: hidden !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .modal-body,
+      html.ady-redesign .modal.ask-popup .modal-body,
+      html.ady-redesign .modal.b-confirm-popup .modal-body,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .modal-body {
+        padding: 24px 24px 20px !important;
+        background: transparent !important;
+        color: var(--ady-ink) !important;
+        text-align: center !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .modal-body .desc,
+      html.ady-redesign .modal.ask-popup .modal-body .desc,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .modal-body p {
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        line-height: 1.45 !important;
+        color: var(--ady-ink) !important;
+        margin: 0 0 18px !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .btn,
+      html.ady-redesign .modal.ask-popup .btn,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .btn {
+        height: 36px !important;
+        min-width: 96px !important;
+        padding: 0 18px !important;
+        border-radius: 9px !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        background-image: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 5px !important;
+        cursor: pointer !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .btn i,
+      html.ady-redesign .modal.ask-popup .btn i,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .btn i {
+        display: none !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .btn.btn-primary,
+      html.ady-redesign .modal.ask-popup .btn.btn-primary,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .btn[data-bind*="yesClick"] {
+        background: #DC2626 !important;
+        border: 1px solid #DC2626 !important;
+        color: #FFFFFF !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .btn.btn-primary:hover,
+      html.ady-redesign .modal.ask-popup .btn.btn-primary:hover,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .btn[data-bind*="yesClick"]:hover {
+        background: #B91C1C !important;
+        border-color: #B91C1C !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .btn:not(.btn-primary),
+      html.ady-redesign .modal.ask-popup .btn:not(.btn-primary),
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .btn:not([data-bind*="yesClick"]) {
+        background: transparent !important;
+        border: 1px solid var(--ady-line-strong) !important;
+        color: var(--ady-ink-soft) !important;
+      }
+      html.ady-redesign .modal.b-ask-popup .btn:not(.btn-primary):hover,
+      html.ady-redesign .modal.ask-popup .btn:not(.btn-primary):hover,
+      html.ady-redesign .modal:has([data-bind*="yesClick"]) .btn:not([data-bind*="yesClick"]):hover {
+        background: rgba(148, 163, 184, .12) !important;
+        color: var(--ady-ink) !important;
+      }
+      /* 1.8 Keep attachments visible directly under header when forwarding / composing long emails */
+      html.ady-redesign .b-compose .modal-body > div {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      html.ady-redesign .b-compose .modal-body > div > .b-header {
+        order: 1 !important;
+        flex: 0 0 auto !important;
+      }
+      html.ady-redesign .b-compose .modal-body > div > .attachmentAreaParent {
+        order: 2 !important;
+        flex: 0 0 auto !important;
+        max-height: 120px !important;
+        overflow-y: auto !important;
+      }
+      html.ady-redesign .b-compose .modal-body > div > .textAreaParent {
+        order: 3 !important;
+        flex: 1 1 auto !important;
+        min-height: 240px !important;
+      }
+      html.ady-redesign .b-compose .b-header .ady-subject-tools {
+        padding-right: 10px !important;
+      }
+
       @media (prefers-reduced-motion: reduce) {
         html.ady-redesign #rl-sub-left .messageListItem,
         html.ady-redesign .ady-storage-modal,
@@ -10987,15 +11250,202 @@
     document.documentElement.classList.toggle('ady-has-checked-messages', checkedCount > 0);
   }
 
+  const ADY_ATT_LUCIDE_SVGS = {
+    attachment: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+    text: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    zip: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M10 12h1"/><path d="M10 15h1"/><path d="M10 18h1"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    video: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+    audio: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'
+  };
+
+  function syncListAttachmentIcons() {
+    document.querySelectorAll('#rl-sub-left .messageListItem .attachmentParent .attachment i').forEach((el) => {
+      const cls = el.className || '';
+      if (el.dataset.adyAttCls === cls && el.querySelector('svg')) return;
+      let key = 'attachment';
+      if (/image|picture|photo/i.test(cls)) key = 'image';
+      else if (/video|movie|play|film/i.test(cls)) key = 'video';
+      else if (/audio|music|sound/i.test(cls)) key = 'audio';
+      else if (/zip|archive|compress/i.test(cls)) key = 'zip';
+      else if (/text|doc|pdf|word|excel|sheet/i.test(cls)) key = 'text';
+      else if (/file/i.test(cls)) key = 'file';
+      el.dataset.adyAttCls = cls;
+      el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ADY_ATT_LUCIDE_SVGS[key]}</svg>`;
+    });
+  }
+
+  function sanitizeDisplaySenderText(str) {
+    return String(str || '').replace(/\\"/g, '"').replace(/\\+\s*$/g, '');
+  }
+
+  function sanitizeSenderBackslashes() {
+    document.querySelectorAll('#rl-sub-right .messageItemHeader .informationShort .from a, #rl-sub-right .messageItemHeader .informationShort .from, #rl-sub-left .messageListItem .sender').forEach((el) => {
+      if (el.children.length > 0) return;
+      const raw = el.textContent || '';
+      if (!raw.includes('\\')) return;
+      const clean = sanitizeDisplaySenderText(raw);
+      if (clean !== raw) el.textContent = clean;
+    });
+  }
+
+  function copyEmailText(text, btn) {
+    const markCopied = () => {
+      if (!btn) return;
+      btn.classList.add('is-copied');
+      const prev = btn.dataset.origLabel;
+      if (btn.classList.contains('ady-rcpt-copy-all') && prev) btn.textContent = 'Скопировано';
+      setTimeout(() => {
+        btn.classList.remove('is-copied');
+        if (btn.classList.contains('ady-rcpt-copy-all') && prev) btn.textContent = prev;
+      }, 1200);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          markCopied();
+        } catch {}
+      });
+    } else {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        markCopied();
+      } catch {}
+    }
+  }
+
+  function syncRecipientCopyChips() {
+    document.querySelectorAll('#rl-sub-right .messageItemHeader .informationShort .to, #rl-sub-right .messageItemHeader .informationFull .to.uiLabelValue, #rl-sub-right .messageItemHeader .informationFull .cc.uiLabelValue').forEach((el) => {
+      const currentRaw = (el.dataset.adyRcptRaw || el.textContent || '').trim();
+      if (!currentRaw) return;
+      if (el.querySelector('.ady-rcpt-list')) return;
+      const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+      const parts = currentRaw.split(',').map((p) => p.trim()).filter(Boolean);
+      const parsed = parts.map((p) => {
+        const m = p.match(emailRe);
+        return m ? { label: sanitizeDisplaySenderText(p), email: m[0] } : null;
+      }).filter(Boolean);
+      if (!parsed.length) return;
+      el.dataset.adyRcptRaw = currentRaw;
+      const wrap = document.createElement('span');
+      wrap.className = 'ady-rcpt-list';
+      parsed.forEach((item) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ady-rcpt-copy';
+        b.textContent = item.label;
+        b.title = `Скопировать: ${item.email}`;
+        b.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          copyEmailText(item.email, b);
+        });
+        wrap.appendChild(b);
+      });
+      if (parsed.length > 1) {
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'ady-rcpt-copy-all';
+        allBtn.textContent = 'Скопировать все';
+        allBtn.dataset.origLabel = 'Скопировать все';
+        allBtn.title = 'Скопировать все адреса через запятую';
+        allBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          copyEmailText(parsed.map((x) => x.email).join(', '), allBtn);
+        });
+        wrap.appendChild(allBtn);
+      }
+      el.textContent = '';
+      el.appendChild(wrap);
+    });
+  }
+
+  let adySkeletonTimer = 0;
+  let adySavedScroll = null;
+  let adyLastScrollItemsCount = 0;
+  let adyLastUserScrollAt = 0;
+  function ensureListSkeleton() {
+    const wrap = document.querySelector('#rl-sub-left .b-message-list-wrapper');
+    if (!wrap) return null;
+    let sk = wrap.querySelector(':scope > .ady-list-skeleton');
+    if (!sk) {
+      sk = document.createElement('div');
+      sk.className = 'ady-list-skeleton';
+      const widths = [[150, '58%'], [190, '46%'], [130, '66%'], [175, '52%'], [140, '60%'], [185, '42%'], [160, '55%']];
+      sk.innerHTML = widths.map(([sw, tj]) => `<div class="ady-skel-row"><div class="ady-skel-dot"></div><div class="ady-skel-bar" style="width:${sw}px"></div><div class="ady-skel-bar" style="width:${tj}"></div><div class="ady-skel-bar" style="width:62px"></div></div>`).join('');
+      wrap.appendChild(sk);
+    }
+    return sk;
+  }
+  function bindScrollPreserveOnLoad() {
+    const sc = document.querySelector('#rl-sub-left .content.g-scrollbox');
+    if (!sc || sc.__adyScrollPreserveBound) return;
+    sc.__adyScrollPreserveBound = true;
+    sc.addEventListener('wheel', () => { adyLastUserScrollAt = Date.now(); }, { passive: true });
+    sc.addEventListener('touchmove', () => { adyLastUserScrollAt = Date.now(); }, { passive: true });
+    sc.addEventListener('scroll', () => {
+      const items = sc.querySelectorAll('.messageListItem').length;
+      const lineLoad = document.querySelector('#rl-sub-left .line-loading');
+      const isLoading = Boolean(lineLoad && getComputedStyle(lineLoad).display !== 'none');
+      if (isLoading && items > 0 && adySavedScroll === null) {
+        adySavedScroll = sc.scrollTop;
+        adyLastScrollItemsCount = items;
+      } else if (adySavedScroll !== null && items > adyLastScrollItemsCount) {
+        const userMoved = Date.now() - adyLastUserScrollAt < 180;
+        if (!userMoved && sc.scrollTop + 20 < adySavedScroll) {
+          sc.scrollTop = adySavedScroll;
+        }
+        adySavedScroll = null;
+      }
+    }, { passive: true });
+  }
+  function syncLoadingIndicators() {
+    bindScrollPreserveOnLoad();
+    const sk = ensureListSkeleton();
+    const lineLoad = document.querySelector('#rl-sub-left .line-loading');
+    const isLoading = Boolean(lineLoad && getComputedStyle(lineLoad).display !== 'none');
+    const itemCount = document.querySelectorAll('#rl-sub-left .messageListItem').length;
+    if (isLoading && itemCount === 0) {
+      if (!adySkeletonTimer && sk) {
+        adySkeletonTimer = setTimeout(() => { sk.classList.add('is-visible'); adySkeletonTimer = 0; }, 120);
+      }
+    } else {
+      if (adySkeletonTimer) { clearTimeout(adySkeletonTimer); adySkeletonTimer = 0; }
+      if (sk) sk.classList.remove('is-visible');
+      if (!isLoading) adySavedScroll = null;
+    }
+  }
+
   function syncMailruMessageOpenState() {
     if (!isRedesignRuntimeActive()) return;
     ensureMailruBulkBar();
+    syncListAttachmentIcons();
+    sanitizeSenderBackslashes();
+    syncLoadingIndicators();
     const mi = document.querySelector('#rl-sub-right .messageItem');
     const isOpen = Boolean(mi && getComputedStyle(mi).display !== 'none' && mi.offsetHeight > 0);
     document.documentElement.classList.toggle('ady-mail-message-open', isOpen);
     if (isOpen) {
       ensureMailruReaderBar();
       bindReaderScrollCollapse();
+      syncRecipientCopyChips();
       document.querySelectorAll('#rl-sub-right .messageItemHeader .informationShort').forEach((row) => {
         const fromEl = row.querySelector('.from');
         if (fromEl) {
