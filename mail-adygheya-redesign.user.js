@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.0
+// @version      4.6.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -485,7 +485,7 @@
       /* Mailbox storage quota: only inserted when RainLoop supplies usage data. */
       html:not(.ady-redesign) .ady-quota-panel { display: none !important; }
       html.ady-redesign.ady-has-quota #rl-left .b-content {
-        bottom: 124px !important;
+        bottom: 170px !important;
       }
       html.ady-redesign #rl-left .ady-quota-panel {
         position: absolute !important;
@@ -2834,7 +2834,7 @@
         bottom: 150px !important;
       }
       html.ady-redesign.ady-has-quota #rl-left .b-content.opacity-on-panel-disabled {
-        bottom: 250px !important;
+        bottom: 296px !important;
       }
       html.ady-redesign #rl-left .content-wrapper {
         padding: 4px 10px 4px !important;
@@ -2850,7 +2850,7 @@
         position: absolute !important;
         z-index: 25 !important;
         right: 0 !important;
-        bottom: 154px !important;
+        bottom: 200px !important;
         left: 0 !important;
         display: flex !important;
         flex-direction: column !important;
@@ -2938,7 +2938,7 @@
       }
       html.ady-redesign #rl-left > .ady-quota-panel {
         bottom: 54px !important;
-        height: 100px !important;
+        height: 146px !important;
         padding: 12px !important;
         overflow: hidden !important;
         background: #0F172A !important;
@@ -12439,6 +12439,7 @@
   // ---------- Mail.ru-style safe message list snippets (IndexedDB + IntersectionObserver) ----------
   const SNIPPET_DB_NAME = 'AdygMailSnippets';
   const SNIPPET_STORE_NAME = 'snippets';
+  const SNIPPET_CACHE_VERSION = 2;
   const SNIPPET_MAX_LEN = 160;
   const SNIPPET_CONCURRENCY = 2;
   const SNIPPET_DELAY_MS = 160;
@@ -12499,7 +12500,7 @@
           const req = tx.objectStore(SNIPPET_STORE_NAME).get(key);
           req.onsuccess = () => {
             const val = req.result;
-            if (val && typeof val.s === 'string') {
+            if (val && val.v === SNIPPET_CACHE_VERSION && typeof val.s === 'string') {
               snippetState.mem.set(key, val.s);
               resolve(val.s);
             } else {
@@ -12520,14 +12521,94 @@
       if (!db) return;
       try {
         const tx = db.transaction(SNIPPET_STORE_NAME, 'readwrite');
-        tx.objectStore(SNIPPET_STORE_NAME).put({ s: text, t: Date.now() }, key);
+        tx.objectStore(SNIPPET_STORE_NAME).put({ s: text, t: Date.now(), v: SNIPPET_CACHE_VERSION }, key);
       } catch (_) { /* ignore quota errors */ }
     });
   }
 
+  function looksLikeBase64Text(str) {
+    const sample = String(str || '').replace(/\s+/g, '');
+    if (sample.length < 40) return false;
+    if (!/^[A-Za-z0-9+/=]+$/.test(sample)) return false;
+    // Real Russian/English prose contains spaces/punctuation; long unbroken base64 does not.
+    const firstToken = String(str || '').trim().split(/\s+/)[0] || '';
+    return firstToken.length >= 36 && /^[A-Za-z0-9+/=]+$/.test(firstToken);
+  }
+
+  function tryDecodeBase64Utf8(str) {
+    try {
+      const cleaned = String(str || '').replace(/\s+/g, '');
+      const bin = atob(cleaned);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+      const decoded = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+      // Reject if decoding produced lots of replacement/control garbage.
+      const bad = (decoded.match(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/g) || []).length;
+      if (bad > Math.max(2, decoded.length * 0.05)) return '';
+      return decoded;
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function looksLikeMimeDump(str) {
+    const s = String(str || '');
+    return /(?:^|\s)--{1,}[A-Za-z0-9_=.-]{8,}/.test(s) && /content-type\s*:/i.test(s);
+  }
+
+  function stripMimeBoilerplate(raw) {
+    const lines = String(raw || '').replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let skippingHeaders = false;
+    for (const line of lines) {
+      const t = line.trim();
+      if (/^--{1,}[A-Za-z0-9_=.-]{8,}$/.test(t)) {
+        skippingHeaders = true;
+        continue;
+      }
+      if (skippingHeaders) {
+        if (!t) {
+          skippingHeaders = false;
+        }
+        continue;
+      }
+      if (/^(content-type|content-transfer-encoding|content-disposition|mime-version|charset=)\b/i.test(t)) continue;
+      if (/^-{2,}[A-Za-z0-9_=.-]{12,}/.test(t)) continue;
+      out.push(line);
+    }
+    return out.join('\n');
+  }
+
+  function truncateInlineQuote(text) {
+    const patterns = [
+      /\s+On\s+(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}\b/i,
+      /\s+On\s+\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b.*?(?:wrote:|написал)/i,
+      /\s+\d{1,2}\.\d{1,2}\.\d{4}\s+\d{1,2}:\d{2}\b.*?(?:написал|писал)/i,
+      /\s+-{2,}\s*(?:Original|Forwarded|Исходное|Пересылаемое)\s+(?:Message|сообщение)/i,
+      /\s+Content-Type:\s*text\/(?:plain|html)\b/i
+    ];
+    let res = text;
+    for (const rx of patterns) {
+      const m = res.match(rx);
+      if (m && typeof m.index === 'number' && m.index > 0) {
+        res = res.slice(0, m.index);
+      }
+    }
+    return res;
+  }
+
   function cleanSnippetText(raw) {
     if (!raw) return '';
-    const lines = String(raw)
+    let source = String(raw);
+    if (looksLikeMimeDump(source)) {
+      source = stripMimeBoilerplate(source);
+    }
+    if (looksLikeBase64Text(source)) {
+      const decoded = tryDecodeBase64Utf8(source);
+      if (!decoded) return '';
+      source = decoded;
+    }
+    const lines = source
       .replace(/\r\n?/g, '\n')
       .split('\n');
     const kept = [];
@@ -12535,33 +12616,48 @@
       const t = line.trim();
       if (!t) continue;
       if (t.startsWith('>')) continue;
+      if (/^--{1,}[A-Za-z0-9_=.-]{8,}/.test(t)) continue;
+      if (/^(content-type|content-transfer-encoding|content-disposition|mime-version)\s*:/i.test(t)) continue;
       if (/^(from|to|cc|date|sent|subject|от|кому|копия|дата|тема|отправлено)\s*:/i.test(t)) continue;
       if (/^-{2,}\s*(original|forwarded|исходное|пересылаемое)/i.test(t)) break;
-      if (/^on .+ wrote:$/i.test(t) || /^\d{2}\.\d{2}\.\d{4}.*написал/i.test(t)) break;
+      if (/^on .+ (?:wrote:|написал)/i.test(t) || /^on (?:mon|tue|wed|thu|fri|sat|sun),?\s+\d/i.test(t) || /^\d{2}\.\d{2}\.\d{4}.*написал/i.test(t)) break;
+      if (looksLikeBase64Text(t)) continue;
       kept.push(t);
       if (kept.join(' ').length > SNIPPET_MAX_LEN * 2) break;
     }
-    const compact = kept.join(' ').replace(/\s+/g, ' ').trim();
-    if (!compact) return '';
+    const compact = truncateInlineQuote(kept.join(' ')).replace(/\s+/g, ' ').trim();
+    if (!compact || looksLikeBase64Text(compact)) return '';
     return compact.length > SNIPPET_MAX_LEN ? `${compact.slice(0, SNIPPET_MAX_LEN - 1).trim()}…` : compact;
   }
 
   function extractSnippetFromMessage(result) {
     if (!result || typeof result !== 'object') return '';
     if (typeof result.Plain === 'string' && result.Plain.trim()) {
-      const plain = cleanSnippetText(result.Plain);
-      if (plain) return plain;
+      const rawPlain = result.Plain;
+      if (!looksLikeMimeDump(rawPlain) && !looksLikeBase64Text(rawPlain)) {
+        const plain = cleanSnippetText(rawPlain);
+        if (plain) return plain;
+      }
     }
     if (typeof result.Html === 'string' && result.Html.trim()) {
       try {
         // Parse strictly in detached DOMParser document so no scripts/images/tracking pixels ever load.
         const doc = new DOMParser().parseFromString(result.Html, 'text/html');
         doc.querySelectorAll('script, style, head, noscript, img, svg, iframe, blockquote, .gmail_quote').forEach((el) => el.remove());
+        // Insert whitespace around block elements so adjacent nodes never glue together (textContent ignores CSS layout).
+        doc.querySelectorAll('br').forEach((el) => el.replaceWith('\n'));
+        doc.querySelectorAll('p, div, tr, td, th, li, h1, h2, h3, h4, h5, h6, section, article, header, footer').forEach((el) => {
+          el.append(' ');
+        });
         const text = doc.body?.textContent || '';
-        return cleanSnippetText(text);
+        const cleaned = cleanSnippetText(text);
+        if (cleaned) return cleaned;
       } catch (_) {
-        return '';
+        /* fallback to Plain below */
       }
+    }
+    if (typeof result.Plain === 'string' && result.Plain.trim()) {
+      return cleanSnippetText(result.Plain);
     }
     return '';
   }
