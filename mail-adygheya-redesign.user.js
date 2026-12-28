@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.2
+// @version      4.5.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -3150,9 +3150,14 @@
       }
       html.ady-redesign .ady-storage-table {
         width: 100%;
+        min-width: 100%;
         table-layout: fixed;
         border-collapse: collapse;
         font-size: 12.5px;
+      }
+      html.ady-redesign .ady-storage-table.is-col-resized {
+        width: max-content;
+        min-width: 100%;
       }
       html.ady-redesign .ady-storage-table thead th {
         position: sticky;
@@ -3164,10 +3169,14 @@
         font-weight: 600;
         background: var(--ady-paper-strong);
         border-bottom: 1px solid var(--ady-line-strong);
+        border-right: 1px solid var(--ady-line);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         user-select: none;
+      }
+      html.ady-redesign .ady-storage-table thead th:last-child {
+        border-right: 0;
       }
       html.ady-redesign .ady-storage-col-resizer {
         position: absolute;
@@ -3198,9 +3207,13 @@
         box-sizing: border-box !important;
         padding: 8px 10px;
         border-bottom: 1px solid var(--ady-line);
+        border-right: 1px solid var(--ady-line);
         vertical-align: top;
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      html.ady-redesign .ady-storage-table tbody td:last-child {
+        border-right: 0;
       }
       html.ady-redesign .ady-storage-table th:first-child,
       html.ady-redesign .ady-storage-table td:first-child {
@@ -8511,13 +8524,20 @@
         <div class="ady-storage-progress" hidden></div>
         <div class="ady-storage-table-wrap">
           <table class="ady-storage-table">
+            <colgroup>
+              <col style="width:48px;">
+              <col style="width:auto;">
+              <col style="width:170px;">
+              <col style="width:120px;">
+              <col style="width:116px;">
+            </colgroup>
             <thead>
               <tr>
-                <th style="width:48px;"><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
-                <th style="width:auto;">Тема / отправитель<span class="ady-storage-col-resizer" data-col-resize="1" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
-                <th style="width:170px;">Папка<span class="ady-storage-col-resizer" data-col-resize="2" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
-                <th style="width:120px;">Дата<span class="ady-storage-col-resizer" data-col-resize="3" title="Потяните для изменения ширины (двойной клик — сброс)"></span></th>
-                <th style="width:116px;text-align:right;">Размер</th>
+                <th><input type="checkbox" data-storage-select-all aria-label="Выбрать все"></th>
+                <th>Тема / отправитель<span class="ady-storage-col-resizer" data-col-resize="1" title="Тяните для изменения ширины • двойной клик — автоподбор"></span></th>
+                <th>Папка<span class="ady-storage-col-resizer" data-col-resize="2" title="Тяните для изменения ширины • двойной клик — автоподбор"></span></th>
+                <th>Дата<span class="ady-storage-col-resizer" data-col-resize="3" title="Тяните для изменения ширины • двойной клик — автоподбор"></span></th>
+                <th style="text-align:right;">Размер<span class="ady-storage-col-resizer" data-col-resize="4" title="Тяните для изменения ширины • двойной клик — автоподбор"></span></th>
               </tr>
             </thead>
             <tbody></tbody>
@@ -8625,47 +8645,82 @@
       }
     });
 
+    const getStorageColWidths = (table) => {
+      const ths = [...table.querySelectorAll('thead th')];
+      const cols = [...table.querySelectorAll('colgroup col')];
+      return { ths, cols };
+    };
+    const freezeStorageCols = (table) => {
+      const { ths, cols } = getStorageColWidths(table);
+      const widths = ths.map((cell) => Math.round(cell.getBoundingClientRect().width));
+      table.classList.add('is-col-resized');
+      cols.forEach((col, i) => {
+        if (widths[i] > 0) col.style.width = `${widths[i]}px`;
+      });
+      return { ths, cols, widths };
+    };
+
     backdrop.addEventListener('dblclick', (event) => {
       const resizer = event.target.closest('[data-col-resize]');
       if (!resizer) return;
-      const tr = resizer.closest('tr');
-      if (!tr) return;
-      const defaults = ['48px', 'auto', '170px', '120px', '116px'];
-      [...tr.children].forEach((cell, i) => {
-        if (defaults[i]) cell.style.width = defaults[i];
-      });
+      const table = resizer.closest('table');
+      if (!table) return;
+      const idx = parseInt(resizer.dataset.colResize, 10);
+      if (!Number.isFinite(idx) || idx < 0) return;
+      // Excel-style AutoFit: measure widest text in this column (header + first 200 rows)
+      const { cols } = freezeStorageCols(table);
+      const col = cols[idx];
+      if (!col) return;
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:fixed;visibility:hidden;white-space:nowrap;font:12.5px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;';
+      document.body.appendChild(probe);
+      let maxW = 0;
+      const th = table.querySelectorAll('thead th')[idx];
+      if (th) {
+        probe.style.fontWeight = '600';
+        probe.textContent = (th.textContent || '').trim();
+        maxW = Math.max(maxW, probe.getBoundingClientRect().width);
+      }
+      probe.style.fontWeight = idx === 4 ? '600' : '400';
+      const rows = table.querySelectorAll('tbody tr');
+      const limit = Math.min(rows.length, 200);
+      for (let r = 0; r < limit; r++) {
+        const td = rows[r].children[idx];
+        if (!td) continue;
+        const lines = (td.innerText || td.textContent || '').split('\n');
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) continue;
+          probe.textContent = t;
+          maxW = Math.max(maxW, probe.getBoundingClientRect().width);
+        }
+      }
+      probe.remove();
+      const pad = idx === 4 ? 32 : 26;
+      const minW = idx === 1 ? 140 : 68;
+      const maxCap = idx === 1 ? 640 : 420;
+      const fitted = Math.max(minW, Math.min(maxCap, Math.ceil(maxW + pad)));
+      col.style.width = `${fitted}px`;
     });
 
     backdrop.addEventListener('pointerdown', (event) => {
       const resizer = event.target.closest('[data-col-resize]');
       if (!resizer) return;
       event.preventDefault();
-      const th = resizer.closest('th');
-      const tr = th?.parentElement;
-      if (!th || !tr) return;
-      const ths = [...tr.children];
-      const idx = ths.indexOf(th);
-      const nextTh = ths[idx + 1];
-      if (idx < 0 || !nextTh) return;
-      // Ensure border-box so setting style.width = rect.width never adds padding (+20px per drag).
-      const widths = ths.map((cell) => cell.getBoundingClientRect().width);
-      ths.forEach((cell, i) => {
-        cell.style.boxSizing = 'border-box';
-        cell.style.width = `${widths[i]}px`;
-      });
+      event.stopPropagation();
+      const table = resizer.closest('table');
+      if (!table) return;
+      const idx = parseInt(resizer.dataset.colResize, 10);
+      const { cols, widths } = freezeStorageCols(table);
+      const col = cols[idx];
+      if (!col) return;
       const startX = event.clientX;
-      const startLeft = widths[idx];
-      const startRight = widths[idx + 1];
-      const minLeft = idx === 1 ? 160 : 84;
-      const minRight = idx === 3 ? 92 : 76;
-      const maxDelta = startRight - minRight;
-      const minDelta = minLeft - startLeft;
+      const startWidth = widths[idx];
+      const minW = idx === 1 ? 140 : 68;
       resizer.classList.add('is-dragging');
       const onMove = (moveEvent) => {
-        const rawDelta = moveEvent.clientX - startX;
-        const delta = Math.max(minDelta, Math.min(maxDelta, rawDelta));
-        th.style.width = `${Math.round(startLeft + delta)}px`;
-        nextTh.style.width = `${Math.round(startRight - delta)}px`;
+        const nextW = Math.max(minW, Math.round(startWidth + (moveEvent.clientX - startX)));
+        col.style.width = `${nextW}px`;
       };
       const onUp = () => {
         resizer.classList.remove('is-dragging');
