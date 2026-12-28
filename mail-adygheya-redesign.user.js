@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.8
+// @version      4.6.9
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.8] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.9] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -12108,7 +12108,16 @@
       moreWrap.className = 'ady-reader-more-wrap ady-when-checked';
       const moreMenu = document.createElement('div');
       moreMenu.className = 'ady-reader-more-menu';
-      const mkBulkMenuItem = (label, sel, after) => {
+      const triggerBulkMenuByText = (pattern) => {
+        const items = [...document.querySelectorAll('#rl-sub-left .dropdown-menu a.menuitem, #rl-sub-left .dropdown-menu a')];
+        const hit = items.find((a) => pattern.test((a.textContent || '').trim()));
+        if (hit) {
+          hit.click();
+          return true;
+        }
+        return false;
+      };
+      const mkBulkMenuItem = (label, pattern, after) => {
         const it = document.createElement('button');
         it.type = 'button';
         it.className = 'ady-reader-more-item';
@@ -12117,17 +12126,20 @@
           e.preventDefault();
           e.stopPropagation();
           moreMenu.classList.remove('is-open');
-          triggerReaderCommand(sel);
+          triggerBulkMenuByText(pattern);
           if (after) setTimeout(after, 140);
         });
         return it;
       };
       moreMenu.append(
-        mkBulkMenuItem('Отметить прочитанными', '#rl-sub-left .dropdown-menu a[data-bind*="listSetSeen"]', syncMailruMessageOpenState),
-        mkBulkMenuItem('Отметить непрочитанными', '#rl-sub-left .dropdown-menu a[data-bind*="listUnsetSeen"]', syncMailruMessageOpenState),
-        mkBulkMenuItem('Пометить флажком', '#rl-sub-left .dropdown-menu a[data-bind*="listSetFlag"]', syncMailruMessageOpenState),
-        mkBulkMenuItem('Снять флажок', '#rl-sub-left .dropdown-menu a[data-bind*="listUnsetFlag"]', syncMailruMessageOpenState),
-        mkBulkMenuItem('Не спам', '#rl-sub-left .button-not-spam, #rl-sub-left .dropdown-menu a[data-bind*="notSpamCommand"]', syncMailruMessageOpenState)
+        mkBulkMenuItem('Отметить прочитанными', /^отметить как прочитанное$/i, syncMailruMessageOpenState),
+        mkBulkMenuItem('Отметить непрочитанными', /^отметить как непрочитанное$/i, syncMailruMessageOpenState),
+        mkBulkMenuItem('Отметить звёздочкой', /^отметить зв[ёе]здочкой$/i, syncMailruMessageOpenState),
+        mkBulkMenuItem('Убрать звёздочку', /^убрать зв[ёе]здочку$/i, syncMailruMessageOpenState),
+        mkBulkMenuItem('Отметить все как прочитанные', /^отметить все как прочитанные$/i, syncMailruMessageOpenState),
+        mkBulkMenuItem('Переслать сообщения', /^переслать сообщения$/i),
+        mkBulkMenuItem('Не спам', /^не спам$/i, syncMailruMessageOpenState),
+        mkBulkMenuItem('Удалить мимо корзины', /^удалить мимо корзины$/i, syncMailruMessageOpenState)
       );
       const moreBtn = mkBtn('', '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', (e) => {
         e?.stopPropagation?.();
