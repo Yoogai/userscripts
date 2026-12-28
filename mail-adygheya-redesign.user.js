@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.4
+// @version      4.10.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.4] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9235,6 +9235,7 @@
       align-items: center !important;
       gap: 8px !important;
     }
+    html.ady-settings-redesign #rl-right .b-toolbar .accountPlace,
     html.ady-settings-redesign #rl-right .b-system-drop-down .label,
     html.ady-settings-redesign #rl-right .b-system-drop-down .account-name,
     html.ady-settings-redesign #rl-right .b-system-drop-down .g-ui-user-select-none {
@@ -9246,7 +9247,22 @@
       text-shadow: none !important;
       box-shadow: none !important;
       border: 0 !important;
-      padding: 0 4px !important;
+      padding: 0 6px !important;
+      line-height: 32px !important;
+    }
+    html.ady-settings-redesign #rl-right #top-system-dropdown-id i.icon-user {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 16px !important;
+      height: 16px !important;
+      color: var(--ady-ink) !important;
+      vertical-align: middle !important;
+    }
+    html.ady-settings-redesign #rl-right #top-system-dropdown-id i.icon-user svg {
+      display: block !important;
+      width: 16px !important;
+      height: 16px !important;
     }
     html.ady-settings-redesign #rl-right .b-system-drop-down .system-dropdown {
       display: inline-flex !important;
