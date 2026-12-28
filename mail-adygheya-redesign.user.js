@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.5.7
+// @version      4.5.8
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.5.7] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.5.8] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9217,6 +9217,7 @@
             <div class="ady-hotkeys-group-title">Окна и редактор</div>
             <div class="ady-hotkeys-list">
               <div class="ady-hotkeys-row"><span>Отправить письмо</span><span class="ady-hotkeys-keys"><kbd>Ctrl</kbd><kbd>Enter</kbd></span></div>
+              <div class="ady-hotkeys-row"><span>Назад / закрыть письмо</span><span class="ady-hotkeys-keys"><kbd>Backspace</kbd></span></div>
               <div class="ady-hotkeys-row"><span>Закрыть / выйти из фокуса</span><span class="ady-hotkeys-keys"><kbd>Esc</kbd></span></div>
             </div>
           </div>
@@ -9275,6 +9276,42 @@
 
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (isEditableTarget(event.target)) return;
+
+    if (event.key === 'Backspace' && !event.shiftKey) {
+      if (composeOpen) return;
+      const tpl = document.querySelector('.ady-tpl-backdrop.is-open');
+      if (tpl) {
+        tpl.classList.remove('is-open');
+        event.preventDefault();
+        return;
+      }
+      const hotkeys = document.querySelector('.ady-hotkeys-backdrop.is-open');
+      if (hotkeys) {
+        hotkeys.classList.remove('is-open');
+        event.preventDefault();
+        return;
+      }
+      const recipientEditor = document.querySelector('.ady-recipient-editor-backdrop.is-open');
+      if (recipientEditor) {
+        recipientEditor.classList.remove('is-open');
+        event.preventDefault();
+        return;
+      }
+      if (document.querySelector('.ady-storage-backdrop.is-open')) {
+        closeStorageModal();
+        event.preventDefault();
+        return;
+      }
+      const closeBtn = document.querySelector('#rl-sub-right .messageItemHeader .subjectParent button.close');
+      if (document.documentElement.classList.contains('ady-mail-message-open') || closeBtn?.getClientRects().length) {
+        triggerReaderCommand('#rl-sub-right .messageItemHeader .subjectParent button.close');
+        setTimeout(syncMailruMessageOpenState, 80);
+        event.preventDefault();
+        return;
+      }
+      return;
+    }
+
     if (composeOpen || document.querySelector('.ady-storage-backdrop.is-open, .ady-tpl-backdrop.is-open')) return;
 
     if (event.key === '?' || (event.shiftKey && event.code === 'Slash')) {
@@ -11294,7 +11331,7 @@
         mkBtn('Назад', '<path d="m15 18-6-6 6-6"/>', () => {
           triggerReaderCommand('#rl-sub-right .messageItemHeader .subjectParent button.close');
           setTimeout(syncMailruMessageOpenState, 80);
-        }, { iconOnly: true, title: 'Назад к списку (Esc)' }),
+        }, { iconOnly: true, title: 'Назад к списку (Backspace)' }),
         mkBtn('Удалить', '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>', () => {
           triggerReaderCommand('#rl-sub-right .message-fixed-button-toolbar a[data-bind*="deleteCommand"], #rl-sub-left .button-delete');
           setTimeout(syncMailruMessageOpenState, 150);
