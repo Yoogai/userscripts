@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.6.3
+// @version      4.6.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -52,7 +52,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.6.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.6.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -7380,22 +7380,29 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        font-size: 11px;
-        line-height: 1.2;
-        margin-bottom: 4px;
-        color: var(--ady-muted, #8e96a3);
+        gap: 6px;
+        margin-bottom: 6px;
+        font: 600 12px/16px 'Inter', sans-serif;
+        color: #E2E8F0;
+      }
+      html.ady-redesign #rl-left .ady-quota-local-value {
+        font: 600 11px/16px 'Inter', sans-serif;
+        font-variant-numeric: tabular-nums;
+        color: #93C5FD;
       }
       html.ady-redesign #rl-left .ady-quota-local-track {
-        height: 4px;
+        display: block;
+        width: 100%;
+        height: 6px;
         border-radius: 999px;
-        background: rgba(127, 127, 127, 0.2);
+        background: rgba(226, 232, 240, 0.18);
         overflow: hidden;
       }
       html.ady-redesign #rl-left .ady-quota-local-fill {
         display: block;
         height: 100%;
         width: 0%;
-        background: #64748b;
+        background: #3B82F6;
         border-radius: inherit;
         transition: width 0.2s ease, background 0.2s ease;
       }
@@ -14644,6 +14651,23 @@
     return record;
   }
 
+  function isSentFolderName(folder) {
+    const f = String(folder || '').trim().toLowerCase();
+    return f === 'sent' || f === 'sent items' || f === 'sent mail' || f.includes('отправлен') || f.endsWith('/sent');
+  }
+
+  function isMessageCurrentlyOpenedByUser(result) {
+    if (!document.documentElement.classList.contains('ady-mail-message-open')) return false;
+    const uid = String(result?.Uid || '');
+    const hash = String(result?.Hash || '');
+    if (!uid && !hash) return false;
+    const activeRow = document.querySelector('#rl-sub-left .messageListItem.selected, #rl-sub-left .messageListItem.focused');
+    if (!activeRow) return true;
+    const meta = getItemSnippetMeta(activeRow);
+    if (!meta) return true;
+    return (uid && meta.uid === uid) || (hash && meta.hash === hash);
+  }
+
   function handleLocalArchiveMessageResponse(result) {
     localArchiveState.lastOnlineMessage = result;
     updateOnlinePinButtonState();
@@ -14651,6 +14675,9 @@
     if (localArchiveState.estimate.quota === 0) {
       requestAnimationFrame(() => refreshLocalStorageEstimate());
     }
+    const isSent = isSentFolderName(result?.Folder);
+    const isOpened = isMessageCurrentlyOpenedByUser(result);
+    if (!isSent && !isOpened) return;
     saveMessageResultToLocalArchive(result, { pinned: false, forceAllAttachments: false });
   }
 
@@ -14840,16 +14867,14 @@
     const valNode = localRow.querySelector('.ady-quota-local-value');
     const fillNode = localRow.querySelector('.ady-quota-local-fill');
     const persistBadge = localArchiveState.estimate.persisted ? ' · ✓' : '';
-    const text = ws.usage > 0
-      ? `${formatQuotaBytes(ws.usage)}${persistBadge}`
-      : `${localArchiveState.stats.count} пис.${persistBadge}`;
+    const text = `${formatQuotaBytes(ws.usage)} / ${ws.warnGb} ГБ${persistBadge}`;
     if (valNode && valNode.textContent !== text) valNode.textContent = text;
     if (fillNode) {
       const warnBytes = ws.warnGb * 1024 * 1024 * 1024;
       const w = warnBytes > 0 ? Math.min(100, Math.max(0, (ws.usage / warnBytes) * 100)) : 0;
       fillNode.style.width = `${w.toFixed(1)}%`;
     }
-    const tip = `Локальный архив: ${formatQuotaBytes(ws.usage)} (порог предупреждения: ${ws.warnGb} ГБ). Писем: ${localArchiveState.stats.count}.`;
+    const tip = `Локально: ${formatQuotaBytes(ws.usage)} из ${ws.warnGb} ГБ. Писем: ${localArchiveState.stats.count}.`;
     if (localRow.title !== tip) localRow.title = tip;
   }
 
@@ -15010,9 +15035,7 @@
 
     if (statsEl) {
       const ws = getLocalWarnState();
-      statsEl.textContent = ws.usage > 0
-        ? `${filtered.length} пис. · ${formatQuotaBytes(ws.usage)}`
-        : `${filtered.length} пис.`;
+      statsEl.textContent = `${filtered.length} пис. · ${formatQuotaBytes(ws.usage)} из ${ws.warnGb} ГБ`;
     }
 
     if (filtered.length === 0) {
@@ -15329,7 +15352,7 @@
     backdrop.querySelector('[data-ady-ls-warn-gb]').value = String(cfg.warnGb);
     const meter = backdrop.querySelector('[data-ady-ls-meter]');
     if (meter) {
-      meter.textContent = `Занято: ${formatQuotaBytes(ws.usage)} (порог: ${ws.warnGb} ГБ) · Писем: ${localArchiveState.stats.count} (закреплено: ${localArchiveState.stats.pinnedCount}, нет на сервере: ${localArchiveState.stats.deletedCount}).`;
+      meter.textContent = `Занято: ${formatQuotaBytes(ws.usage)} из ${ws.warnGb} ГБ · Писем: ${localArchiveState.stats.count} (закреплено: ${localArchiveState.stats.pinnedCount}, нет на сервере: ${localArchiveState.stats.deletedCount}).`;
     }
     const pStatus = backdrop.querySelector('[data-ady-ls-persist-status]');
     const pBtn = backdrop.querySelector('[data-ady-ls-persist-btn]');
