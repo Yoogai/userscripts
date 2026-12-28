@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.7.2
+// @version      4.8.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -17,9 +17,83 @@
 (() => {
   'use strict';
 
-  if (/\?\/MobileVersion\/?/i.test(location.search) || /\/MobileVersion\/?/i.test(location.pathname)) {
-    return;
-  }
+  // Detect RainLoop Mobile mode: if AppData@mobile-0 fails (e.g. HTTP 503), auto-escape to DesktopVersion
+  (function handleBrokenMobileBoot() {
+    const isMobileUrl = /\?\/MobileVersion\/?/i.test(location.search) || /\/MobileVersion\/?/i.test(location.pathname);
+    let isMobileMeta = false;
+    try {
+      const bootMeta = document.querySelector('meta[name="AppBootData"]')?.content || '';
+      if (bootMeta) {
+        const parsed = JSON.parse(bootMeta);
+        isMobileMeta = Boolean(parsed.mobile) || /^Mobile$/i.test(String(parsed.theme || ''));
+      }
+    } catch (_) {}
+    if (!isMobileUrl && !isMobileMeta) return;
+
+    function hasFailedMobileAppData() {
+      try {
+        return performance.getEntriesByType('resource').some(
+          (r) => /AppData@mobile/i.test(r.name) && Number(r.responseStatus || 0) >= 400
+        );
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function showMobileRecoveryCard() {
+      const mount = () => {
+        if (!document.body || document.getElementById('ady-mobile-recovery')) return;
+        const wrap = document.createElement('div');
+        wrap.id = 'ady-mobile-recovery';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:#19191a;color:#e7e8ea;font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;box-sizing:border-box;';
+        wrap.innerHTML = `
+          <div style="width:100%;max-width:400px;background:#232325;border:1px solid #35363a;border-radius:14px;padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.5);text-align:center;">
+            <div style="font-size:17px;font-weight:700;margin-bottom:8px;">Мобильная версия сервера недоступна</div>
+            <div style="font-size:13.5px;line-height:1.5;color:#b8bbc2;margin-bottom:18px;">
+              Сервер RainLoop вернул ошибку (HTTP 503) для мобильного загрузчика <code style="background:#2f3034;padding:1px 5px;border-radius:4px;">AppData@mobile-0</code>.
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" id="ady-rec-desktop" style="width:100%;height:42px;border:0;border-radius:9px;background:#2563eb;color:#fff;font-size:14px;font-weight:600;cursor:pointer;">Открыть рабочую версию</button>
+              <button type="button" id="ady-rec-retry" style="width:100%;height:40px;border:1px solid #3a3b40;border-radius:9px;background:transparent;color:#e7e8ea;font-size:13.5px;font-weight:500;cursor:pointer;">Повторить попытку</button>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(wrap);
+        wrap.querySelector('#ady-rec-desktop')?.addEventListener('click', () => {
+          sessionStorage.setItem('ady_desktop_escaped', '1');
+          location.href = `${location.origin}/?/DesktopVersion/${location.hash || ''}`;
+        });
+        wrap.querySelector('#ady-rec-retry')?.addEventListener('click', () => {
+          sessionStorage.removeItem('ady_desktop_escaped');
+          location.reload();
+        });
+      };
+      if (document.body) mount();
+      else document.addEventListener('DOMContentLoaded', mount, { once: true });
+    }
+
+    const checkBoot = () => {
+      const koApi = typeof unsafeWindow !== 'undefined' ? unsafeWindow.ko : window.ko;
+      if (koApi && document.querySelector('#rl-left .b-folders, #rl-sub-left .messageListItem')) {
+        try { sessionStorage.removeItem('ady_desktop_escaped'); } catch (_) {}
+        return;
+      }
+      const failed = hasFailedMobileAppData();
+      if (!koApi || failed) {
+        let alreadyEscaped = false;
+        try { alreadyEscaped = sessionStorage.getItem('ady_desktop_escaped') === '1'; } catch (_) {}
+        if (!alreadyEscaped) {
+          try { sessionStorage.setItem('ady_desktop_escaped', '1'); } catch (_) {}
+          location.replace(`${location.origin}/?/DesktopVersion/${location.hash || ''}`);
+          return;
+        }
+        showMobileRecoveryCard();
+      }
+    };
+
+    if (hasFailedMobileAppData()) checkBoot();
+    else setTimeout(checkBoot, 1400);
+  })();
 
   // Dark Reader: у скрипта своя тёмная тема, просим расширение не трогать страницу
   function lockDarkReader() {
@@ -52,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.7.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.8.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -8881,6 +8955,202 @@
         background: color-mix(in srgb, var(--ady-ink) 8%, transparent);
       }
     }
+
+    /* ===== Responsive Mobile Layout (<= 768px) over Desktop RainLoop ===== */
+    html.ady-redesign .ady-mobile-menu-btn,
+    html.ady-redesign .ady-mobile-drawer-backdrop {
+      display: none !important;
+    }
+    @media (max-width: 768px) {
+      html.ady-redesign body {
+        overflow: hidden !important;
+        height: 100dvh !important;
+      }
+      html.ady-redesign #rl-app,
+      html.ady-redesign #rl-center {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+      }
+      html.ady-redesign #ady-folder-resizer,
+      html.ady-redesign #ady-list-resizer {
+        display: none !important;
+      }
+      html.ady-redesign #rl-right,
+      html.ady-redesign #rl-sub-left {
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+      }
+      /* Off-canvas drawer sidebar */
+      html.ady-redesign #rl-left {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: min(296px, 84vw) !important;
+        max-width: 84vw !important;
+        z-index: 1050 !important;
+        transform: translateX(-100%) !important;
+        transition: transform 180ms ease !important;
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.45) !important;
+        padding-top: env(safe-area-inset-top, 0px) !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign.ady-mobile-drawer-open #rl-left {
+        transform: translateX(0) !important;
+      }
+      html.ady-redesign.ady-mobile-drawer-open .ady-mobile-drawer-backdrop {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 1040 !important;
+        background: rgba(0, 0, 0, 0.5) !important;
+      }
+      html.ady-redesign .ady-mobile-menu-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 40px !important;
+        height: 40px !important;
+        min-width: 40px !important;
+        padding: 0 !important;
+        margin: 0 6px 0 0 !important;
+        border: 0 !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        color: var(--ady-ink) !important;
+        cursor: pointer !important;
+        flex: 0 0 auto !important;
+      }
+      html.ady-redesign .ady-mobile-menu-btn:active {
+        background: color-mix(in srgb, var(--ady-ink) 12%, transparent) !important;
+      }
+      html.ady-redesign #rl-sub-left .b-toolbar,
+      html.ady-redesign #rl-sub-left .second-toolbar {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        min-height: 48px !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .inputSearch {
+        min-height: 38px !important;
+        font-size: 14px !important;
+      }
+      /* Compact 2-row touch message cards */
+      html.ady-redesign #rl-sub-left .messageListItem > .wrapper,
+      html.ady-redesign[data-ady-density="spacious"] #rl-sub-left .messageListItem > .wrapper,
+      html.ady-redesign[data-ady-density="compact"] #rl-sub-left .messageListItem > .wrapper {
+        display: grid !important;
+        grid-template-columns: 42px minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto !important;
+        align-items: center !important;
+        align-content: center !important;
+        column-gap: 10px !important;
+        row-gap: 3px !important;
+        height: auto !important;
+        min-height: 68px !important;
+        padding: 10px 14px 10px 28px !important;
+        box-sizing: border-box !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem > .wrapper::before {
+        left: 11px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .checkedParent {
+        grid-column: 1 !important;
+        grid-row: 1 / 3 !important;
+        align-self: center !important;
+        width: 40px !important;
+        height: 40px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .senderParent {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        font-size: 14px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .dateParent {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+        max-width: 140px !important;
+        font-size: 12px !important;
+        justify-self: end !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .threadsParent {
+        display: none !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .subjectParent {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        font-size: 13px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .attachmentParent {
+        grid-column: 3 !important;
+        grid-row: 2 !important;
+        justify-self: end !important;
+        width: 24px !important;
+        height: 24px !important;
+      }
+      html.ady-redesign #rl-sub-left .messageListItem .flagParent {
+        display: none !important;
+      }
+      /* Fullscreen reader on mobile */
+      html.ady-redesign.ady-mail-message-open #rl-sub-right {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        z-index: 950 !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar {
+        padding: 6px 10px !important;
+        min-height: 52px !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar button,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar a {
+        min-height: 38px !important;
+        min-width: 38px !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .b-message-view-wrapper {
+        top: 52px !important;
+        bottom: env(safe-area-inset-bottom, 0px) !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageView {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+      }
+      /* Fullscreen compose on mobile */
+      html.ady-redesign .b-compose,
+      html.ady-redesign .b-compose.ady-compose-expanded {
+        position: fixed !important;
+        inset: 0 !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        border: 0 !important;
+      }
+      /* Responsive modals */
+      html.ady-redesign .ady-ab-modal,
+      html.ady-redesign .ady-local-overlay,
+      html.ady-redesign .ady-draft-confirm-modal {
+        width: 96vw !important;
+        max-width: 96vw !important;
+        max-height: 92dvh !important;
+      }
+      html.ady-redesign .ady-ab-body {
+        grid-template-columns: 1fr !important;
+      }
+    }
   `;
   document.documentElement.appendChild(style);
 
@@ -15561,6 +15831,7 @@
       syncLocalArchiveUi();
     syncAddressBookUi();
     syncComposeDraftGuard();
+    syncMobileUi();
     } finally {
       // Discard mutations caused by our own DOM decorations to avoid feedback loops.
       observer?.takeRecords();
@@ -17984,6 +18255,57 @@
           ensureDraftConfirmModal().classList.add('is-open');
         }
       }, true);
+    }
+  }
+
+  let mobileUiBound = false;
+
+  function syncMobileUi() {
+    let backdrop = document.querySelector('.ady-mobile-drawer-backdrop');
+    if (!backdrop && document.body) {
+      backdrop = document.createElement('div');
+      backdrop.className = 'ady-mobile-drawer-backdrop';
+      document.body.appendChild(backdrop);
+      backdrop.addEventListener('click', () => {
+        document.documentElement.classList.remove('ady-mobile-drawer-open');
+      });
+    }
+
+    const toolbar = document.querySelector('#rl-sub-left .first-toolbar, #rl-sub-left .b-toolbar, #rl-sub-left .second-toolbar');
+    if (toolbar && !toolbar.querySelector('.ady-mobile-menu-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ady-mobile-menu-btn';
+      btn.title = 'Папки';
+      btn.setAttribute('aria-label', 'Открыть папки');
+      btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>';
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.documentElement.classList.toggle('ady-mobile-drawer-open');
+      });
+      toolbar.insertBefore(btn, toolbar.firstChild);
+    }
+
+    if (!mobileUiBound) {
+      mobileUiBound = true;
+      document.addEventListener('click', (e) => {
+        if (!document.documentElement.classList.contains('ady-mobile-drawer-open')) return;
+        const folderLink = e.target.closest?.('#rl-left .b-folders a, #rl-left .e-item a, #rl-left .buttonCompose');
+        if (folderLink) {
+          document.documentElement.classList.remove('ady-mobile-drawer-open');
+        }
+      }, true);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.documentElement.classList.remove('ady-mobile-drawer-open');
+        }
+      });
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+          document.documentElement.classList.remove('ady-mobile-drawer-open');
+        }
+      });
     }
   }
 
