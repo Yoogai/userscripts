@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.8.0
+// @version      4.9.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.8.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.9.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9151,6 +9151,333 @@
         grid-template-columns: 1fr !important;
       }
     }
+
+    /* ===== v4.9.0 Full Settings Redesign (scoped to html.ady-settings-redesign) ===== */
+    html.ady-settings-redesign {
+      --ady-bg: #19191a;
+      --ady-paper: #212123;
+      --ady-paper-strong: #272729;
+      --ady-surface: #2f3033;
+      --ady-ink: #e7e8ea;
+      --ady-ink-soft: #b8bbc2;
+      --ady-muted: #8c8e94;
+      --ady-line: rgba(255, 255, 255, 0.08);
+      --ady-line-strong: rgba(255, 255, 255, 0.14);
+      --ady-accent: #3b82f6;
+      --ady-accent-bg: rgba(59, 130, 246, 0.16);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+    html.ady-settings-redesign[data-ady-theme="light"] {
+      --ady-bg: #f1f5f9;
+      --ady-paper: #ffffff;
+      --ady-paper-strong: #ffffff;
+      --ady-surface: #f8fafc;
+      --ady-ink: #0f172a;
+      --ady-ink-soft: #334155;
+      --ady-muted: #64748b;
+      --ady-line: #e2e8f0;
+      --ady-line-strong: #cbd5e1;
+      --ady-accent: #2563eb;
+      --ady-accent-bg: rgba(37, 99, 235, 0.1);
+    }
+    html.ady-settings-redesign body {
+      background: var(--ady-bg) !important;
+      color: var(--ady-ink) !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+    html.ady-settings-redesign #rl-left {
+      width: 248px !important;
+      background: var(--ady-paper) !important;
+      border-right: 1px solid var(--ady-line) !important;
+      box-sizing: border-box !important;
+    }
+    html.ady-settings-redesign #rl-right {
+      left: 248px !important;
+      background: var(--ady-bg) !important;
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign .b-settins-left,
+    html.ady-settings-redesign .b-settins-left > .b-content {
+      background: var(--ady-paper) !important;
+      box-shadow: none !important;
+      border: 0 !important;
+    }
+    html.ady-settings-redesign .ady-settings-back-btn {
+      display: flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      width: calc(100% - 24px) !important;
+      margin: 14px 12px 10px !important;
+      padding: 9px 12px !important;
+      border-radius: 10px !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink) !important;
+      font-size: 13.5px !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      text-decoration: none !important;
+      box-sizing: border-box !important;
+      transition: background 120ms ease, border-color 120ms ease !important;
+    }
+    html.ady-settings-redesign .ady-settings-back-btn:hover {
+      border-color: var(--ady-accent) !important;
+      background: var(--ady-accent-bg) !important;
+    }
+    html.ady-settings-redesign .b-settins-left .b-menu {
+      display: flex !important;
+      flex-direction: column !important;
+      padding: 6px 10px 16px !important;
+      gap: 2px !important;
+      border: 0 !important;
+      background: transparent !important;
+    }
+    /* Logical visual grouping via CSS order (preserves Knockout bindings) */
+    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+      color: var(--ady-muted) !important;
+      padding: 12px 12px 5px !important;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl[data-g="core"] { order: 0 !important; padding-top: 4px !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/general"] { order: 1 !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/themes"] { order: 2 !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/folders"] { order: 3 !important; }
+    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl[data-g="mail"] { order: 10 !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/contacts"] { order: 11 !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/accounts"] { order: 12 !important; }
+    html.ady-settings-redesign .b-settins-left .b-menu > .ady-settings-group-lbl[data-g="sec"] { order: 20 !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/security"] { order: 21 !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/change-password"] { order: 22 !important; }
+    html.ady-settings-redesign .b-settins-left a.e-item {
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      padding: 9px 12px !important;
+      margin: 0 !important;
+      border-radius: 9px !important;
+      border: 0 !important;
+      background: transparent !important;
+      color: var(--ady-ink-soft) !important;
+      font-size: 13.5px !important;
+      font-weight: 500 !important;
+      line-height: 1.3 !important;
+      text-decoration: none !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      transition: background 120ms ease, color 120ms ease !important;
+    }
+    html.ady-settings-redesign .b-settins-left a.e-item:hover {
+      background: color-mix(in srgb, var(--ady-ink) 6%, transparent) !important;
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign .b-settins-left a.e-item.selected {
+      background: var(--ady-accent-bg) !important;
+      color: var(--ady-accent) !important;
+      font-weight: 600 !important;
+    }
+    html.ady-settings-redesign .b-settins-left a.e-item .ady-settings-ico {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 18px !important;
+      height: 18px !important;
+      flex: 0 0 18px !important;
+      color: inherit !important;
+    }
+    html.ady-settings-redesign .ady-settings-theme-toggle {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: calc(100% - 24px) !important;
+      margin: 10px 12px 14px !important;
+      padding: 9px 12px !important;
+      border-radius: 9px !important;
+      border: 1px solid var(--ady-line) !important;
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink-soft) !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      box-sizing: border-box !important;
+    }
+    html.ady-settings-redesign .ady-settings-theme-toggle:hover {
+      color: var(--ady-ink) !important;
+      border-color: var(--ady-line-strong) !important;
+    }
+    /* Top toolbar */
+    html.ady-settings-redesign #rl-right .b-toolbar {
+      background: var(--ady-paper) !important;
+      border-bottom: 1px solid var(--ady-line) !important;
+      box-shadow: none !important;
+      padding: 8px 20px !important;
+    }
+    html.ady-settings-redesign #rl-right .b-toolbar .btn,
+    html.ady-settings-redesign #rl-right .b-toolbar .dropdown-toggle {
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 8px !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+    html.ady-settings-redesign #rl-right .dropdown-menu {
+      background: var(--ady-paper-strong) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4) !important;
+    }
+    html.ady-settings-redesign #rl-right .dropdown-menu > li > a {
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign #rl-right .dropdown-menu > li > a:hover {
+      background: var(--ady-accent-bg) !important;
+      color: var(--ady-accent) !important;
+    }
+    /* Content cards & typography */
+    html.ady-settings-redesign #rl-right .b-settings-content {
+      background: transparent !important;
+      color: var(--ady-ink) !important;
+      padding: 24px 32px 48px !important;
+      max-width: 860px !important;
+      margin: 0 auto !important;
+      box-sizing: border-box !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content .form-horizontal {
+      background: var(--ady-paper-strong) !important;
+      border: 1px solid var(--ady-line) !important;
+      border-radius: 14px !important;
+      padding: 20px 24px !important;
+      margin: 0 0 18px !important;
+      box-sizing: border-box !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content .legend,
+    html.ady-settings-redesign #rl-right .b-settings-content legend {
+      font-size: 16px !important;
+      font-weight: 650 !important;
+      color: var(--ady-ink) !important;
+      border-bottom: 1px solid var(--ady-line) !important;
+      padding: 0 0 12px !important;
+      margin: 0 0 16px !important;
+      line-height: 1.3 !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content .control-label,
+    html.ady-settings-redesign #rl-right .b-settings-content label,
+    html.ady-settings-redesign #rl-right .b-settings-content .i18n {
+      color: var(--ady-ink-soft) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content input[type="text"],
+    html.ady-settings-redesign #rl-right .b-settings-content input[type="password"],
+    html.ady-settings-redesign #rl-right .b-settings-content input[type="email"],
+    html.ady-settings-redesign #rl-right .b-settings-content input[type="url"],
+    html.ady-settings-redesign #rl-right .b-settings-content select,
+    html.ady-settings-redesign #rl-right .b-settings-content textarea {
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 8px !important;
+      padding: 7px 10px !important;
+      box-shadow: none !important;
+      font-size: 13.5px !important;
+      outline: none !important;
+      transition: border-color 120ms ease, box-shadow 120ms ease !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content input:focus,
+    html.ady-settings-redesign #rl-right .b-settings-content select:focus,
+    html.ady-settings-redesign #rl-right .b-settings-content textarea:focus {
+      border-color: var(--ady-accent) !important;
+      box-shadow: 0 0 0 3px var(--ady-accent-bg) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content .btn,
+    html.ady-settings-redesign #rl-right .b-settings-content button.btn {
+      background: var(--ady-surface) !important;
+      background-image: none !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 9px !important;
+      padding: 7px 14px !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      cursor: pointer !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content .btn:hover {
+      border-color: var(--ady-accent) !important;
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content .btn-primary,
+    html.ady-settings-redesign #rl-right .b-settings-content .button-save,
+    html.ady-settings-redesign #rl-right .b-settings-content .button-create-folder,
+    html.ady-settings-redesign #rl-right .b-settings-content .button-change-password {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-content .btn-primary:hover,
+    html.ady-settings-redesign #rl-right .b-settings-content .button-create-folder:hover,
+    html.ady-settings-redesign #rl-right .b-settings-content .button-change-password:hover {
+      background: #1d4ed8 !important;
+      border-color: #1d4ed8 !important;
+    }
+    /* Folders table */
+    html.ady-settings-redesign #rl-right .b-settings-folders table {
+      background: transparent !important;
+      border-color: var(--ady-line) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-folders table tr {
+      border-bottom: 1px solid var(--ady-line) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-folders table tr:hover {
+      background: color-mix(in srgb, var(--ady-ink) 4%, transparent) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-folders table td,
+    html.ady-settings-redesign #rl-right .b-settings-folders table th {
+      color: var(--ady-ink) !important;
+      border-color: var(--ady-line) !important;
+      padding: 9px 10px !important;
+    }
+    /* Themes grid */
+    html.ady-settings-redesign #rl-right .b-settings-themes .e-theme,
+    html.ady-settings-redesign #rl-right .b-settings-themes .b-themes-list > * {
+      border-radius: 10px !important;
+      border-color: var(--ady-line-strong) !important;
+      overflow: hidden !important;
+      transition: transform 120ms ease, border-color 120ms ease !important;
+    }
+    html.ady-settings-redesign #rl-right .b-settings-themes .e-theme:hover {
+      border-color: var(--ady-accent) !important;
+      transform: translateY(-1px) !important;
+    }
+    /* Settings modals (Create Folder, Identity, etc.) */
+    html.ady-settings-redesign .modal {
+      background: var(--ady-paper-strong) !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5) !important;
+    }
+    html.ady-settings-redesign .modal .modal-header {
+      border-bottom: 1px solid var(--ady-line) !important;
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign .modal .modal-footer {
+      background: transparent !important;
+      border-top: 1px solid var(--ady-line) !important;
+      box-shadow: none !important;
+    }
+    html.ady-settings-redesign .modal input,
+    html.ady-settings-redesign .modal select,
+    html.ady-settings-redesign .modal textarea {
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 8px !important;
+    }
   `;
   document.documentElement.appendChild(style);
 
@@ -10914,8 +11241,87 @@
     }
   }
 
+  function syncSettingsRedesignUi() {
+    const html = document.documentElement;
+    if (!state.enabled || isNativeMobileView() || !isSettingsOpen()) {
+      html.classList.remove('ady-settings-redesign');
+      return;
+    }
+    html.classList.add('ady-settings-redesign');
+    html.setAttribute('data-ady-theme', state.theme || 'dark');
+
+    const leftContent = document.querySelector('#rl-left .b-settins-left > .b-content') || document.querySelector('#rl-left .b-settins-left');
+    if (leftContent && !leftContent.querySelector('.ady-settings-back-btn')) {
+      const backBtn = document.createElement('a');
+      backBtn.className = 'ady-settings-back-btn';
+      backBtn.href = '#/mailbox/INBOX';
+      backBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span>Назад к почте</span>`;
+      leftContent.insertBefore(backBtn, leftContent.firstChild);
+    }
+
+    const menu = document.querySelector('#rl-left .b-settins-left .b-menu');
+    if (menu) {
+      const groups = [
+        ['core', 'Основные'],
+        ['mail', 'Почта и контакты'],
+        ['sec', 'Защита']
+      ];
+      for (const [id, label] of groups) {
+        if (!menu.querySelector(`.ady-settings-group-lbl[data-g="${id}"]`)) {
+          const lbl = document.createElement('div');
+          lbl.className = 'ady-settings-group-lbl';
+          lbl.dataset.g = id;
+          lbl.textContent = label;
+          menu.appendChild(lbl);
+        }
+      }
+
+      const iconPaths = {
+        general: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+        themes: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+        folders: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+        contacts: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        accounts: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+        security: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        'change-password': '<path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>'
+      };
+      menu.querySelectorAll('a.e-item[href*="/settings/"]').forEach((link) => {
+        if (link.querySelector('.ady-settings-ico')) return;
+        const m = (link.getAttribute('href') || '').match(/\/settings\/([a-z-]+)/i);
+        const key = m ? m[1].toLowerCase() : '';
+        const path = iconPaths[key];
+        if (!path) return;
+        const ico = document.createElement('span');
+        ico.className = 'ady-settings-ico';
+        ico.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+        link.insertBefore(ico, link.firstChild);
+      });
+    }
+
+    if (leftContent && !leftContent.querySelector('.ady-settings-theme-toggle')) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'ady-settings-theme-toggle';
+      const renderLabel = () => {
+        const isDark = (state.theme || 'dark') === 'dark';
+        toggle.innerHTML = `<span>Тема: ${isDark ? 'Тёмная' : 'Светлая'}</span><span>${isDark ? '🌙' : '☀️'}</span>`;
+      };
+      renderLabel();
+      toggle.addEventListener('click', () => {
+        state.theme = (state.theme || 'dark') === 'dark' ? 'light' : 'dark';
+        GM_setValue(KEYS.theme, state.theme);
+        html.setAttribute('data-ady-theme', state.theme);
+        renderLabel();
+      });
+      leftContent.appendChild(toggle);
+    }
+  }
+
   function suspendRedesignForNativeUi() {
-    if (!isSettingsOpen() && !isNativeMobileView()) return false;
+    if (!isSettingsOpen() && !isNativeMobileView()) {
+      document.documentElement.classList.remove('ady-settings-redesign');
+      return false;
+    }
     cleanupSidebarActions();
 
     document.documentElement.classList.remove(
@@ -10942,6 +11348,11 @@
     listHandle = null;
 
     releaseLayoutOverrides();
+    if (isSettingsOpen() && !isNativeMobileView()) {
+      syncSettingsRedesignUi();
+    } else {
+      document.documentElement.classList.remove('ady-settings-redesign');
+    }
     return true;
   }
 
