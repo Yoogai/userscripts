@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.9.2
+// @version      4.10.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.9.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9596,6 +9596,95 @@
       width: 100% !important;
       box-sizing: border-box !important;
     }
+
+    /* ===== v4.10.0 Modern Splash Screen & 503 Recovery ===== */
+    html:not(.rl-started) #rl-loading {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99990 !important;
+      opacity: 1 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #19191a !important;
+      background-image: none !important;
+      color: #e7e8ea !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      gap: 14px !important;
+      margin: 0 !important;
+      padding: 24px !important;
+      box-sizing: border-box !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-started) #rl-loading {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    html:not(.rl-started) #rl-loading .e-spinner,
+    html:not(.rl-started) #rl-loading #rl-loading-desc {
+      display: none !important;
+    }
+    html.rl-started #ady-splash-inner {
+      display: none !important;
+    }
+    #ady-splash-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      max-width: 360px;
+    }
+    #ady-splash-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #2563eb;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+    }
+    #ady-splash-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    #ady-splash-spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid rgba(59, 130, 246, 0.22);
+      border-top-color: #3b82f6;
+      animation: ady-splash-spin 0.8s linear infinite;
+    }
+    @keyframes ady-splash-spin {
+      to { transform: rotate(360deg); }
+    }
+    #ady-splash-status {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #9ca3af;
+    }
+    html[data-ady-theme="light"] #ady-splash-status {
+      color: #64748b;
+    }
+    #ady-splash-retry {
+      display: none;
+      margin-top: 4px;
+      padding: 9px 18px;
+      border-radius: 9px;
+      border: 0;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #ady-splash-retry:hover {
+      background: #1d4ed8;
+    }
   `;
   document.documentElement.appendChild(style);
 
@@ -18837,6 +18926,109 @@
       });
     }
   }
+
+  // ===== v4.10.0 Splash Screen Decorator & HTTP 503 Auto-Recovery =====
+  (function initModernSplashAndRecovery() {
+    const RETRY_KEY = 'ady_splash_retry_count';
+    const MAX_AUTO_RETRIES = 3;
+
+    function isAppBooted() {
+      return document.documentElement.classList.contains('rl-started') ||
+        Boolean(document.querySelector('#rl-left .b-folders, #rl-left .b-settings-menu, .b-login-content'));
+    }
+
+    function hasAppDataError() {
+      try {
+        return performance.getEntriesByType('resource').find(
+          (r) => /AppData@/i.test(r.name) && Number(r.responseStatus || 0) >= 400
+        ) || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function ensureSplashUi() {
+      if (isAppBooted()) return null;
+      const loading = document.getElementById('rl-loading');
+      if (!loading) return null;
+      let inner = document.getElementById('ady-splash-inner');
+      if (!inner) {
+        inner = document.createElement('div');
+        inner.id = 'ady-splash-inner';
+        inner.innerHTML = `
+          <div id="ady-splash-logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <div id="ady-splash-title">AdygMail</div>
+          <div id="ady-splash-spinner"></div>
+          <div id="ady-splash-status">Загрузка почты…</div>
+          <button type="button" id="ady-splash-retry">Обновить сейчас</button>
+        `;
+        loading.appendChild(inner);
+        inner.querySelector('#ady-splash-retry')?.addEventListener('click', () => {
+          try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
+          location.reload();
+        });
+      }
+      return inner;
+    }
+
+    ensureSplashUi();
+    let countdownStarted = false;
+
+    const timer = setInterval(() => {
+      if (isAppBooted()) {
+        clearInterval(timer);
+        try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
+        return;
+      }
+      const inner = ensureSplashUi();
+      const errEntry = hasAppDataError();
+      const koMissing = typeof (typeof unsafeWindow !== 'undefined' ? unsafeWindow.ko : window.ko) === 'undefined';
+      if (!errEntry && !(koMissing && performance.now() > 6000)) return;
+      if (countdownStarted) return;
+      countdownStarted = true;
+
+      const statusEl = inner?.querySelector('#ady-splash-status');
+      const retryBtn = inner?.querySelector('#ady-splash-retry');
+      const spinnerEl = inner?.querySelector('#ady-splash-spinner');
+      const statusCode = errEntry ? Number(errEntry.responseStatus || 503) : 0;
+      const reason = statusCode === 503
+        ? 'Сервер временно ограничил запросы (HTTP 503).'
+        : statusCode >= 400
+          ? `Ошибка загрузки данных сервера (HTTP ${statusCode}).`
+          : 'Сервер слишком долго отвечает.';
+
+      let count = 0;
+      try { count = Number(sessionStorage.getItem(RETRY_KEY) || 0); } catch (_) {}
+      if (retryBtn) retryBtn.style.display = 'inline-block';
+
+      if (count >= MAX_AUTO_RETRIES) {
+        if (spinnerEl) spinnerEl.style.display = 'none';
+        if (statusEl) statusEl.textContent = `${reason} Нажмите кнопку ниже, чтобы попробовать снова.`;
+        clearInterval(timer);
+        return;
+      }
+
+      const delaySec = (count + 1) * 2; // 2s, 4s, 6s polite backoff
+      try { sessionStorage.setItem(RETRY_KEY, String(count + 1)); } catch (_) {}
+      let left = delaySec;
+      const tick = () => {
+        if (isAppBooted()) {
+          clearInterval(timer);
+          return;
+        }
+        if (statusEl) statusEl.textContent = `${reason} Повторная попытка через ${left} с…`;
+        if (left <= 0) {
+          location.reload();
+          return;
+        }
+        left -= 1;
+        setTimeout(tick, 1000);
+      };
+      tick();
+    }, 500);
+  })();
 
   function scheduleConnect() {
     if (scheduled || isConnecting) return;
