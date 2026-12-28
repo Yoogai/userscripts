@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.2
+// @version      4.10.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9211,7 +9211,68 @@
       display: none !important;
     }
     html.ady-settings-redesign #rl-right .b-toolbar .button-back {
-      display: none !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      background: var(--ady-surface) !important;
+      color: var(--ady-ink) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      border-radius: 9px !important;
+      padding: 6px 13px !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      cursor: pointer !important;
+    }
+    html.ady-settings-redesign #rl-right .b-toolbar .button-back:hover {
+      border-color: var(--ady-accent) !important;
+      background: var(--ady-accent-bg) !important;
+      color: var(--ady-ink) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-system-drop-down {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+    }
+    html.ady-settings-redesign #rl-right .b-system-drop-down .label,
+    html.ady-settings-redesign #rl-right .b-system-drop-down .account-name,
+    html.ady-settings-redesign #rl-right .b-system-drop-down .g-ui-user-select-none {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: var(--ady-ink-soft) !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+      border: 0 !important;
+      padding: 0 4px !important;
+    }
+    html.ady-settings-redesign #rl-right .b-system-drop-down .system-dropdown {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      min-width: 36px !important;
+      width: auto !important;
+      height: 32px !important;
+      padding: 0 10px !important;
+      border-radius: 9px !important;
+      background: var(--ady-surface) !important;
+      border: 1px solid var(--ady-line-strong) !important;
+      color: var(--ady-ink) !important;
+      box-shadow: none !important;
+    }
+    html.ady-settings-redesign #rl-right .b-system-drop-down .system-dropdown:hover {
+      border-color: var(--ady-accent) !important;
+      background: var(--ady-accent-bg) !important;
+    }
+    html.ady-settings-redesign #rl-right .b-system-drop-down .system-dropdown i.icon-user::before {
+      content: none !important;
+    }
+    html.ady-settings-redesign #rl-right .b-system-drop-down .system-dropdown .caret {
+      border-top-color: var(--ady-ink-soft) !important;
+      margin-top: 0 !important;
     }
     html.ady-settings-redesign #rl-right .b-settings > .b-content,
     html.ady-settings-redesign #rl-right .b-content.nano,
@@ -11607,6 +11668,13 @@
         renderLabel();
       });
       leftContent.appendChild(toggle);
+    }
+
+    // Replace legacy user silhouette in Settings top-right dropdown with Lucide outline icon
+    const sysDropIcon = document.querySelector('#rl-right .b-system-drop-down .system-dropdown i.icon-user');
+    if (sysDropIcon && !sysDropIcon.dataset.adyLucide) {
+      sysDropIcon.dataset.adyLucide = '1';
+      sysDropIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
     }
   }
 
