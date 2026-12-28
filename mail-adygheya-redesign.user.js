@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.1
+// @version      4.10.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9279,15 +9279,24 @@
     html.ady-settings-redesign .b-settins-left .b-settings-menu > .ady-settings-group-lbl[data-g="sec"] { order: 20 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/security"] { order: 21 !important; }
     html.ady-settings-redesign .b-settins-left a.e-item[href$="/settings/change-password"] { order: 22 !important; }
-    html.ady-settings-redesign .b-settins-left a.e-item {
+    html.ady-settings-redesign #rl-left .b-settins-left a.e-item[href$="/settings/themes"] {
+      display: none !important;
+    }
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item,
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item:link,
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item:visited,
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item:focus,
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item:active {
       display: flex !important;
       align-items: center !important;
       gap: 10px !important;
+      width: 100% !important;
       padding: 9px 12px !important;
       margin: 0 !important;
       border-radius: 9px !important;
       border: 0 !important;
       background: transparent !important;
+      background-image: none !important;
       color: var(--ady-ink-soft) !important;
       font-size: 13.5px !important;
       font-weight: 500 !important;
@@ -9295,23 +9304,29 @@
       text-decoration: none !important;
       text-shadow: none !important;
       box-shadow: none !important;
+      outline: none !important;
+      box-sizing: border-box !important;
       transition: background 120ms ease, color 120ms ease !important;
     }
-    html.ady-settings-redesign .b-settins-left a.e-item .e-link,
-    html.ady-settings-redesign .b-settins-left a.e-item span {
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item .e-link,
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item span {
+      display: inline !important;
       color: inherit !important;
       background: transparent !important;
+      background-image: none !important;
       text-shadow: none !important;
+      box-shadow: none !important;
+      border: 0 !important;
       padding: 0 !important;
       margin: 0 !important;
     }
-    html.ady-settings-redesign .b-settins-left a.e-item:hover {
-      background: color-mix(in srgb, var(--ady-ink) 6%, transparent) !important;
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item:hover {
+      background: color-mix(in srgb, var(--ady-ink) 7%, transparent) !important;
       color: var(--ady-ink) !important;
     }
-    html.ady-settings-redesign .b-settins-left a.e-item.selected {
+    html.ady-settings-redesign #rl-left .b-settins-left .b-settings-menu a.e-item.selected {
       background: var(--ady-accent-bg) !important;
-      color: var(--ady-accent) !important;
+      color: var(--ady-ink) !important;
       font-weight: 600 !important;
     }
     html.ady-settings-redesign .b-settins-left a.e-item .ady-settings-ico {
@@ -9444,9 +9459,13 @@
       box-shadow: none !important;
       cursor: pointer !important;
     }
-    html.ady-settings-redesign #rl-right .b-settings-content .btn:hover {
+    html.ady-settings-redesign #rl-right .b-settings-content .btn:hover,
+    html.ady-settings-redesign #rl-right .b-settings-content .btn:focus,
+    html.ady-settings-redesign #rl-right .b-settings-content .btn:active {
       border-color: var(--ady-accent) !important;
       color: var(--ady-ink) !important;
+      text-decoration: none !important;
+      outline: none !important;
     }
     html.ady-settings-redesign #rl-right .b-settings-content .btn-primary,
     html.ady-settings-redesign #rl-right .b-settings-content .button-save,
@@ -11518,6 +11537,11 @@
     }
     html.classList.add('ady-settings-redesign');
     html.setAttribute('data-ady-theme', state.theme || 'dark');
+
+    // Themes tab is unsupported under AdygMail Renew — redirect away to General
+    if (/(?:^|#\/)settings\/themes(?:\/|$)/i.test(location.hash)) {
+      location.hash = '#/settings/general';
+    }
 
     const leftContent = document.querySelector('#rl-left .b-settins-left > .b-content') || document.querySelector('#rl-left .b-settins-left');
     if (leftContent && !leftContent.querySelector('.ady-settings-back-btn')) {
