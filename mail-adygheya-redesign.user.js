@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.0
+// @version      4.10.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9685,6 +9685,67 @@
     #ady-splash-retry:hover {
       background: #1d4ed8;
     }
+
+    /* ===== v4.10.1 Login Screen Cleanup (no stray sidebar, cohesive dark/light card) ===== */
+    html:not(.rl-user-auth) #rl-left {
+      display: none !important;
+    }
+    html:not(.rl-user-auth) #rl-right {
+      left: 0 !important;
+      width: 100% !important;
+    }
+    html:not(.rl-user-auth) .b-login-content {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .loginFormWrapper {
+      background: transparent !important;
+    }
+    html:not(.rl-user-auth) .b-login-content form.form-horizontal {
+      background: #232325 !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+      padding: 28px 28px 24px !important;
+    }
+    html:not(.rl-user-auth) .b-login-content input[type="text"],
+    html:not(.rl-user-auth) .b-login-content input[type="email"],
+    html:not(.rl-user-auth) .b-login-content input[type="password"] {
+      background: #2f3033 !important;
+      color: #e7e8ea !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+    html:not(.rl-user-auth) .b-login-content input:focus {
+      border-color: #3b82f6 !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .btn-submit,
+    html:not(.rl-user-auth) .b-login-content button[type="submit"] {
+      background: #2563eb !important;
+      background-image: none !important;
+      border: 1px solid #2563eb !important;
+      border-radius: 10px !important;
+      color: #ffffff !important;
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+    html:not(.rl-user-auth) .b-login-content a {
+      color: #60a5fa !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content form.form-horizontal {
+      background: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12) !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content input[type="text"],
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content input[type="email"],
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content input[type="password"] {
+      background: #f8fafc !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
   `;
   document.documentElement.appendChild(style);
 
@@ -11416,6 +11477,7 @@
   }
 
   function isSettingsOpen() {
+    if (!document.documentElement.classList.contains('rl-user-auth')) return false;
     const routeMatch = /(?:^|#\/)settings(?:\/|$)/i.test(location.hash);
     if (routeMatch) return true;
     return [...document.querySelectorAll('.b-settings.b-settins-right, .b-settins-right')].some((pane) => {
