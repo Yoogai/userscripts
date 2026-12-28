@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.7
+// @version      4.10.8
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.7] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.8] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -19217,8 +19217,11 @@
     const MAX_AUTO_RETRIES = 3;
 
     function isAppBooted() {
-      return document.documentElement.classList.contains('rl-started') ||
-        Boolean(document.querySelector('#rl-left .b-folders, #rl-left .b-settings-menu, .b-login-content'));
+      const cls = document.documentElement.classList;
+      if (cls.contains('rl-started') || cls.contains('rl-user-auth')) return true;
+      return Boolean(document.querySelector(
+        '#rl-left .b-folders, #rl-left .b-settings-menu, #rl-right .b-toolbar, .b-login-content, .b-two-factor-content.in, .modal.in'
+      ));
     }
 
     function hasAppDataError() {
@@ -19275,6 +19278,13 @@
       const inner = ensureSplashUi();
       const errEntry = hasAppDataError();
       const koMissing = typeof (typeof unsafeWindow !== 'undefined' ? unsafeWindow.ko : window.ko) === 'undefined';
+      // Safety cap: if Knockout loaded without errors, never let the splash hide the real UI
+      if (!errEntry && !koMissing && performance.now() > 4500) {
+        clearInterval(timer);
+        document.getElementById('ady-splash-overlay')?.remove();
+        try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
+        return;
+      }
       if (!errEntry && !(koMissing && performance.now() > 6000)) return;
       if (countdownStarted) return;
       countdownStarted = true;
@@ -19306,6 +19316,7 @@
       const tick = () => {
         if (isAppBooted()) {
           clearInterval(timer);
+          document.getElementById('ady-splash-overlay')?.remove();
           return;
         }
         if (statusEl) statusEl.textContent = `${reason} Повторная попытка через ${left} с…`;
