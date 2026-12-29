@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.0
+// @version      4.11.1
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.0] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.1] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9939,13 +9939,68 @@
     }
     html:not(.rl-user-auth) .b-login-content .btn-submit,
     html:not(.rl-user-auth) .b-login-content button[type="submit"] {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 28px !important;
+      height: 28px !important;
+      min-width: 28px !important;
+      padding: 0 !important;
       background: #2563eb !important;
       background-image: none !important;
-      border: 1px solid #2563eb !important;
-      border-radius: 10px !important;
+      border: 0 !important;
+      border-radius: 50% !important;
       color: #ffffff !important;
       text-shadow: none !important;
       box-shadow: none !important;
+      line-height: 1 !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .btn-submit:hover,
+    html:not(.rl-user-auth) .b-login-content button[type="submit"]:hover {
+      background: #1d4ed8 !important;
+    }
+    html:not(.rl-user-auth) .b-login-content a[href*="MobileVersion"],
+    html:not(.rl-user-auth) .b-login-content .mobile-version,
+    html:not(.rl-user-auth) .b-login-content div:has(> a[href*="MobileVersion"]) {
+      display: none !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .e-checkbox,
+    html:not(.rl-user-auth) .b-login-content label.checkbox,
+    html:not(.rl-user-auth) .b-login-content .control-group-signme label {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      color: #b8bbc2 !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+    }
+    html:not(.rl-user-auth) .b-login-content input[type="checkbox"] {
+      width: 16px !important;
+      height: 16px !important;
+      margin: 0 !important;
+      accent-color: #2563eb !important;
+      border-radius: 5px !important;
+      cursor: pointer !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .e-checkbox i,
+    html:not(.rl-user-auth) .b-login-content .e-checkbox .e-icon {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 16px !important;
+      height: 16px !important;
+      border-radius: 5px !important;
+      border: 1px solid rgba(255, 255, 255, 0.25) !important;
+      background: #2f3033 !important;
+      color: #ffffff !important;
+      font-size: 11px !important;
+      line-height: 1 !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .e-checkbox.checked i,
+    html:not(.rl-user-auth) .b-login-content .e-checkbox.checked .e-icon {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
     }
     html:not(.rl-user-auth) .b-login-content a {
       color: #60a5fa !important;
