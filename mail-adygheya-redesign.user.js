@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.1
+// @version      4.11.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9916,36 +9916,68 @@
     html:not(.rl-user-auth) .b-login-content .loginFormWrapper {
       background: transparent !important;
     }
-    html:not(.rl-user-auth) .b-login-content form.form-horizontal {
+    html:not(.rl-user-auth) .b-login-content form.loginForm {
       background: #232325 !important;
       border: 1px solid rgba(255, 255, 255, 0.1) !important;
       border-radius: 16px !important;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48) !important;
       padding: 28px 28px 24px !important;
+      box-sizing: border-box !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .input-append {
+      position: relative !important;
+      display: block !important;
+      width: 100% !important;
+      margin: 0 !important;
     }
     html:not(.rl-user-auth) .b-login-content input[type="text"],
     html:not(.rl-user-auth) .b-login-content input[type="email"],
     html:not(.rl-user-auth) .b-login-content input[type="password"] {
+      width: 100% !important;
+      height: 44px !important;
+      padding: 0 46px 0 14px !important;
       background: #2f3033 !important;
       color: #e7e8ea !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
       border-radius: 10px !important;
       box-shadow: none !important;
       outline: none !important;
+      font-size: 14px !important;
+      box-sizing: border-box !important;
     }
     html:not(.rl-user-auth) .b-login-content input:focus {
       border-color: #3b82f6 !important;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
     }
-    html:not(.rl-user-auth) .b-login-content .btn-submit,
-    html:not(.rl-user-auth) .b-login-content button[type="submit"] {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
+    html:not(.rl-user-auth) .b-login-content .input-append > .add-on {
+      position: absolute !important;
+      right: 8px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
       width: 28px !important;
       height: 28px !important;
-      min-width: 28px !important;
       padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: #8c8e94 !important;
+      text-shadow: none !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .input-append > .add-on > i {
+      color: #8c8e94 !important;
+      opacity: 0.9 !important;
+      line-height: 1 !important;
+    }
+    /* Do NOT set display:!important here so Knockout's inline display:none works cleanly */
+    html:not(.rl-user-auth) .b-login-content button.btn-submit-icon-wrp {
+      width: 28px !important;
+      height: 28px !important;
+      padding: 0 !important;
+      margin: 0 !important;
       background: #2563eb !important;
       background-image: none !important;
       border: 0 !important;
@@ -9953,20 +9985,27 @@
       color: #ffffff !important;
       text-shadow: none !important;
       box-shadow: none !important;
-      line-height: 1 !important;
+      line-height: 28px !important;
+      text-align: center !important;
+      cursor: pointer !important;
     }
-    html:not(.rl-user-auth) .b-login-content .btn-submit:hover,
-    html:not(.rl-user-auth) .b-login-content button[type="submit"]:hover {
+    html:not(.rl-user-auth) .b-login-content button.btn-submit-icon-wrp:hover {
       background: #1d4ed8 !important;
     }
+    html:not(.rl-user-auth) .b-login-content button.btn-submit-icon-wrp i {
+      color: #ffffff !important;
+      margin: 0 !important;
+      line-height: 28px !important;
+    }
+    /* Hide obsolete MobileVersion link and phone icon completely */
+    html:not(.rl-user-auth) .b-login-content .e-mobile-switcher,
+    html:not(.rl-user-auth) .b-login-content .thm-mobile-switcher,
     html:not(.rl-user-auth) .b-login-content a[href*="MobileVersion"],
-    html:not(.rl-user-auth) .b-login-content .mobile-version,
-    html:not(.rl-user-auth) .b-login-content div:has(> a[href*="MobileVersion"]) {
+    html:not(.rl-user-auth) .b-login-content .mobile-version {
       display: none !important;
     }
     html:not(.rl-user-auth) .b-login-content .e-checkbox,
-    html:not(.rl-user-auth) .b-login-content label.checkbox,
-    html:not(.rl-user-auth) .b-login-content .control-group-signme label {
+    html:not(.rl-user-auth) .b-login-content label.checkbox {
       display: inline-flex !important;
       align-items: center !important;
       gap: 8px !important;
@@ -9974,38 +10013,21 @@
       font-size: 13px !important;
       font-weight: 500 !important;
       cursor: pointer !important;
+      user-select: none !important;
     }
-    html:not(.rl-user-auth) .b-login-content input[type="checkbox"] {
-      width: 16px !important;
-      height: 16px !important;
-      margin: 0 !important;
-      accent-color: #2563eb !important;
-      border-radius: 5px !important;
-      cursor: pointer !important;
-    }
-    html:not(.rl-user-auth) .b-login-content .e-checkbox i,
-    html:not(.rl-user-auth) .b-login-content .e-checkbox .e-icon {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      width: 16px !important;
-      height: 16px !important;
-      border-radius: 5px !important;
-      border: 1px solid rgba(255, 255, 255, 0.25) !important;
-      background: #2f3033 !important;
-      color: #ffffff !important;
-      font-size: 11px !important;
-      line-height: 1 !important;
-    }
-    html:not(.rl-user-auth) .b-login-content .e-checkbox.checked i,
-    html:not(.rl-user-auth) .b-login-content .e-checkbox.checked .e-icon {
-      background: #2563eb !important;
-      border-color: #2563eb !important;
+    html:not(.rl-user-auth) .b-login-content .e-checkbox .e-icon,
+    html:not(.rl-user-auth) .b-login-content .e-checkbox i {
+      color: #60a5fa !important;
+      font-size: 14px !important;
+      background: transparent !important;
+      border: 0 !important;
+      width: auto !important;
+      height: auto !important;
     }
     html:not(.rl-user-auth) .b-login-content a {
       color: #60a5fa !important;
     }
-    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content form.form-horizontal {
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content form.loginForm {
       background: #ffffff !important;
       border-color: #e2e8f0 !important;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12) !important;
@@ -10016,6 +10038,10 @@
       background: #f8fafc !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content .e-checkbox,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content label.checkbox {
+      color: #475569 !important;
     }
   `;
   document.documentElement.appendChild(style);
