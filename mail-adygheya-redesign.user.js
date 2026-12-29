@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.8
+// @version      4.10.9
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.8] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.10.9] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9192,8 +9192,12 @@
       box-sizing: border-box !important;
     }
     html.ady-settings-redesign #rl-left .ui-resizable-handle,
-    html.ady-settings-redesign #rl-right .ui-resizable-handle {
+    html.ady-settings-redesign #rl-right .ui-resizable-handle,
+    html.ady-settings-redesign .opentip-container {
       display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
     html.ady-settings-redesign #rl-right {
       left: 248px !important;
@@ -9254,6 +9258,7 @@
       padding: 0 6px !important;
       line-height: 32px !important;
     }
+    html.ady-settings-redesign #rl-right .b-system-drop-down .system-dropdown i.icon-user,
     html.ady-settings-redesign #rl-right #top-system-dropdown-id i.icon-user {
       display: inline-flex !important;
       align-items: center !important;
@@ -9263,6 +9268,7 @@
       color: var(--ady-ink) !important;
       vertical-align: middle !important;
     }
+    html.ady-settings-redesign #rl-right .b-system-drop-down .system-dropdown i.icon-user svg,
     html.ady-settings-redesign #rl-right #top-system-dropdown-id i.icon-user svg {
       display: block !important;
       width: 16px !important;
@@ -11800,12 +11806,12 @@
       leftContent.appendChild(toggle);
     }
 
-    // Replace legacy user silhouette in Settings top-right dropdown with Lucide outline icon
-    const sysDropIcon = document.querySelector('#rl-right .b-system-drop-down .system-dropdown i.icon-user');
-    if (sysDropIcon && !sysDropIcon.dataset.adyLucide) {
+    // Replace legacy user silhouette in ALL Settings top-right dropdowns (mailbox one may be hidden)
+    document.querySelectorAll('#rl-right .b-system-drop-down .system-dropdown i.icon-user').forEach((sysDropIcon) => {
+      if (sysDropIcon.dataset.adyLucide) return;
       sysDropIcon.dataset.adyLucide = '1';
       sysDropIcon.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-    }
+    });
   }
 
   function suspendRedesignForNativeUi() {
