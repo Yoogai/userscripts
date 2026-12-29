@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.7
+// @version      4.12.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.7] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.12.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9016,6 +9016,9 @@
         padding-bottom: env(safe-area-inset-bottom, 0px) !important;
         box-sizing: border-box !important;
       }
+      html.ady-redesign.ady-mobile-drawer-open #rl-center {
+        z-index: 1050 !important;
+      }
       html.ady-redesign.ady-mobile-drawer-open #rl-left {
         transform: translateX(0) !important;
       }
@@ -9025,6 +9028,59 @@
         inset: 0 !important;
         z-index: 1040 !important;
         background: rgba(0, 0, 0, 0.5) !important;
+      }
+      /* Keep folders bright/clickable inside mobile drawer even when rl-left-panel-disabled is set */
+      html.ady-redesign #rl-left .b-content.opacity-on-panel-disabled {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        bottom: 274px !important;
+      }
+      html.ady-redesign #rl-left .b-content.show-on-panel-disabled {
+        display: none !important;
+      }
+      html.ady-redesign #rl-left .b-footer {
+        display: none !important;
+      }
+      html.ady-redesign #rl-left > .ady-sidebar-services {
+        bottom: 184px !important;
+      }
+      html.ady-redesign #rl-left > .ady-quota-panel {
+        bottom: 12px !important;
+      }
+      /* Clean single-row top bar: [hamburger] [full-width search] [user dropdown] */
+      html.ady-redesign #rl-right .accountPlace,
+      html.ady-redesign .accountPlace.pull-right {
+        display: none !important;
+      }
+      html.ady-redesign .b-system-drop-down .system-dropdown {
+        position: fixed !important;
+        top: 11px !important;
+        right: 10px !important;
+        left: auto !important;
+        width: auto !important;
+        z-index: 900 !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar,
+      html.ady-redesign[data-ady-theme="dark"] #rl-sub-left .second-toolbar,
+      html.ady-redesign[data-ady-theme="light"] #rl-sub-left .second-toolbar {
+        padding: 0 72px 0 8px !important;
+        gap: 8px !important;
+        min-height: 52px !important;
+        align-items: center !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .form-inline {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        margin: 0 !important;
+      }
+      html.ady-redesign #rl-sub-left .second-toolbar .inputSearch {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        min-height: 38px !important;
+        font-size: 14px !important;
+        box-sizing: border-box !important;
       }
       html.ady-redesign .ady-mobile-menu-btn {
         display: inline-flex !important;
@@ -9122,15 +9178,45 @@
         z-index: 950 !important;
       }
       html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar {
-        padding: 6px 10px !important;
-        min-height: 52px !important;
+        display: flex !important;
+        align-items: center !important;
+        padding: 6px 8px !important;
+        min-height: 50px !important;
         overflow-x: auto !important;
-        gap: 6px !important;
+        overflow-y: hidden !important;
+        scrollbar-width: none !important;
+        gap: 4px !important;
       }
-      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar button,
-      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar a {
-        min-height: 38px !important;
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar::-webkit-scrollbar {
+        display: none !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar .ady-reader-bar-btn {
+        flex: 0 0 38px !important;
+        width: 38px !important;
         min-width: 38px !important;
+        height: 38px !important;
+        padding: 0 !important;
+        justify-content: center !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .ady-reader-bar .ady-reader-bar-btn > span {
+        display: none !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .subjectParent .subject,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .messageSubject {
+        font-size: 17px !important;
+        line-height: 1.3 !important;
+        overflow-wrap: anywhere !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .informationShort,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .informationShort > div,
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .informationShort .recipients {
+        text-align: left !important;
+        justify-content: flex-start !important;
+      }
+      html.ady-redesign.ady-mail-message-open #rl-sub-right .attachmentsPlace .attachmentItem {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
       }
       html.ady-redesign.ady-mail-message-open #rl-sub-right .b-message-view-wrapper {
         top: 52px !important;
@@ -9142,7 +9228,8 @@
       }
       /* Fullscreen compose on mobile */
       html.ady-redesign .b-compose,
-      html.ady-redesign .b-compose.ady-compose-expanded {
+      html.ady-redesign .b-compose.ady-compose-expanded,
+      html.ady-redesign .modal.b-compose {
         position: fixed !important;
         inset: 0 !important;
         top: 0 !important;
@@ -9154,8 +9241,54 @@
         height: 100dvh !important;
         max-height: 100dvh !important;
         margin: 0 !important;
+        transform: none !important;
         border-radius: 0 !important;
         border: 0 !important;
+      }
+      html.ady-redesign .b-compose .minimize-custom,
+      html.ady-redesign .b-compose .ady-compose-expand-btn {
+        display: none !important;
+      }
+      html.ady-redesign .b-compose .modal-header.b-header-toolbar {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 8px 10px !important;
+        overflow-x: auto !important;
+        scrollbar-width: none !important;
+      }
+      html.ady-redesign .b-compose .modal-header.b-header-toolbar::-webkit-scrollbar {
+        display: none !important;
+      }
+      html.ady-redesign .b-compose .modal-header.b-header-toolbar .button-send,
+      html.ady-redesign .b-compose .modal-header.b-header-toolbar .button-save,
+      html.ady-redesign .b-compose .modal-header.b-header-toolbar .button-delete {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: max-content !important;
+        height: 38px !important;
+        padding: 0 12px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      html.ady-redesign .b-compose .modal-header.b-header-toolbar .saved-time,
+      html.ady-redesign .b-compose .modal-header.b-header-toolbar .ady-compose-opt-btn {
+        flex: 0 0 auto !important;
+      }
+      html.ady-redesign .b-compose .e-table .e-cell.e-label {
+        width: 58px !important;
+        min-width: 58px !important;
+      }
+      html.ady-redesign .b-compose .e-cell.e-value .pull-right {
+        font-size: 12px !important;
+        white-space: nowrap !important;
+      }
+      html.ady-redesign .b-compose .e-cell.e-value .pull-right .i18n:last-child {
+        display: none !important;
       }
       /* Responsive modals */
       html.ady-redesign .ady-ab-modal,
