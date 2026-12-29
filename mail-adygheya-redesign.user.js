@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.5
+// @version      4.11.6
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.5] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.6] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2783,8 +2783,8 @@
         width: 100% !important;
         max-width: 100% !important;
         min-width: 0 !important;
-        height: 46px !important;
-        min-height: 46px !important;
+        height: 40px !important;
+        min-height: 40px !important;
         margin: 0 !important;
         padding: 0 8px !important;
         gap: 8px !important;
@@ -3076,8 +3076,8 @@
       html.ady-redesign.ady-collapsed #rl-left .b-toolbar .buttonCompose {
         width: 40px !important;
         min-width: 40px !important;
-        height: 44px !important;
-        min-height: 44px !important;
+        height: 40px !important;
+        min-height: 40px !important;
         padding: 0 !important;
         gap: 0 !important;
       }
@@ -6529,6 +6529,7 @@
       html.ady-redesign[data-ady-theme="dark"] #rl-left .b-toolbar .buttonCompose {
         margin: 0 !important;
         height: 40px !important;
+        min-height: 40px !important;
       }
       html.ady-redesign #rl-left > .ady-sidebar-services,
       html.ady-redesign #rl-left > .ady-quota-panel,
