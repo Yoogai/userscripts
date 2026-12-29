@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.4
+// @version      4.11.5
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.4] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.5] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -12802,6 +12802,21 @@
     return (value ^ 0xFFFFFFFF) >>> 0;
   }
 
+  async function crc32Blob(blob, chunkSize = 2 * 1024 * 1024) {
+    let value = 0xFFFFFFFF;
+    for (let pos = 0; pos < blob.size; pos += chunkSize) {
+      const buf = await blob.slice(pos, pos + chunkSize).arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      for (let index = 0; index < bytes.length; index += 1) {
+        value = ZIP_CRC_TABLE[(value ^ bytes[index]) & 0xFF] ^ (value >>> 8);
+      }
+      if (pos + chunkSize < blob.size) {
+        await new Promise((resolve) => window.setTimeout(resolve, 0));
+      }
+    }
+    return (value ^ 0xFFFFFFFF) >>> 0;
+  }
+
   function writeUint16(bytes, offset, value) {
     new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint16(offset, value, true);
   }
@@ -12831,8 +12846,8 @@
       onProgress(index, entries.length, entry.name);
       await new Promise((resolve) => window.setTimeout(resolve, 0));
       const nameBytes = encoder.encode(entry.name);
-      const data = new Uint8Array(await entry.blob.arrayBuffer());
-      const checksum = crc32(data);
+      const size = entry.blob.size;
+      const checksum = await crc32Blob(entry.blob);
       const local = new Uint8Array(30 + nameBytes.length);
       writeUint32(local, 0, 0x04034B50);
       writeUint16(local, 4, 20);
@@ -12841,12 +12856,12 @@
       writeUint16(local, 10, dateParts.time);
       writeUint16(local, 12, dateParts.date);
       writeUint32(local, 14, checksum);
-      writeUint32(local, 18, data.byteLength);
-      writeUint32(local, 22, data.byteLength);
+      writeUint32(local, 18, size);
+      writeUint32(local, 22, size);
       writeUint16(local, 26, nameBytes.length);
       writeUint16(local, 28, 0);
       local.set(nameBytes, 30);
-      localParts.push(local, data);
+      localParts.push(local, entry.blob);
 
       const central = new Uint8Array(46 + nameBytes.length);
       writeUint32(central, 0, 0x02014B50);
@@ -12857,8 +12872,8 @@
       writeUint16(central, 12, dateParts.time);
       writeUint16(central, 14, dateParts.date);
       writeUint32(central, 16, checksum);
-      writeUint32(central, 20, data.byteLength);
-      writeUint32(central, 24, data.byteLength);
+      writeUint32(central, 20, size);
+      writeUint32(central, 24, size);
       writeUint16(central, 28, nameBytes.length);
       writeUint16(central, 30, 0);
       writeUint16(central, 32, 0);
@@ -12868,7 +12883,7 @@
       writeUint32(central, 42, offset);
       central.set(nameBytes, 46);
       centralParts.push(central);
-      offset += local.byteLength + data.byteLength;
+      offset += local.byteLength + size;
       centralSize += central.byteLength;
     }
 
@@ -12905,13 +12920,13 @@
     if (!files.length || files.some((file) => !file.url)) throw new Error('Не удалось получить ссылки на все вложения');
     button.disabled = true;
     try {
-      let loaded = 0;
       status.textContent = `Загрузка 0 из ${files.length}`;
-      const blobs = await Promise.all(files.map(async (file) => {
-        const blob = await fetchAttachment(file);
-        status.textContent = `Загружено ${++loaded} из ${files.length}`;
-        return blob;
-      }));
+      const blobs = [];
+      for (let i = 0; i < files.length; i += 1) {
+        const blob = await fetchAttachment(files[i]);
+        blobs.push(blob);
+        status.textContent = `Загружено ${i + 1} из ${files.length}`;
+      }
       const used = new Set();
       const entries = files.map((file, index) => ({ name: uniqueFilename(file.name, used), blob: blobs[index] }));
       status.textContent = 'Подготовка архива…';
