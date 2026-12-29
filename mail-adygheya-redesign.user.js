@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.12.1
+// @version      4.12.2
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.12.1] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.12.2] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -19666,6 +19666,24 @@
 
     ensureSplashUi();
     let countdownStarted = false;
+    let fallbackTried = false;
+
+    async function tryFallbackAppDataBoot() {
+      const page = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+      if (typeof page.__initAppData !== 'function') return false;
+      try {
+        const res = await fetch('/?/AppData@no-mobile-0/0/', { credentials: 'same-origin', cache: 'no-store' });
+        if (!res.ok) return false;
+        const text = await res.text();
+        const match = text.match(/__initAppData\s*\(\s*(\{[\s\S]*\})\s*\)/);
+        if (!match) return false;
+        const data = JSON.parse(match[1]);
+        page.__initAppData(data);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
 
     const timer = setInterval(() => {
       if (isAppBooted()) {
@@ -19692,10 +19710,32 @@
       const retryBtn = inner?.querySelector('#ady-splash-retry');
       const spinnerEl = inner?.querySelector('#ady-splash-spinner');
       const statusCode = errEntry ? Number(errEntry.responseStatus || 503) : 0;
-      let hadStaleRlA = false;
-      try {
-        hadStaleRlA = Boolean(sessionStorage.getItem('__rlA'));
-      } catch (_) {}
+      let rlA = '';
+      try { rlA = String(sessionStorage.getItem('__rlA') || ''); } catch (_) {}
+      const hadStaleRlA = rlA.length > 0;
+
+      // Server proxy/WAF returns empty HTTP 503 when GET /?/AppData@no-mobile-0/<400+ char __rlA>/ exceeds URI limit.
+      // Load /?/AppData@no-mobile-0/0/ directly into __initAppData (no eval, no automatic wipe of __rlA/__rlT).
+      if (!fallbackTried && statusCode === 503 && rlA.length >= 300) {
+        fallbackTried = true;
+        if (statusEl) statusEl.textContent = 'Восстанавливаем загрузку почты…';
+        tryFallbackAppDataBoot().then((ok) => {
+          if (ok) {
+            setTimeout(() => {
+              if (isAppBooted()) {
+                clearInterval(timer);
+                document.getElementById('ady-splash-overlay')?.remove();
+                try { sessionStorage.removeItem(RETRY_KEY); } catch (_) {}
+              } else {
+                countdownStarted = false;
+              }
+            }, 2500);
+          } else {
+            countdownStarted = false;
+          }
+        });
+        return;
+      }
 
       const reason = statusCode === 503
         ? 'Сервер временно вернул ошибку (HTTP 503).'
