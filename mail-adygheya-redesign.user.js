@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.3
+// @version      4.11.4
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.3] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.4] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -2708,6 +2708,22 @@
       html.ady-redesign #rl-sub-left > .ui-resizable-handle {
         display: none !important;
         pointer-events: none !important;
+      }
+      /* Keep sidebar, main pane, and #ady-folder-resizer pixel-locked via CSS variable
+         so RainLoop's inline width writes without !important cannot desync them */
+      @media (min-width: 769px) {
+        html.ady-redesign:not(.ady-settings-redesign) #rl-left {
+          left: 0 !important;
+          right: auto !important;
+          width: var(--ady-folder-width, 236px) !important;
+        }
+        html.ady-redesign:not(.ady-settings-redesign):not(.ady-focus) #rl-right {
+          left: var(--ady-folder-width, 236px) !important;
+          right: 0 !important;
+        }
+        html.ady-redesign:not(.ady-settings-redesign) #ady-folder-resizer {
+          left: var(--ady-folder-width, 236px) !important;
+        }
       }
       #ady-folder-resizer:hover::after,
       #ady-list-resizer:hover::after {
@@ -10225,6 +10241,7 @@
     }
 
     const effectiveFolderWidth = state.collapsed ? 56 : clampedFolder;
+    document.documentElement.style.setProperty('--ady-folder-width', `${effectiveFolderWidth}px`);
 
     setImportant(left, 'left', '0px');
     setImportant(left, 'right', 'auto');
