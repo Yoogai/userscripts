@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.6
+// @version      4.11.7
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.6] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.7] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -6963,7 +6963,7 @@
       html.ady-redesign[data-ady-density="spacious"] #rl-sub-left .messageListItem > .wrapper,
       html.ady-redesign[data-ady-density="compact"] #rl-sub-left .messageListItem > .wrapper {
         display: grid !important;
-        grid-template-columns: 44px 250px auto minmax(0, 1fr) 28px 28px minmax(96px, max-content) !important;
+        grid-template-columns: 44px 250px auto minmax(0, 1fr) 28px 28px 150px !important;
         grid-template-rows: 48px !important;
         align-items: center !important;
         align-content: center !important;
@@ -7189,7 +7189,8 @@
         position: static !important;
         height: auto !important;
         margin: 0 !important;
-        max-width: 190px !important;
+        width: 100% !important;
+        max-width: 100% !important;
         justify-self: end !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
@@ -7205,7 +7206,7 @@
       }
       @media (max-width: 1100px) {
         html.ady-redesign #rl-sub-left .messageListItem > .wrapper {
-          grid-template-columns: 40px minmax(110px, 160px) auto minmax(0, 1fr) 24px 24px minmax(86px, max-content) !important;
+          grid-template-columns: 40px minmax(110px, 160px) auto minmax(0, 1fr) 24px 24px 124px !important;
           padding: 0 12px 0 36px !important;
           column-gap: 8px !important;
         }
