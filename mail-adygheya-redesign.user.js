@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.11.2
+// @version      4.11.3
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.11.2] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.3] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -9910,52 +9910,117 @@
     html[data-ady-theme="light"]:not(.rl-user-auth) .b-two-factor-content .g-ui-link {
       color: #2563eb !important;
     }
+    html:not(.rl-user-auth) body {
+      background: #141416 !important;
+      background-image: radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.11), transparent 50%) !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) body {
+      background: #f1f5f9 !important;
+      background-image: radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.08), transparent 50%) !important;
+    }
     html:not(.rl-user-auth) .b-login-content {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
     }
     html:not(.rl-user-auth) .b-login-content .loginFormWrapper {
       background: transparent !important;
+      padding: 0 16px !important;
+      box-sizing: border-box !important;
     }
     html:not(.rl-user-auth) .b-login-content form.loginForm {
-      background: #232325 !important;
-      border: 1px solid rgba(255, 255, 255, 0.1) !important;
-      border-radius: 16px !important;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48) !important;
-      padding: 28px 28px 24px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      width: 368px !important;
+      max-width: calc(100vw - 32px) !important;
+      margin: 0 auto !important;
+      padding: 34px 28px 28px !important;
+      background: #1f2023 !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.50) !important;
       box-sizing: border-box !important;
+      text-align: left !important;
+    }
+    html:not(.rl-user-auth) .b-login-content form.loginForm::before {
+      content: "AdygMail";
+      order: 0;
+      display: block;
+      text-align: center;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: #f3f4f6;
+      padding-top: 66px;
+      margin: 0 0 22px 0;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2252%22%20height%3D%2252%22%20viewBox%3D%220%200%2052%2052%22%3E%3Crect%20width%3D%2252%22%20height%3D%2252%22%20rx%3D%2214%22%20fill%3D%22%232563eb%22%2F%3E%3Crect%20x%3D%2214%22%20y%3D%2218%22%20width%3D%2224%22%20height%3D%2216%22%20rx%3D%223%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M15%2019.5l11%208%2011-8%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+      background-repeat: no-repeat;
+      background-position: center top;
+      background-size: 52px 52px;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content form.loginForm::before {
+      color: #0f172a;
+    }
+    html:not(.rl-user-auth) .b-login-content form.loginForm > .controls {
+      order: 1;
+      margin: 0 0 14px 0 !important;
+      padding: 0 !important;
+      text-align: left !important;
+    }
+    html:not(.rl-user-auth) .b-login-content form.loginForm > .controls.clearfix {
+      order: 2;
+      margin: 2px 0 18px 0 !important;
+    }
+    html:not(.rl-user-auth) .b-login-content form.loginForm > .controls.controls-submit-wrp,
+    html:not(.rl-user-auth) .b-login-content form.loginForm > .controls.controls-submit-wrp.display-none {
+      order: 3;
+      display: block !important;
+      margin: 0 !important;
     }
     html:not(.rl-user-auth) .b-login-content .input-append {
       position: relative !important;
       display: block !important;
       width: 100% !important;
       margin: 0 !important;
+      font-size: 0 !important;
+      line-height: 0 !important;
+      white-space: nowrap !important;
     }
     html:not(.rl-user-auth) .b-login-content input[type="text"],
     html:not(.rl-user-auth) .b-login-content input[type="email"],
     html:not(.rl-user-auth) .b-login-content input[type="password"] {
+      display: block !important;
       width: 100% !important;
       height: 44px !important;
-      padding: 0 46px 0 14px !important;
-      background: #2f3033 !important;
-      color: #e7e8ea !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      margin: 0 !important;
+      padding: 0 44px 0 14px !important;
+      background: #2b2c30 !important;
+      color: #f1f2f4 !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
       border-radius: 10px !important;
       box-shadow: none !important;
       outline: none !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
       font-size: 14px !important;
+      line-height: 44px !important;
       box-sizing: border-box !important;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+    }
+    html:not(.rl-user-auth) .b-login-content input::placeholder {
+      color: #828691 !important;
+      opacity: 1 !important;
     }
     html:not(.rl-user-auth) .b-login-content input:focus {
       border-color: #3b82f6 !important;
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
+      background: #303237 !important;
     }
     html:not(.rl-user-auth) .b-login-content .input-append > .add-on {
       position: absolute !important;
-      right: 8px !important;
+      right: 10px !important;
       top: 50% !important;
       transform: translateY(-50%) !important;
-      width: 28px !important;
-      height: 28px !important;
+      width: 24px !important;
+      height: 24px !important;
       padding: 0 !important;
       margin: 0 !important;
       background: transparent !important;
@@ -9964,38 +10029,28 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      color: #8c8e94 !important;
+      color: #9ca3af !important;
       text-shadow: none !important;
-    }
-    html:not(.rl-user-auth) .b-login-content .input-append > .add-on > i {
-      color: #8c8e94 !important;
-      opacity: 0.9 !important;
       line-height: 1 !important;
+      font-size: 14px !important;
+      pointer-events: none !important;
+      z-index: 2 !important;
     }
-    /* Do NOT set display:!important here so Knockout's inline display:none works cleanly */
-    html:not(.rl-user-auth) .b-login-content button.btn-submit-icon-wrp {
-      width: 28px !important;
-      height: 28px !important;
+    html:not(.rl-user-auth) .b-login-content form.loginForm .input-append > .add-on > i,
+    html:not(.rl-user-auth) .b-login-content .thm-login .input-append > .add-on > i {
+      color: #9ca3af !important;
+      font-size: 15px !important;
+      line-height: 1 !important;
+      margin: 0 !important;
       padding: 0 !important;
-      margin: 0 !important;
-      background: #2563eb !important;
-      background-image: none !important;
-      border: 0 !important;
-      border-radius: 50% !important;
-      color: #ffffff !important;
-      text-shadow: none !important;
-      box-shadow: none !important;
-      line-height: 28px !important;
-      text-align: center !important;
-      cursor: pointer !important;
+      width: auto !important;
+      height: auto !important;
+      display: inline-block !important;
+      opacity: 1 !important;
     }
-    html:not(.rl-user-auth) .b-login-content button.btn-submit-icon-wrp:hover {
-      background: #1d4ed8 !important;
-    }
-    html:not(.rl-user-auth) .b-login-content button.btn-submit-icon-wrp i {
-      color: #ffffff !important;
-      margin: 0 !important;
-      line-height: 28px !important;
+    /* Hide the tiny overlapping blue arrow button inside password field; full-width Войти button handles submit */
+    html:not(.rl-user-auth) .b-login-content form.loginForm .input-append > .add-on > button.btn-submit-icon-wrp {
+      display: none !important;
     }
     /* Hide obsolete MobileVersion link and phone icon completely */
     html:not(.rl-user-auth) .b-login-content .e-mobile-switcher,
@@ -10004,33 +10059,104 @@
     html:not(.rl-user-auth) .b-login-content .mobile-version {
       display: none !important;
     }
-    html:not(.rl-user-auth) .b-login-content .e-checkbox,
-    html:not(.rl-user-auth) .b-login-content label.checkbox {
+    /* Modern custom checkbox for Запомнить меня */
+    html:not(.rl-user-auth) .b-login-content .signMeLabel {
+      display: flex !important;
+      align-items: center !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      float: none !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .e-checkbox {
       display: inline-flex !important;
       align-items: center !important;
-      gap: 8px !important;
-      color: #b8bbc2 !important;
-      font-size: 13px !important;
-      font-weight: 500 !important;
+      gap: 9px !important;
+      margin: 0 !important;
+      padding: 2px 0 !important;
+      font-size: 0 !important;
+      line-height: 1 !important;
+      color: #c2c5cc !important;
       cursor: pointer !important;
       user-select: none !important;
     }
-    html:not(.rl-user-auth) .b-login-content .e-checkbox .e-icon,
-    html:not(.rl-user-auth) .b-login-content .e-checkbox i {
-      color: #60a5fa !important;
-      font-size: 14px !important;
-      background: transparent !important;
+    html:not(.rl-user-auth) .b-login-content .e-checkbox .sub-label {
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      line-height: 18px !important;
+      color: #c2c5cc !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .e-checkbox i.e-checkbox-icon {
+      display: inline-block !important;
+      flex: 0 0 18px !important;
+      width: 18px !important;
+      height: 18px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 5px !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+      background-color: #2b2c30 !important;
+      background-repeat: no-repeat !important;
+      background-position: center !important;
+      background-size: 12px 12px !important;
+      box-sizing: border-box !important;
+      transition: background-color 0.12s ease, border-color 0.12s ease !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .e-checkbox i.e-checkbox-icon::before {
+      content: "" !important;
+      display: none !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .e-checkbox i.e-checkbox-icon.icon-checkbox-checked {
+      background-color: #2563eb !important;
+      border-color: #2563eb !important;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") !important;
+    }
+    /* High-specificity full-width primary Войти button */
+    html:not(.rl-user-auth) .b-login-content .thm-login .controls .btn.buttonLogin,
+    html:not(.rl-user-auth) .b-login-content form.loginForm .controls-submit-wrp button.buttonLogin {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 100% !important;
+      height: 44px !important;
+      padding: 0 16px !important;
+      margin: 0 !important;
+      background: #2563eb !important;
+      background-color: #2563eb !important;
+      background-image: none !important;
       border: 0 !important;
-      width: auto !important;
-      height: auto !important;
+      border-radius: 10px !important;
+      color: #ffffff !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+      font-size: 14px !important;
+      font-weight: 600 !important;
+      line-height: 1 !important;
+      letter-spacing: 0 !important;
+      text-transform: none !important;
+      text-shadow: none !important;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.34) !important;
+      cursor: pointer !important;
+      transition: background-color 0.15s ease, transform 0.08s ease !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .thm-login .controls .btn.buttonLogin span {
+      color: #ffffff !important;
+      text-transform: none !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .thm-login .controls .btn.buttonLogin:hover,
+    html:not(.rl-user-auth) .b-login-content form.loginForm .controls-submit-wrp button.buttonLogin:hover {
+      background: #1d4ed8 !important;
+      background-color: #1d4ed8 !important;
+    }
+    html:not(.rl-user-auth) .b-login-content .thm-login .controls .btn.buttonLogin:active {
+      transform: translateY(1px) !important;
     }
     html:not(.rl-user-auth) .b-login-content a {
       color: #60a5fa !important;
     }
+    /* Light theme parity */
     html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content form.loginForm {
       background: #ffffff !important;
       border-color: #e2e8f0 !important;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12) !important;
+      box-shadow: 0 20px 56px rgba(15, 23, 42, 0.10) !important;
     }
     html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content input[type="text"],
     html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content input[type="email"],
@@ -10039,9 +10165,28 @@
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
-    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content .e-checkbox,
-    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content label.checkbox {
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content input::placeholder {
+      color: #94a3b8 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content input:focus {
+      background: #ffffff !important;
+      border-color: #2563eb !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content form.loginForm .input-append > .add-on > i,
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content .thm-login .input-append > .add-on > i {
+      color: #64748b !important;
+      opacity: 1 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content .e-checkbox .sub-label {
       color: #475569 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content .e-checkbox i.e-checkbox-icon {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+    }
+    html[data-ady-theme="light"]:not(.rl-user-auth) .b-login-content .e-checkbox i.e-checkbox-icon.icon-checkbox-checked {
+      background-color: #2563eb !important;
+      border-color: #2563eb !important;
     }
   `;
   document.documentElement.appendChild(style);
