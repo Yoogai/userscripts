@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AdygMail Renew
 // @namespace    local.mail.adygheya.gov.ru
-// @version      4.10.9
+// @version      4.11.0
 // @description  Трёхпанельный ПК-интерфейс для RainLoop: новый дизайн, SVG-иконки, регулируемые панели, режим чтения.
 // @updateURL    https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
 // @downloadURL  https://raw.githubusercontent.com/Yoogai/userscripts/main/mail-adygheya-redesign.user.js
@@ -126,7 +126,7 @@
   setTimeout(cleanupDarkReaderLeftovers, 1200);
   setTimeout(cleanupDarkReaderLeftovers, 4000);
 
-  console.log('[AdygMail Renew v4.10.9] Скрипт инициализирован');
+  console.log('[AdygMail Renew v4.11.0] Скрипт инициализирован');
 
   const fontLink = document.createElement('link');
   fontLink.rel = 'stylesheet';
@@ -19299,20 +19299,53 @@
       const retryBtn = inner?.querySelector('#ady-splash-retry');
       const spinnerEl = inner?.querySelector('#ady-splash-spinner');
       const statusCode = errEntry ? Number(errEntry.responseStatus || 503) : 0;
-      const reason = statusCode === 503
-        ? 'Сервер временно ограничил запросы (HTTP 503).'
-        : statusCode >= 400
-          ? `Ошибка загрузки данных сервера (HTTP ${statusCode}).`
-          : 'Сервер слишком долго отвечает.';
+      let hadStaleRlA = false;
+      try {
+        hadStaleRlA = Boolean(sessionStorage.getItem('__rlA'));
+      } catch (_) {}
+
+      const reason = statusCode === 503 && hadStaleRlA
+        ? 'Сервер отклонил устаревший токен сессии (HTTP 503).'
+        : statusCode === 503
+          ? 'Сервер временно вернул HTTP 503.'
+          : statusCode >= 400
+            ? `Ошибка загрузки данных сервера (HTTP ${statusCode}).`
+            : 'Сервер слишком долго отвечает.';
 
       let count = 0;
       try { count = Number(sessionStorage.getItem(RETRY_KEY) || 0); } catch (_) {}
-      if (retryBtn) retryBtn.style.display = 'inline-block';
+      if (retryBtn) {
+        retryBtn.style.display = 'inline-block';
+        retryBtn.textContent = hadStaleRlA ? 'Сбросить сессию и обновить' : 'Обновить сейчас';
+        retryBtn.onclick = () => {
+          try {
+            sessionStorage.removeItem(RETRY_KEY);
+            sessionStorage.removeItem('__rlA');
+            sessionStorage.removeItem('__rlT');
+          } catch (_) {}
+          location.reload();
+        };
+      }
 
       if (count >= MAX_AUTO_RETRIES) {
         if (spinnerEl) spinnerEl.style.display = 'none';
-        if (statusEl) statusEl.textContent = `${reason} Нажмите кнопку ниже, чтобы попробовать снова.`;
+        if (statusEl) statusEl.textContent = `${reason} Нажмите кнопку ниже, чтобы сбросить сессию и войти снова.`;
         clearInterval(timer);
+        return;
+      }
+
+      // Root cause fix: RainLoop's stale 400+ char sessionStorage.__rlA makes AppData@ return empty HTTP 503 forever.
+      // Clearing __rlA / __rlT lets boot.min.js request /AppData@.../0/ which returns HTTP 200 immediately.
+      if (hadStaleRlA && statusCode === 503) {
+        try {
+          sessionStorage.removeItem('__rlA');
+          sessionStorage.removeItem('__rlT');
+          sessionStorage.setItem(RETRY_KEY, String(count + 1));
+        } catch (_) {}
+        if (statusEl) statusEl.textContent = `${reason} Сбрасываем токен и перезагружаем…`;
+        setTimeout(() => {
+          if (!isAppBooted()) location.reload();
+        }, 700);
         return;
       }
 
